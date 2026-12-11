@@ -1,0 +1,10 @@
+24 archives of the build
+(1) build on 24 machines: 1306 records; root closed in 1306
+   bytes 212,122,343,009; NODE entries 11,658,304; entries with BRANCH 217,660; with SYM 0; with W 11,439,961
+   invalid W entries 0; valid but above tau 0; further valid entries for a closed block string 0
+   largest number of blocks at a leaf: 13; inner nodes 217,660; leaves (as printed in that line) 11,439,961
+members of verification2/ladder-trees-check-logs.zip: 25 ; without a stream line: 19
+(2) Verifier 2's own computation: 1309 records; root closed in 1309
+   bytes 219,938,801,773; NODE entries 11,845,114; entries with BRANCH 219,864; with SYM 0; with W 11,624,567
+   invalid W entries 0; valid but above tau 3; further valid entries for a closed block string 0
+   largest number of blocks at a leaf: 13; inner nodes 219,864; leaves (as printed in that line) 11,624,564

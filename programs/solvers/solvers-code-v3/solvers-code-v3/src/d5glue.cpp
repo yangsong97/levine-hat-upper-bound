@@ -1,0 +1,851 @@
+// d5glue.cpp : upper bound search for max H_5 by gluing listed d=4 partitions on hyperplanes.
+//
+// Claim certified by a full run with parameters (tau = p/q, list L with floor f), all in units 1/13440:
+//   every pair-free partition P of the 62 labels of the d=5 affine instance has H_5(P) <= tau,
+//   provided the run reports no complete partition with exact H_5 > tau.
+// (Pair-free is WLOG: splitting a block containing (a,0),(a,1) never decreases the value.)
+//
+// Notation.  Hyperplane T_w = {a : a.w = 0}, w = 1..31 (15 coefficient vectors, 30 labels); T_16 = {a<16}.
+// h_T = 13440*H_4(P|T), stored as N4 = 2^30 * E max count (h = 448*N4/2^30).  Phi_5 = E_eps max_x T_eps(x),
+// 13440*H_5 = 3360 + (1680/31)*Phi_5.  Hyperplane average: 31*13440*H_5 <= sum_T h_T.
+//
+// Rules used (proofs in solvers/README.md):
+//  (G1) root: if H_5(P) > tau some hyperplane has h > tau >= f; by G_5 it is T_16 with P|T_16 an orbit
+//       representative of the list, and h_T <= h_16 for all T.
+//  (G2) second hyperplane: let T_1 be a best hyperplane among the other 30; the kernel (32 elements fixing
+//       every label of T_16) lets us assume 16 in T_1 and normalise P|T_1 by the 16 kernel elements
+//       preserving T_1.  30*h_1 + h_16 > 31*tau, so P|T_1 is a list member; all other h_T <= h_1.
+//  (G3) single-hyperplane rule: at a node with complete hyperplanes C (exact values) and incomplete ones I
+//       with valid caps, every T in I satisfies h_T > cap_T - (sum_C h + sum_I cap - 31*tau).  So either
+//       P|T is a list member consistent with the placed labels, within its clamp and above that bound
+//       (finitely many candidates, each placed in all ways), or h_T <= f (then T is clamped at f).  The T with
+//       the fewest options is branched on.  When every incomplete hyperplane is clamped at f, the two labels
+//       of one unplaced coefficient vector are placed in all possible ways.
+//  (G7) refined hyperplane average (structure/notes-limits-and-solvers.md B3): with osc_T(U) = max - min of the
+//       count of kept labels of T over the points,  sum_T h_T >= 31*13440*H_5 + 224 * E_U min_T osc_T(U).
+//       Monotonicity: for a subspace W of T, osc_T(U) >= osc_W(U) (the view of W is an average of the view of T).
+//       So at a node E_U min_T osc_T(U) >= E_eps min_T max{osc_W(eps) : W complete hyperplane or complete frame, W in T},
+//       which only depends on the placed labels (eps = signs of the existing blocks).
+//       Also osc_T(U) >= ceil(sqrt(|D(U) n T|)), D(U) = {a : exactly one of (a,0),(a,1) kept} (variance of the count
+//       on the 16 points of T is |D n T|/4, and a zero-mean function with values in [lo,hi] has variance <= -lo*hi);
+//       D restricted to the fully placed a only grows under completion.
+//  (G8) an incomplete hyperplane without list member is also capped by its direct bound
+//       Phi_4 <= Phi_4(placed part) + #{a in T not fully placed}.
+//  (G4) cap of an incomplete hyperplane: min(clamp, value of the best list member consistent with the
+//       placed labels, or f if there is none).
+//  (G5) complete hyperplanes are scored exactly; complete partitions are scored exactly.
+//  (G6) direct bound (few coefficient vectors left): Phi_5 <= Phi(placed) + #{a not fully placed}.
+#include <bits/stdc++.h>
+#include <immintrin.h>
+#include <omp.h>
+using namespace std;
+typedef uint64_t u64; typedef uint8_t u8; typedef __int128 i128;
+static inline int LB(int a, int b) { return 2 * (a - 1) + b; }
+static int dec(char c) { return c <= '9' ? c - '0' : c - 'a' + 10; }
+static char enc(int v) { return v < 10 ? '0' + v : 'a' + v - 10; }
+[[noreturn]] static void fatal(const char *msg) { fprintf(stderr, "FATAL: %s\n", msg); fflush(stderr); exit(99); }
+
+// ---------------- geometry ----------------
+static int hypA[32][16]; static u8 gl[32][30]; static int8_t loc[32][62];
+static __m256i chi5v[62]; static __m128i chi4v[30];
+static int planeIdx[256];
+static __m512i permX[32], chi5w[62];   // epi16 lanes: index vector of x -> x^t ; label vectors
+static uint32_t hypMask[32];           // bit a set iff a in T_t
+static int frameReps[32][15];          // representatives t2 of the 15 classes {t2, t2^t}, t2 not in {0,t}
+// PHI[s] = min over |S| >= s of mosc(S) (exact table, osctab.cpp); CEILSQRT is the weaker closed form.
+static const u8 CEILSQRT[16] = {0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4};
+static const u8 PHI[16] = {0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
+static const u8 *OSCTAB = PHI;
+// ---------------- d=4 symmetry data ----------------
+static vector<array<u8, 14>> h14inv;   // G_3: inverse perm on the 14 frame labels
+static vector<array<u8, 30>> hlift;    // G_3 lifted to the 30 labels (forward)
+static array<u8, 30> psi[16], ker[16]; // forward perms: frame v -> {a<8}; kernel elements
+// ---------------- thresholds ----------------
+static long long TP, TQ, FP, FQ;       // tau = TP/TQ, floor = FP/FQ  (units 1/13440)
+static u64 FloorCap;                   // largest N4 with 448*N4/2^30 <= floor
+static i128 SUMRHS;                    // 31 * TP * 2^30 ; test  (sum N4) * 448 * TQ > SUMRHS
+static inline bool sumExceeds(i128 sumN4) { return sumN4 * 448 * TQ > SUMRHS; }
+// Oscillation coefficient Gamma = GAMN/GAMD (default 224: the refined hyperplane average for H_5).  With Gamma > 224 the run bounds
+// K(Q) = 13440*H_5(Q) - ((Gamma-224)/31)*omega_5(Q) instead of 13440*H_5(Q)  (reductions/d6-feasibility.md); omega_5 = E min_T osc_T.
+static long long GAMN = 224, GAMD = 1;
+// K > tau ?  for Phi_5 <= (Ssum + resid*2^m)/2^m and omega_5 >= oscW/(16*2^oscM)   (exact when both are exact)
+static inline bool kExceeds(u64 Ssum, int m, int resid, u64 oscW, int oscM) {
+    if (m > 34 || oscM > 34) fatal("kExceeds: too many blocks");
+    i128 lhs = (((i128)1680 * TQ * GAMD * 16) * ((i128)Ssum + ((i128)resid << m))) << oscM;
+    i128 rhs = ((((i128)31 * (TP - 3360 * TQ) * GAMD * 16) << m) << oscM) + (((i128)(GAMN - 224 * GAMD) * TQ * (i128)oscW) << m);
+    return lhs > rhs;
+}
+// threshold for the penalty bound: prune iff N*B <= A*K*W
+static inline void penThresh(u64 oscW, int oscM, i128 &A, i128 &B) {
+    if (oscM > 34) fatal("penThresh: too many blocks");
+    A = (((i128)31 * (TP - 3360 * TQ) * GAMD * 16) << oscM) + (i128)(GAMN - 224 * GAMD) * TQ * (i128)oscW; B = ((i128)1680 * TQ * GAMD * 16) << oscM; }
+
+// ---------------- planted-solution test (option plant=<62 characters>) ----------------
+// Omega = all images P' of the planted partition under G_5 with P'|T_16 = the root representative and T_16 a best hyperplane.
+// The search is restricted to nodes consistent with some member of Omega (labels and clamps); any pruning of such a node by a
+// bound, and any branching step that loses a member, is a fatal error.  Every orbit of the kernel K_5 must reach a leaf.
+static bool PLANT = false, PLANT_NONE = false;   // PLANT_NONE: the planted partition is not above tau; the guided run must report no leaf
+static FILE *FLOG = nullptr; static long LEAFLINES = 0;
+struct Guide { vector<array<int8_t, 62>> P; vector<array<u64, 32>> h; vector<int> orbit; vector<char> found; int norbit = 0; map<string, vector<int>> byT1[16]; };
+static Guide *GD = nullptr;
+struct Entry { u64 N4; array<u8, 30> p; };
+struct Cand { u64 N4; array<u8, 30> q; };
+// Candidates of a frame class are stored once, in "canonical coordinates" (restriction to the frame labels
+// 0..13 equals the canonical G_3 representative).  A root whose frame pattern pi satisfies h(pi) = canon uses
+// them through the relabelling j -> lift(h)(j).
+struct Class { array<u8, 14> canon; int mc; vector<int> stab; vector<Entry> ent; vector<Cand> cands; vector<int> cand1; vector<pair<u64, int>> idx[14]; };
+static map<u64, int> classOf; static vector<Class> classes;
+static u64 key14(const u8 *s) { u64 k = 0; for (int i = 0; i < 14; i++) k = k << 4 | s[i]; return k; }
+
+template <size_t N> static void rgsNorm(array<u8, N> &p) { int8_t ren[64]; memset(ren, -1, sizeof ren); int nx = 0; for (size_t i = 0; i < N; i++) { if (ren[p[i]] < 0) ren[p[i]] = nx++; p[i] = ren[p[i]]; } }
+// canonical form of a 14-label partition under G_3; returns index of one minimising element
+static int canon3(const u8 *part, array<u8, 14> &best) {
+    memset(best.data(), 0xff, 14); int bh = -1;
+    for (size_t h = 0; h < h14inv.size(); h++) {
+        const u8 *inv = h14inv[h].data(); int8_t ren[16]; memset(ren, -1, sizeof ren); int nx = 0; u8 out[14]; int cmp = 0;
+        for (int j = 0; j < 14; j++) { int b = part[inv[j]]; if (ren[b] < 0) ren[b] = nx++; out[j] = ren[b]; if (cmp == 0) { if (out[j] > best[j]) { cmp = 1; break; } if (out[j] < best[j]) cmp = -1; } }
+        if (cmp < 0) { memcpy(best.data(), out, 14); bh = (int)h; }
+    }
+    return bh;
+}
+static void applyPerm(const array<u8, 30> &g, const array<u8, 30> &in, array<u8, 30> &out) { for (int c = 0; c < 30; c++) out[g[c]] = in[c]; }
+
+struct RootData {
+    array<u8, 30> r0; u64 N40; int m0;
+    int cls[16]; u8 sig[16][30]; // class index (or -1) and relabelling local label -> canonical label, per frame v
+    const vector<Cand> &cands(int v) const { static const vector<Cand> empty; return cls[v] < 0 ? empty : classes[cls[v]].cands; }
+};
+static u64 key22(const u8 *ids, int mask) {
+    int8_t ren[64]; memset(ren, -1, sizeof ren); int nx = 0;
+    for (int j = 0; j < 14; j++) if (ren[ids[j]] < 0) ren[ids[j]] = nx++;
+    u64 key = 0;
+    for (int j = 14; j < 30; j++) if (mask >> (j / 2 - 7) & 1) { int id = ids[j]; if (ren[id] < 0) ren[id] = nx++; key = key << 5 | ren[id]; }
+    return key;
+}
+static void buildClass(Class &C) {
+    vector<Cand> all, one;
+    for (const Entry &E : C.ent) for (int st : C.stab) { array<u8, 30> E1; applyPerm(hlift[st], E.p, E1);
+        for (int k = 0; k < 16; k++) { Cand c; c.N4 = E.N4; applyPerm(ker[k], E1, c.q); rgsNorm(c.q);
+            if (memcmp(c.q.data(), C.canon.data(), 14)) fatal("candidate does not restrict to the canonical frame pattern");
+            all.push_back(c); if (k == 0) one.push_back(c); } }
+    auto cmp = [](const Cand &a, const Cand &b) { if (a.N4 != b.N4) return a.N4 > b.N4; return a.q < b.q; };
+    auto eq = [](const Cand &a, const Cand &b) { return a.N4 == b.N4 && a.q == b.q; };
+    sort(all.begin(), all.end(), cmp); all.erase(unique(all.begin(), all.end(), eq), all.end());
+    sort(one.begin(), one.end(), cmp); one.erase(unique(one.begin(), one.end(), eq), one.end());
+    C.cands.swap(all); C.cand1.clear();
+    for (const Cand &c : one) { auto it = lower_bound(C.cands.begin(), C.cands.end(), c, cmp); if (it == C.cands.end() || !eq(*it, c)) fatal("cand1 lookup"); C.cand1.push_back((int)(it - C.cands.begin())); }
+    for (int mask = 0; mask < 256; mask++) { int p = planeIdx[mask]; if (p < 0) continue; auto &ix = C.idx[p]; ix.clear(); ix.reserve(C.cands.size());
+        for (size_t i = 0; i < C.cands.size(); i++) ix.push_back({key22(C.cands[i].q.data(), mask), (int)i});
+        sort(ix.begin(), ix.end()); }
+}
+static void buildRoot(RootData &R, const array<u8, 30> &r0, u64 N40) {
+    R.r0 = r0; R.N40 = N40; R.m0 = 0; for (int i = 0; i < 30; i++) R.m0 = max(R.m0, r0[i] + 1);
+    for (int v = 1; v < 16; v++) {
+        array<u8, 14> pi; for (int j = 0; j < 14; j++) pi[j] = r0[gl[v][j]]; rgsNorm(pi);
+        { array<u8, 14> pi2; for (int j = 0; j < 14; j++) pi2[j] = r0[gl[v ^ 16][j]]; rgsNorm(pi2); if (pi != pi2) fatal("frame pattern mismatch"); }
+        array<u8, 14> cn; int hpi = canon3(pi.data(), cn);
+        auto it = classOf.find(key14(cn.data())); R.cls[v] = (it == classOf.end()) ? -1 : it->second;
+        for (int j = 0; j < 30; j++) R.sig[v][j] = hlift[hpi][j];
+        { int8_t ab[16], ba[16]; memset(ab, -1, sizeof ab); memset(ba, -1, sizeof ba);
+          for (int j = 0; j < 14; j++) { int a = pi[j], b = cn[R.sig[v][j]]; if (ab[a] < 0 && ba[b] < 0) { ab[a] = (int8_t)b; ba[b] = (int8_t)a; } else if (ab[a] != b || ba[b] != a) fatal("relabelling does not carry the frame pattern to its canonical form"); } }
+    }
+}
+
+struct Stats {
+    u64 pairRoots = 0, nodes = 0, h4evals = 0, completes = 0, labelBranch[32] = {0}, prunedDirect = 0, candChecks = 0, depthMax = 0, byDepth[16] = {0}, expanded[16] = {0}, fullMat = 0, dcaps = 0, oscs = 0, oscPruned = 0, oscD = 0, oscDPruned = 0, penCalls = 0, penPruned = 0, plantLeaves = 0, plantF2 = 0, penByM[20] = {0}, penFailByM[20] = {0}, penRoundsHist[8] = {0};
+    double tPen = 0, tOsc = 0, tOscD = 0, tRefresh = 0, tCaps = 0, tSel = 0, tPlace = 0;
+    u64 why[16][6] = {{0}}, penQuick = 0, penQuickPruned = 0, dnodes[9] = {0}, dpruned[9] = {0}, dcalls = 0;
+    double tDirect = 0;   // per depth: pruned by refresh, hyperplane sum, oscD, penalty, osc sweep, direct
+    u64 bestS = 0; int bestM = 1; array<int8_t, 62> bestP; bool haveBest = false;
+    vector<array<int8_t, 62>> above;
+    void add(const Stats &o) { tDirect += o.tDirect; dcalls += o.dcalls; penQuick += o.penQuick; penQuickPruned += o.penQuickPruned; for (int i = 0; i < 9; i++) { dnodes[i] += o.dnodes[i]; dpruned[i] += o.dpruned[i]; } tRefresh += o.tRefresh; tCaps += o.tCaps; tSel += o.tSel; tPlace += o.tPlace; for (int i = 0; i < 16; i++) for (int j = 0; j < 6; j++) why[i][j] += o.why[i][j]; tPen += o.tPen; tOsc += o.tOsc; tOscD += o.tOscD; for (int i = 0; i < 20; i++) { penByM[i] += o.penByM[i]; penFailByM[i] += o.penFailByM[i]; } for (int i = 0; i < 8; i++) penRoundsHist[i] += o.penRoundsHist[i]; plantLeaves += o.plantLeaves; plantF2 += o.plantF2; penCalls += o.penCalls; penPruned += o.penPruned; dcaps += o.dcaps; oscs += o.oscs; oscPruned += o.oscPruned; oscD += o.oscD; oscDPruned += o.oscDPruned; fullMat += o.fullMat; pairRoots += o.pairRoots; nodes += o.nodes; h4evals += o.h4evals; completes += o.completes; prunedDirect += o.prunedDirect; candChecks += o.candChecks; depthMax = max(depthMax, o.depthMax);
+        for (int i = 0; i < 32; i++) labelBranch[i] += o.labelBranch[i];
+        for (int i = 0; i < 16; i++) { byDepth[i] += o.byDepth[i]; expanded[i] += o.expanded[i]; }
+        if (o.haveBest && (!haveBest || (i128)o.bestS << bestM > (i128)bestS << o.bestM)) { bestS = o.bestS; bestM = o.bestM; bestP = o.bestP; haveBest = true; }
+        above.insert(above.end(), o.above.begin(), o.above.end()); }
+};
+
+struct State {
+    int8_t blk[62]; int m; int nplaced;
+    u8 complete[32], mat[32], npRef[32]; u64 val[32], clamp[32];
+    u64 oscW; int oscM, oscC;   // 16 * 2^oscM * (lower bound on E min_T osc_T), computed when oscC hyperplanes were complete
+    u64 dcap[32]; u8 dcapNp[32];
+    vector<int> cur[32];   // candidates (indices into the class list, N4 descending); entries [0,checked) are consistent with the placed labels
+    int checked[32];
+    int penNp;   // number of placed labels at the last evaluation of the penalty bound
+    vector<int> alive; int tok = 0; bool f2 = false;   // planted-solution test only
+};
+static inline int hmax8_256(__m256i v) { __m128i x = _mm_max_epi8(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1)); x = _mm_max_epi8(x, _mm_srli_si128(x, 8)); x = _mm_max_epi8(x, _mm_srli_si128(x, 4)); x = _mm_max_epi8(x, _mm_srli_si128(x, 2)); x = _mm_max_epi8(x, _mm_srli_si128(x, 1)); return (int8_t)_mm_cvtsi128_si32(x); }
+static inline int hmin8_256(__m256i v) { __m128i x = _mm_min_epi8(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1)); x = _mm_min_epi8(x, _mm_srli_si128(x, 8)); x = _mm_min_epi8(x, _mm_srli_si128(x, 4)); x = _mm_min_epi8(x, _mm_srli_si128(x, 2)); x = _mm_min_epi8(x, _mm_srli_si128(x, 1)); return (int8_t)_mm_cvtsi128_si32(x); }
+static inline int hmax8(__m128i x) { x = _mm_max_epi8(x, _mm_srli_si128(x, 8)); x = _mm_max_epi8(x, _mm_srli_si128(x, 4)); x = _mm_max_epi8(x, _mm_srli_si128(x, 2)); x = _mm_max_epi8(x, _mm_srli_si128(x, 1)); return (int8_t)_mm_cvtsi128_si32(x); }
+static inline int hmin8(__m128i x) { x = _mm_min_epi8(x, _mm_srli_si128(x, 8)); x = _mm_min_epi8(x, _mm_srli_si128(x, 4)); x = _mm_min_epi8(x, _mm_srli_si128(x, 2)); x = _mm_min_epi8(x, _mm_srli_si128(x, 1)); return (int8_t)_mm_cvtsi128_si32(x); }
+
+// exact N4 of a complete hyperplane
+static u64 exactH4(const State &S, int w) {
+    int8_t ren[64]; memset(ren, -1, sizeof ren); int mw = 0; __m128i ub[30];
+    for (int j = 0; j < 30; j++) { int g = S.blk[gl[w][j]]; if (ren[g] < 0) { ren[g] = mw; ub[mw] = _mm_setzero_si128(); mw++; } ub[ren[g]] = _mm_add_epi8(ub[ren[g]], chi4v[j]); }
+    __m128i T = _mm_setzero_si128(); for (int k = 0; k < mw; k++) { T = _mm_add_epi8(T, ub[k]); ub[k] = _mm_add_epi8(ub[k], ub[k]); }
+    u64 Ssum = hmax8(T) - hmin8(T); u64 n = (u64)1 << (mw - 1), gray = 0;
+    for (u64 i = 1; i < n; i++) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; T = (gray >> k & 1) ? _mm_sub_epi8(T, ub[k]) : _mm_add_epi8(T, ub[k]); Ssum += hmax8(T) - hmin8(T); }
+    if (mw > 28) fatal("too many blocks in a hyperplane");
+    return ((u64)15 << 29) + (Ssum << (28 - mw));
+}
+// S5 = 2^m * Phi_5 of the placed labels (all eps; = sum over sign classes of range)
+static u64 sweep5blk(const int8_t *blk, int m) {
+    __m256i ub[62]; for (int k = 0; k < m; k++) ub[k] = _mm256_setzero_si256();
+    for (int c = 0; c < 62; c++) if (blk[c] >= 0) ub[blk[c]] = _mm256_add_epi8(ub[blk[c]], chi5v[c]);
+    __m256i T = _mm256_setzero_si256(); for (int k = 0; k < m; k++) { T = _mm256_add_epi8(T, ub[k]); ub[k] = _mm256_add_epi8(ub[k], ub[k]); }
+    if (m > 40) fatal("too many blocks for the exact sweep");
+    u64 Ssum = hmax8_256(T) - hmin8_256(T); u64 n = (u64)1 << (m - 1), gray = 0;
+    for (u64 i = 1; i < n; i++) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; T = (gray >> k & 1) ? _mm256_sub_epi8(T, ub[k]) : _mm256_add_epi8(T, ub[k]); Ssum += hmax8_256(T) - hmin8_256(T); }
+    return Ssum;
+}
+static u64 sweep5(const State &S) { return sweep5blk(S.blk, S.m); }
+// Phi_5 > 31 (p - 3360 q) / (1680 q)   <=>   S * 1680 q > 31 (p - 3360 q) 2^m
+static inline bool phiExceeds(u64 Ssum, int m, int resid) { return ((i128)Ssum + ((i128)resid << m)) * 1680 * TQ > ((i128)31 * (TP - 3360 * TQ)) << m; }
+
+// node test: can sum_T h_T (N4 units) = sumN4 still exceed 31*tau + 224 * OscLB ?
+static inline bool exceeds(const State &S, i128 sumN4) { return (sumN4 * 448 * TQ * GAMD * 16) << S.oscM > ((SUMRHS * GAMD * 16) << S.oscM) + (i128)GAMN * TQ * ((i128)S.oscW << 30); }
+// direct cap (N4 units) of an incomplete hyperplane: exact Phi_4 of its placed labels + number of a not fully placed
+static u64 directCapH4(const State &S, int w) {
+    int8_t ren[64]; memset(ren, -1, sizeof ren); int mw = 0, resid = 0; __m128i ub[30];
+    for (int j = 0; j < 30; j++) { int g = S.blk[gl[w][j]]; if (g < 0) { if (!(j & 1) || S.blk[gl[w][j - 1]] >= 0) resid++; continue; } if (ren[g] < 0) { ren[g] = mw; ub[mw] = _mm_setzero_si128(); mw++; } ub[ren[g]] = _mm_add_epi8(ub[ren[g]], chi4v[j]); }
+    __m128i T = _mm_setzero_si128(); for (int k = 0; k < mw; k++) { T = _mm_add_epi8(T, ub[k]); ub[k] = _mm_add_epi8(ub[k], ub[k]); }
+    u64 Ssum = hmax8(T) - hmin8(T); u64 n = (u64)1 << (mw - 1), gray = 0;
+    for (u64 i = 1; i < n; i++) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; T = (gray >> k & 1) ? _mm_sub_epi8(T, ub[k]) : _mm_add_epi8(T, ub[k]); Ssum += hmax8(T) - hmin8(T); }
+    if (mw > 28) fatal("too many blocks in a hyperplane");
+    return ((u64)15 << 29) + (Ssum << (28 - mw)) + ((u64)resid << 28);
+}
+// (G7): W16 = sum over all sign vectors eps of min_T L_T(eps), L_T = max(2*range(view of T) if T complete, range(view of F) for
+// the frames F of complete hyperplanes with F in T), in units where 16*osc(count) = L.
+static void computeOsc(State &S) {
+    int m = S.m; if (m > 30) fatal("too many blocks for the oscillation sweep");
+    static thread_local vector<int16_t> ubuf; ubuf.assign((size_t)m * 32, 0); int16_t *ub = ubuf.data();
+    static int8_t chi5s[62][32]; static bool init = false;
+    #pragma omp critical
+    { if (!init) { for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) for (int x = 0; x < 32; x++) chi5s[LB(a, b)][x] = ((__builtin_parity(a & x) ^ b) == 1) ? 1 : -1; init = true; } }
+    for (int c = 0; c < 62; c++) if (S.blk[c] >= 0) { int16_t *u = ub + S.blk[c] * 32; for (int x = 0; x < 32; x++) u[x] += chi5s[c][x]; }
+    int comp[32], nc = 0; for (int w = 1; w < 32; w++) if (S.complete[w]) comp[nc++] = w;
+    int16_t T[32]; for (int x = 0; x < 32; x++) { int v = 0; for (int k = 0; k < m; k++) v += ub[k * 32 + x]; T[x] = (int16_t)v; }
+    u64 W = 0; u64 n = (u64)1 << (m - 1), gray = 0;
+    for (u64 i = 0; i < n; i++) {
+        if (i) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; const int16_t *u = ub + k * 32; if (gray >> k & 1) { for (int x = 0; x < 32; x++) T[x] -= 2 * u[x]; } else { for (int x = 0; x < 32; x++) T[x] += 2 * u[x]; } }
+        int L[32]; for (int t = 1; t < 32; t++) L[t] = 0;
+        for (int ci = 0; ci < nc; ci++) { int tc = comp[ci]; int16_t V[32]; int mx = -32768, mn = 32767;
+            for (int x = 0; x < 32; x++) { V[x] = (int16_t)(T[x] + T[x ^ tc]); mx = max(mx, (int)V[x]); mn = min(mn, (int)V[x]); }
+            L[tc] = max(L[tc], 2 * (mx - mn));
+            for (int t2 = 1; t2 < 32; t2++) { if (t2 == tc || (t2 ^ tc) < t2) continue;   // one representative of each class {t2, t2^tc}
+                int fx = -32768, fn = 32767; for (int x = 0; x < 32; x++) { int v = V[x] + V[x ^ t2]; fx = max(fx, v); fn = min(fn, v); }
+                int r = fx - fn; L[t2] = max(L[t2], r); L[t2 ^ tc] = max(L[t2 ^ tc], r); }
+        }
+        int mnL = INT_MAX; for (int t = 1; t < 32; t++) mnL = min(mnL, L[t]);
+        W += mnL;
+    }
+    S.oscW = 2 * W; S.oscM = m; S.oscC = nc;
+}
+static inline int range16(__m512i v) {
+    __m256i lo = _mm512_castsi512_si256(v), hi = _mm512_extracti64x4_epi64(v, 1);
+    __m256i mx = _mm256_max_epi16(lo, hi), mn = _mm256_min_epi16(lo, hi);
+    __m128i mx1 = _mm_max_epi16(_mm256_castsi256_si128(mx), _mm256_extracti128_si256(mx, 1)), mn1 = _mm_min_epi16(_mm256_castsi256_si128(mn), _mm256_extracti128_si256(mn, 1));
+    const __m128i off = _mm_set1_epi16(2048);   // all views are within (-2048, 2048)
+    int mnv = _mm_extract_epi16(_mm_minpos_epu16(_mm_add_epi16(mn1, off)), 0) - 2048;
+    int mxv = 2048 - _mm_extract_epi16(_mm_minpos_epu16(_mm_sub_epi16(off, mx1)), 0);
+    return mxv - mnv;
+}
+// D-only lower bound: W16 = sum over eps of min_T 16*ceil(sqrt(|D(eps) n T|)); early exit once >= Wneed
+static u64 oscSweepD(const State &S, u64 Wneed) {
+    int m = S.m; uint32_t Mk[64]; for (int k = 0; k < m; k++) Mk[k] = 0;
+    for (int a = 1; a < 32; a++) { int b0 = S.blk[LB(a, 0)], b1 = S.blk[LB(a, 1)]; if (b0 >= 0 && b1 >= 0) { Mk[b0] ^= 1u << a; Mk[b1] ^= 1u << a; } }
+    uint32_t D = 0; u64 W = 0, n = (u64)1 << (m - 1), gray = 0;
+    for (u64 i = 0; i < n; i++) {
+        if (i) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; D ^= Mk[k]; }
+        int mn = 99; for (int t = 1; t < 32; t++) { int c = __builtin_popcount(D & hypMask[t]); if (c < mn) { mn = c; if (!mn) break; } }
+        W += 16 * OSCTAB[mn];
+        if (2 * W >= Wneed) return 2 * W;
+    }
+    return 2 * W;
+}
+// full lower bound (G7): views of complete hyperplanes and of their frames, combined with the D term; early exit once >= Wneed
+static u64 oscSweep(const State &S, u64 Wneed) {
+    int m = S.m; if (m > 40) fatal("too many blocks for the oscillation sweep");
+    __m512i ub[64]; uint32_t Mk[64]; for (int k = 0; k < m; k++) { ub[k] = _mm512_setzero_si512(); Mk[k] = 0; }
+    for (int c = 0; c < 62; c++) if (S.blk[c] >= 0) ub[S.blk[c]] = _mm512_add_epi16(ub[S.blk[c]], chi5w[c]);
+    for (int a = 1; a < 32; a++) { int b0 = S.blk[LB(a, 0)], b1 = S.blk[LB(a, 1)]; if (b0 >= 0 && b1 >= 0) { Mk[b0] ^= 1u << a; Mk[b1] ^= 1u << a; } }
+    int comp[32], nc = 0; for (int w = 1; w < 32; w++) if (S.complete[w]) comp[nc++] = w;
+    __m512i T = _mm512_setzero_si512(); for (int k = 0; k < m; k++) { T = _mm512_add_epi16(T, ub[k]); ub[k] = _mm512_add_epi16(ub[k], ub[k]); }
+    uint32_t D = 0; u64 W = 0, n = (u64)1 << (m - 1), gray = 0;
+    for (u64 i = 0; i < n; i++) {
+        if (i) { int k = __builtin_ctzll(i); gray ^= (u64)1 << k; D ^= Mk[k]; T = (gray >> k & 1) ? _mm512_sub_epi16(T, ub[k]) : _mm512_add_epi16(T, ub[k]); }
+        int L[32]; for (int t = 1; t < 32; t++) L[t] = 16 * OSCTAB[__builtin_popcount(D & hypMask[t])];
+        for (int ci = 0; ci < nc; ci++) { int tc = comp[ci]; __m512i V = _mm512_add_epi16(T, _mm512_permutexvar_epi16(permX[tc], T));
+            L[tc] = max(L[tc], 2 * range16(V));
+            for (int j = 0; j < 15; j++) { int t2 = frameReps[tc][j]; int r = range16(_mm512_add_epi16(V, _mm512_permutexvar_epi16(permX[t2], V))); if (r > L[t2]) L[t2] = r; if (r > L[t2 ^ tc]) L[t2 ^ tc] = r; } }
+        int mnL = INT_MAX; for (int t = 1; t < 32; t++) mnL = min(mnL, L[t]);
+        W += mnL;
+        if (2 * W >= Wneed) return 2 * W;
+    }
+    return 2 * W;
+}
+// smallest W16 (relative to 2^m) for which the node test fails for the given total
+static inline u64 oscNeed(i128 total, int m) { i128 num = (((total * 448 * TQ - SUMRHS) * GAMD * 16) << m), den = (i128)GAMN * TQ * ((i128)1 << 30); if (num <= 0) return 0; return (u64)((num + den - 1) / den); }
+// ---------------- additive penalty bound ----------------
+// Theorem 1 of structure/pruning-bounds.md (own implementation; proof also in solvers/README.md, rule G9).
+// Node: placed labels in m blocks, F free vectors a (both labels unplaced).  z = keep pattern of the blocks (bit k = 1 iff kept),
+// T_z(x) = sum of +-chi over placed labels, gap_z(x) = (max T_z - T_z(x))/4 (integer, count units).
+// For each (z, a) at most one sign of an "active" pair (exactly one label kept) is penalisable: if no maximiser of T_z lies in
+// Hp(a) = {x : a.x = 1} the event "(a,0) kept, (a,1) not kept" (the pair then adds 1 exactly on Hp(a)) gets a penalty w_a(z)/W in [0,1],
+// AG_a(z) = Hp(a); if no maximiser lies outside Hp(a) the opposite event is penalised, AG_a(z) = complement.
+// Feasibility (F'): for all z, x:  sum_{a : x in AG_a(z)} w_a(z) <= W * gap_z(x).
+// Then for every completion  K*W*Phi_5 <= N := W*S + F*K*W - sum_a min_o L_a(o),  S = sum_z max_x T_z(x),  K = 2^m, where o runs over
+// the placements of the pair ((a,0) in block k0 or a new block, (a,1) in block k1 != k0 or a new block) and
+// L_a(o) = 4*K*W*E[penalty of a | o].  Penalties by fictitious play with linear round weights; validity does not depend on them.
+static int PEN_R = 0, PEN_MAXM = 13, PEN_QUICK = 1, DIRECT_F = 0;
+static bool DIRECT_NOBOUND = false;   // directtest only: enumerate all completions without any bound
+struct PenBuf { vector<uint8_t> gap, gam; vector<uint32_t> ag, oi, zm; vector<uint16_t> w; vector<int32_t> B, U, sc; };
+struct PenOut { int rounds = 0; double T = 0, GR = 0, best = 0; long Nfinal = 0, Wfinal = 0, NT = 0, NGR = 0; };
+static inline int hminu8_256(__m256i v) { __m128i x = _mm_min_epu8(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1)); x = _mm_min_epu8(x, _mm_srli_si128(x, 8)); x = _mm_min_epu8(x, _mm_srli_si128(x, 4)); x = _mm_min_epu8(x, _mm_srli_si128(x, 2)); x = _mm_min_epu8(x, _mm_srli_si128(x, 1)); return _mm_cvtsi128_si32(x) & 255; }
+// min over placements of L_a for one direction; A = oriented penalty sums (destroyed); returns the minimum and a minimiser
+static long penMinL(int32_t *A, int m, size_t K, int &bk0, int &bk1) {
+    for (int b = 0; b < m; b++) { size_t h = (size_t)1 << b; for (size_t base = 0; base < K; base += 2 * h) for (size_t y = base; y < base + h; y++) A[y] += A[y + h]; }
+    long z0 = A[0], best = z0; bk0 = -1; bk1 = -1;
+    for (int k = 0; k < m; k++) { long s1 = A[(size_t)1 << k]; long v = 2 * s1; if (v < best) { best = v; bk0 = k; bk1 = -1; } v = 2 * (z0 - s1); if (v < best) { best = v; bk0 = -1; bk1 = k; } }
+    for (int k0 = 0; k0 < m; k0++) { long s1 = A[(size_t)1 << k0]; for (int k1 = 0; k1 < m; k1++) { if (k1 == k0) continue; long v = 4 * (s1 - A[((size_t)1 << k0) | ((size_t)1 << k1)]); if (v < best) { best = v; bk0 = k0; bk1 = k1; } } }
+    return best;
+}
+// Returns true iff the bound proves 13440*H_5 <= tau for every completion of the node (then (F') has been re-checked exactly).
+// With out != nullptr all R rounds are run and statistics are returned (T and GR bounds, best FP bound).
+static bool penBound(const int8_t *blk, int m, int R, i128 thrA, i128 thrB, PenOut *out, int *roundsOut = nullptr) {
+    int fa[8], F = 0;
+    for (int a = 1; a < 32; a++) { int b0 = blk[LB(a, 0)], b1 = blk[LB(a, 1)]; if (b0 < 0 && b1 < 0) { if (F == 8) return false; fa[F++] = a; } else if (b0 < 0 || b1 < 0) fatal("penalty bound: half placed coefficient vector"); }
+    if (F == 0 || m < 1 || m > PEN_MAXM) return false;
+    const size_t K = (size_t)1 << m; const uint32_t KM = (uint32_t)K - 1;
+    static thread_local PenBuf pb;
+    pb.gap.resize(K * 32); pb.gam.resize(K * F); pb.ag.resize(K * F); pb.oi.resize(K * F); pb.zm.resize(K); pb.w.assign(K * F, 0); pb.B.assign(K * F, 0); pb.U.assign(K * F, 0); pb.sc.resize(K);
+    uint32_t Hp[8]; for (int f = 0; f < F; f++) { Hp[f] = 0; for (int x = 0; x < 32; x++) if (__builtin_parity(fa[f] & x)) Hp[f] |= 1u << x; }
+    __m256i ub[64]; for (int k = 0; k < m; k++) ub[k] = _mm256_setzero_si256();
+    for (int c = 0; c < 62; c++) if (blk[c] >= 0) { if (blk[c] >= m) fatal("penalty bound: block id"); ub[blk[c]] = _mm256_add_epi8(ub[blk[c]], chi5v[c]); }
+    __m256i T = _mm256_setzero_si256(); for (int k = 0; k < m; k++) { T = _mm256_add_epi8(T, ub[k]); ub[k] = _mm256_add_epi8(ub[k], ub[k]); }
+    long S = 0; const __m256i three = _mm256_set1_epi8(3), m3f = _mm256_set1_epi8(0x3f), ff = _mm256_set1_epi8((char)0xff), zero = _mm256_setzero_si256(), one = _mm256_set1_epi8(1);
+    uint32_t gray = 0; const uint32_t half = (uint32_t)(K >> 1);
+    for (uint32_t i = 0; i < half; i++) {
+        if (i) { int k = __builtin_ctz(i); gray ^= 1u << k; T = (gray >> k & 1) ? _mm256_sub_epi8(T, ub[k]) : _mm256_add_epi8(T, ub[k]); }
+        int mx = hmax8_256(T), mn = hmin8_256(T); S += mx - mn;
+        __m256i d[2] = {_mm256_sub_epi8(_mm256_set1_epi8((char)mx), T), _mm256_sub_epi8(T, _mm256_set1_epi8((char)mn))};
+        if (!_mm256_testz_si256(_mm256_or_si256(d[0], d[1]), three)) fatal("penalty bound: gap not a multiple of 4");
+        uint32_t zz[2] = {(~gray) & KM, gray};   // gray bit k set <=> block k not kept;  the second entry is the complementary pattern (T -> -T)
+        for (int s = 0; s < 2; s++) { uint32_t z = zz[s]; __m256i g = _mm256_and_si256(_mm256_srli_epi16(d[s], 2), m3f);
+            _mm256_storeu_si256((__m256i *)&pb.gap[(size_t)z * 32], g);
+            uint32_t zmask = (uint32_t)_mm256_movemask_epi8(_mm256_cmpeq_epi8(g, zero)); pb.zm[z] = zmask;
+            for (int f = 0; f < F; f++) { uint32_t ag = 0, oi = 0;
+                if (!(zmask & Hp[f])) { ag = Hp[f]; oi = z; } else if (!(zmask & ~Hp[f])) { ag = ~Hp[f]; oi = ~z & KM; }
+                pb.ag[(size_t)z * F + f] = ag; pb.oi[(size_t)z * F + f] = oi;
+                pb.gam[(size_t)z * F + f] = ag ? (uint8_t)hminu8_256(_mm256_mask_blend_epi8((__mmask32)ag, ff, g)) : 0; }
+        }
+    }
+    const i128 rhsUnit = thrA * (i128)K;   // prune iff N * thrB <= rhsUnit * W
+    auto h5 = [&](long N, long W) { return 3360.0 + 1680.0 / 31.0 * (double)N / ((double)K * (double)W); };
+    long NT = S + (long)F * (long)K;
+    if (out) { out->NT = NT; out->T = h5(NT, 1); out->best = out->T; out->rounds = 0; out->Nfinal = NT; out->Wfinal = 1;
+        // GR: one nested greedy sweep (directions by increasing gamma, ties by index), W = 1
+        long sumMin = 0;
+        for (int f = 0; f < F; f++) pb.sc.assign(K, 0), (void)0;
+        vector<int32_t> Bg(K * F, 0);
+        for (size_t z = 0; z < K; z++) { int ord[8], n = 0; for (int f = 0; f < F; f++) if (pb.ag[z * F + f]) { int j = n++; while (j > 0 && pb.gam[z * F + ord[j - 1]] > pb.gam[z * F + f]) { ord[j] = ord[j - 1]; j--; } ord[j] = f; }
+            int used = 0; for (int i = 0; i < n; i++) { int f = ord[i]; int wv = min(1, (int)pb.gam[z * F + f] - used); if (wv > 0) { Bg[(size_t)f * K + pb.oi[z * F + f]] += wv; used += wv; } } }
+        for (int f = 0; f < F; f++) { int k0, k1; sumMin += penMinL(&Bg[(size_t)f * K], m, K, k0, k1); }
+        out->NGR = NT - sumMin; out->GR = h5(out->NGR, 1); }
+    if ((i128)NT * thrB <= rhsUnit) { if (!out) return true; }
+    long W = 0, bestN = NT, bestW = 1; bool pruned = false; int rUsed = 0;
+    for (int r = 1; r <= R; r++) {
+        rUsed = r;
+        for (size_t z = 0; z < K; z++) {
+            const uint32_t *ag = &pb.ag[z * F], *oi = &pb.oi[z * F]; const uint8_t *gm = &pb.gam[z * F];
+            int ord[8], n = 0; int32_t key[8];
+            for (int f = 0; f < F; f++) if (ag[f]) { int32_t u = pb.U[(size_t)f * K + oi[f]]; int j = n++;
+                while (j > 0 && (key[ord[j - 1]] < u || (key[ord[j - 1]] == u && gm[ord[j - 1]] > gm[f]))) { ord[j] = ord[j - 1]; j--; }
+                ord[j] = f; key[f] = u; }
+            if (!n) continue;
+            __m256i resid = _mm256_loadu_si256((const __m256i *)&pb.gap[z * 32]); uint32_t zmask = pb.zm[z];
+            for (int i = 0; i < n; i++) { int f = ord[i]; if (zmask & ag[f]) continue;
+                pb.w[z * F + f] = (uint16_t)(pb.w[z * F + f] + r); pb.B[(size_t)f * K + oi[f]] += r;
+                resid = _mm256_mask_sub_epi8(resid, (__mmask32)ag[f], resid, one); zmask = ~(uint32_t)_mm256_test_epi8_mask(resid, resid); }
+        }
+        W += r;
+        long sumMin = 0; int o0[8], o1[8];
+        for (int f = 0; f < F; f++) { memcpy(pb.sc.data(), &pb.B[(size_t)f * K], K * sizeof(int32_t)); sumMin += penMinL(pb.sc.data(), m, K, o0[f], o1[f]); }
+        long N = W * S + (long)F * (long)K * W - sumMin;
+        if ((i128)N * bestW < (i128)bestN * W) { bestN = N; bestW = W; }
+        if ((i128)N * thrB <= rhsUnit * W) { pruned = true; if (!out) break; }
+        if (r == R) break;
+        for (int f = 0; f < F; f++) { int32_t *U = &pb.U[(size_t)f * K]; int k0 = o0[f], k1 = o1[f];
+            if (k0 >= 0 && k1 >= 0) { for (size_t y = 0; y < K; y++) U[y] += (int32_t)(4 * r * ((y >> k0) & 1) * (1 - ((y >> k1) & 1))); }
+            else if (k0 >= 0) { for (size_t y = 0; y < K; y++) U[y] += (int32_t)(2 * r * ((y >> k0) & 1)); }
+            else if (k1 >= 0) { for (size_t y = 0; y < K; y++) U[y] += (int32_t)(2 * r * (1 - ((y >> k1) & 1))); }
+            else { for (size_t y = 0; y < K; y++) U[y] += r; } }
+    }
+    if (roundsOut) *roundsOut = rUsed;
+    if (out) { out->rounds = rUsed; out->best = h5(bestN, bestW); out->Nfinal = bestN; out->Wfinal = bestW; }
+    if (pruned || out) {
+        // exact re-check: (F') for the final penalties, w <= W, and the oriented sums B used for the bound agree with w
+        if (W > 2080) fatal("penalty bound: too many rounds for the 16-bit check");
+        const __m512i Wv = _mm512_set1_epi16((short)W);
+        for (size_t z = 0; z < K; z++) { __m512i acc = _mm512_setzero_si512();
+            for (int f = 0; f < F; f++) { uint16_t wv = pb.w[z * F + f]; if (!wv) continue; if (wv > W || !pb.ag[z * F + f]) fatal("penalty bound: weight out of range");
+                acc = _mm512_mask_add_epi16(acc, (__mmask32)pb.ag[z * F + f], acc, _mm512_set1_epi16((short)wv)); pb.B[(size_t)f * K + pb.oi[z * F + f]] -= wv; }
+            __m512i lim = _mm512_mullo_epi16(_mm512_cvtepu8_epi16(_mm256_loadu_si256((const __m256i *)&pb.gap[z * 32])), Wv);
+            if (_mm512_cmpgt_epu16_mask(acc, lim)) fatal("penalty bound: (F') violated"); }
+        for (size_t i = 0; i < K * (size_t)F; i++) if (pb.B[i]) fatal("penalty bound: oriented sums inconsistent");
+    }
+    return pruned;
+}static bool consistent(const State &S, int w, const Cand &c, const u8 *sig) {
+    int8_t mapQ[32], mapG[64]; memset(mapQ, -1, sizeof mapQ); memset(mapG, -1, sizeof mapG);
+    for (int j = 0; j < 30; j++) { int g = S.blk[gl[w][j]]; if (g < 0) continue; int q = c.q[sig[j]];
+        if (mapQ[q] < 0 && mapG[g] < 0) { mapQ[q] = (int8_t)g; mapG[g] = (int8_t)q; } else if (mapQ[q] != g || mapG[g] != q) return false; }
+    return true;
+}
+
+struct Searcher {
+    const RootData *R; Stats st; u64 rootOscW = 0; int rootOscM = 0;
+    vector<vector<int>> seen; int tokCounter = 0;
+    struct Leaf { array<int8_t, 62> p; u64 Ssum; int m; }; vector<Leaf> *collect = nullptr;   // directtest only
+    // planted test: keep the members of Omega that agree with the placed labels and respect all clamps
+    void filterAlive(State &S) {
+        size_t wr = 0;
+        for (size_t i = 0; i < S.alive.size(); i++) { int idx = S.alive[i]; const int8_t *P = GD->P[idx].data(); bool ok = true;
+            int8_t ab[64], ba[64]; memset(ab, -1, sizeof ab); memset(ba, -1, sizeof ba);
+            for (int c = 0; c < 62 && ok; c++) { int g = S.blk[c]; if (g < 0) continue; int q = P[c]; if (ab[g] < 0 && ba[q] < 0) { ab[g] = (int8_t)q; ba[q] = (int8_t)g; } else if (ab[g] != q || ba[q] != g) ok = false; }
+            for (int t = 1; t < 32 && ok; t++) if (GD->h[idx][t] > S.clamp[t]) ok = false;
+            if (ok) S.alive[wr++] = idx; }
+        S.alive.resize(wr);
+    }
+    void plantPruned(const char *rule) { if (PLANT && !PLANT_NONE) { fprintf(stderr, "planted partition pruned by rule: %s\n", rule); fatal("planted-solution test failed"); } }
+    // (A) count placed labels per hyperplane, score hyperplanes that became complete; returns false if the node is pruned
+    bool refreshA(State &S, int *npOut, int *maskOut) {
+        for (int w = 1; w < 32; w++) { npOut[w] = 30; if (S.complete[w]) continue;
+            int np = 0, mask = 0; for (int j = 0; j < 30; j++) if (S.blk[gl[w][j]] >= 0) { np++; if (j >= 14 && !(j & 1)) mask |= 1 << (j / 2 - 7); }
+            npOut[w] = np; maskOut[w] = mask;
+            if (np == 30) { int v = w & 15; const vector<Cand> &CS = R->cands(v); const u8 *sig = R->sig[v];
+                u64 val = exactH4(S, w); st.h4evals++;
+                if (val > S.clamp[w]) return false;
+                // self-check against the list (only when the consistent candidates of w are materialised)
+                if (S.mat[w]) { bool found = false;
+                    for (int ci : S.cur[w]) { st.candChecks++; if (consistent(S, w, CS[ci], sig)) { found = true; if (CS[ci].N4 != val) fatal("list value differs from exact evaluation"); } }
+                    if (!found && val > FloorCap) fatal("complete hyperplane above the floor is not in the list (list incomplete or candidate generation bug)"); }
+                S.complete[w] = 1; S.val[w] = val; S.cur[w].clear(); }
+        }
+        return true;
+    }
+    // (B) candidate lists of the incomplete hyperplanes whose placed labels changed
+    void refreshB(State &S, const int *npIn, const int *maskIn) {
+        for (int w = 1; w < 32; w++) { if (S.complete[w]) continue;
+            int np = npIn[w], mask = maskIn[w]; int v = w & 15; const vector<Cand> &CS = R->cands(v); const u8 *sig = R->sig[v];
+            if (np == S.npRef[w]) continue;
+            if (S.mat[w]) { S.checked[w] = 0; }
+            else if (np == 22 && planeIdx[mask] >= 0 && __builtin_popcount(mask) == 4) {
+                S.cur[w].clear();
+                if (R->cls[v] >= 0) {
+                    u8 ids[30]; int cmask = 0; for (int j = 0; j < 30; j++) { int g = S.blk[gl[w][j]]; ids[sig[j]] = (u8)(g < 0 ? 63 : g); if (g >= 0 && j >= 14 && !(j & 1)) cmask |= 1 << (sig[j] / 2 - 7); }
+                    if (planeIdx[cmask] < 0) fatal("relabelled plane is not a plane");
+                    u64 key = key22(ids, cmask); const auto &ix = classes[R->cls[v]].idx[planeIdx[cmask]];
+                    auto lo = lower_bound(ix.begin(), ix.end(), make_pair(key, -1));
+                    for (auto it = lo; it != ix.end() && it->first == key; ++it) if (CS[it->second].N4 <= R->N40) S.cur[w].push_back(it->second);
+                }
+                S.mat[w] = 1; S.checked[w] = (int)S.cur[w].size();
+            } else if (np > 14) { S.cur[w].clear(); for (size_t i = 0; i < CS.size(); i++) { if (CS[i].N4 > R->N40) continue; st.candChecks++; if (consistent(S, w, CS[i], sig)) S.cur[w].push_back((int)i); } S.mat[w] = 1; S.checked[w] = (int)S.cur[w].size(); }
+            S.npRef[w] = (u8)np;
+        }
+    }
+    // leaf test K > tau with the exact omega_5 (computed only if the lower bound lbW/2^lbM does not already decide)
+    bool leafAbove(const int8_t *blk, int m, u64 Ssum, u64 lbW, int lbM) {
+        if (!kExceeds(Ssum, m, 0, lbW, lbM)) return false;
+        State Q; memcpy(Q.blk, blk, 62); Q.m = m; Q.nplaced = 62; for (int w = 0; w < 32; w++) Q.complete[w] = 1;
+        computeOsc(Q); bool ab = kExceeds(Ssum, m, 0, Q.oscW, Q.oscM);
+        #pragma omp critical
+        { if (FLOG && LEAFLINES < 20000) { LEAFLINES++; fprintf(FLOG, "LEAF 13440*H_5=%.6f (Phi_5=%llu/2^%d) omega_5=%llu/(16*2^%d)=%.6f %s partition ", 3360.0 + 1680.0 / 31.0 * (double)Ssum / (double)((u64)1 << m), (unsigned long long)Ssum, m, (unsigned long long)Q.oscW, Q.oscM, (double)Q.oscW / 16.0 / (double)((u64)1 << Q.oscM), ab ? "ABOVE" : "not above"); for (int i = 0; i < 62; i++) fputc(enc(blk[i]), FLOG); fputc('\n', FLOG); } }
+        return ab;
+    }
+    // Direct mode: place the free coefficient vectors one at a time in all pair-free ways; bound = additive penalty bound
+    // (exact evaluation when nothing is free).  Clamps and hyperplane sums are not used below this point.
+    void directSolve(int8_t *blk, int m, int nfree, vector<int> &alive, int depth, u64 lbW, int lbM, bool f2) {
+        st.dnodes[min(nfree, 8)]++;
+        if (nfree == 0) {
+            u64 Ssum = sweep5blk(blk, m); st.completes++;
+            if (collect) { Leaf L; memcpy(L.p.data(), blk, 62); L.Ssum = Ssum; L.m = m; collect->push_back(L); if (DIRECT_NOBOUND) return; }
+            if (!st.haveBest || (i128)Ssum << st.bestM > (i128)st.bestS << m) { st.bestS = Ssum; st.bestM = m; memcpy(st.bestP.data(), blk, 62); st.haveBest = true; }
+            bool ab = leafAbove(blk, m, Ssum, lbW, lbM);
+            if (ab) { array<int8_t, 62> a; memcpy(a.data(), blk, 62); st.above.push_back(a); }
+            if (PLANT) { if (!ab && !PLANT_NONE) fatal("planted test: leaf not above tau (direct mode)"); if (ab) for (int idx : alive) { GD->found[idx] = 1; st.plantLeaves++; if (f2) st.plantF2++; } }
+            return;
+        }
+        if (!DIRECT_NOBOUND) { i128 pa, pb2; penThresh(lbW, lbM, pa, pb2); if (penBound(blk, m, PEN_R, pa, pb2, nullptr)) { st.dpruned[min(nfree, 8)]++; plantPruned("additive penalty bound (direct mode)"); return; } }
+        int a = 1; while (a < 32 && blk[LB(a, 0)] >= 0) a++;
+        if (a == 32) fatal("direct mode: no free coefficient vector");
+        size_t covered = 0;
+        for (int k = 0; k <= m; k++) for (int k2 = 0; k2 <= m + (k == m ? 1 : 0); k2++) { if (k2 == k) continue;
+            blk[LB(a, 0)] = (int8_t)k; blk[LB(a, 1)] = (int8_t)k2; int m2 = max(m, max(k, k2) + 1);
+            if (PLANT) { vector<int> al2; for (int idx : alive) { const int8_t *P = GD->P[idx].data(); bool ok = true; int8_t ab[64], ba[64]; memset(ab, -1, sizeof ab); memset(ba, -1, sizeof ba);
+                    for (int c = 0; c < 62 && ok; c++) { int g = blk[c]; if (g < 0) continue; int q = P[c]; if (ab[g] < 0 && ba[q] < 0) { ab[g] = (int8_t)q; ba[q] = (int8_t)g; } else if (ab[g] != q || ba[q] != g) ok = false; }
+                    if (ok) al2.push_back(idx); }
+                covered += al2.size(); if (!al2.empty()) directSolve(blk, m2, nfree - 1, al2, depth + 1, lbW, lbM, f2); }
+            else directSolve(blk, m2, nfree - 1, alive, depth + 1, lbW, lbM, f2);
+        }
+        blk[LB(a, 0)] = -1; blk[LB(a, 1)] = -1;
+        if (PLANT && !PLANT_NONE && covered != alive.size()) fatal("planted test: completion lost or duplicated at a direct branching step");
+    }
+    // make entries [0, upto) of cur[w] consistent (dropping inconsistent ones); returns false if the list ends before upto
+    bool ensure(State &S, int w, int upto) {
+        vector<int> &cu = S.cur[w]; int &ck = S.checked[w]; if (ck >= upto) return true;
+        const vector<Cand> &cs = R->cands(w & 15); const u8 *sig = R->sig[w & 15];
+        int rd = ck, wr = ck, n = (int)cu.size();
+        while (rd < n && wr < upto) { st.candChecks++; if (consistent(S, w, cs[cu[rd]], sig)) cu[wr++] = cu[rd]; rd++; }
+        if (rd > wr) { cu.erase(cu.begin() + wr, cu.begin() + rd); }
+        ck = wr; return ck >= upto;
+    }
+    u64 dcapOf(State &S, int w) {
+        int np = 0; for (int j = 0; j < 30; j++) if (S.blk[gl[w][j]] >= 0) np++;
+        if (S.dcapNp[w] != np) { S.dcap[w] = directCapH4(S, w); S.dcapNp[w] = (u8)np; st.dcaps++; }
+        return S.dcap[w];
+    }
+    u64 capOf(State &S, int w) {
+        int v = w & 15; u64 cl = S.clamp[w];
+        const vector<Cand> &cs = R->cands(v); // sorted by N4 descending
+        if (S.mat[w]) { for (int i = 0; ensure(S, w, i + 1); i++) if (cs[S.cur[w][i]].N4 <= cl) return cs[S.cur[w][i]].N4; return min(min(cl, FloorCap), dcapOf(S, w)); }
+        size_t lo = 0, hi = cs.size(); while (lo < hi) { size_t mid = (lo + hi) / 2; if (cs[mid].N4 > cl) lo = mid + 1; else hi = mid; }
+        if (lo < cs.size()) return cs[lo].N4; return min(cl, FloorCap);
+    }
+    // place candidate c on hyperplane w in all ways (identification of free blocks), call solve on each child
+    void placeCand(const State &S, int w, const Cand &c0, const u64 *newClamp, int depth) {
+        Cand c; c.N4 = c0.N4; { const u8 *sig = R->sig[w & 15]; for (int j = 0; j < 30; j++) c.q[j] = c0.q[sig[j]]; }
+        int8_t mapQ[32]; memset(mapQ, -1, sizeof mapQ); bool usedG[64] = {false};
+        for (int j = 0; j < 30; j++) { int g = S.blk[gl[w][j]]; if (g >= 0) { mapQ[c.q[j]] = (int8_t)g; usedG[g] = true; } }
+        int freeIds[32], nfree = 0; for (int j = 0; j < 30; j++) if (S.blk[gl[w][j]] < 0 && mapQ[c.q[j]] < 0) { bool seen = false; for (int i = 0; i < nfree; i++) if (freeIds[i] == c.q[j]) seen = true; if (!seen) freeIds[nfree++] = c.q[j]; }
+        int outside[64], nout = 0; for (int g = 0; g < S.m; g++) if (!usedG[g]) outside[nout++] = g;
+        int choice[32]; bool usedOut[64] = {false};
+        function<void(int)> rec = [&](int i) {
+            if (i == nfree) {
+                State C = S; int8_t mq[32]; memcpy(mq, mapQ, sizeof mq);
+                for (int t = 0; t < nfree; t++) mq[freeIds[t]] = (int8_t)(choice[t] >= 0 ? choice[t] : C.m++);
+                for (int j = 0; j < 30; j++) { int g = gl[w][j]; if (C.blk[g] < 0) { C.blk[g] = mq[c.q[j]]; C.nplaced++; } }
+                for (int t = 1; t < 32; t++) C.clamp[t] = newClamp[t];
+                if (depth == 0) for (int t = 0; t < nfree; t++) if (choice[t] >= 0) C.f2 = true;
+                C.complete[w] = 1; C.val[w] = c.N4; C.cur[w].clear(); st.h4evals++;
+                if (exactH4(C, w) != c.N4) fatal("placed candidate does not have its listed value");
+                solve(C, depth + 1); return;
+            }
+            choice[i] = -1; rec(i + 1);
+            for (int o = 0; o < nout; o++) if (!usedOut[o]) { usedOut[o] = true; choice[i] = outside[o]; rec(i + 1); usedOut[o] = false; }
+        };
+        rec(0);
+    }
+    void solve(State &S, int depth) {
+        st.nodes++; st.depthMax = max<u64>(st.depthMax, depth); st.byDepth[min(depth, 15)]++;
+        int myTok = 0;
+        if (PLANT) { if (depth >= 60) fatal("planted test: depth"); filterAlive(S); if (S.alive.empty()) return; for (int idx : S.alive) seen[depth][idx] = S.tok; myTok = ++tokCounter; S.tok = myTok; }
+        const int dd = min(depth, 15);
+        int npNow[32], maskNow[32];
+        { double t0 = omp_get_wtime(); bool ok = refreshA(S, npNow, maskNow); st.tRefresh += omp_get_wtime() - t0; if (!ok) { st.why[dd][0]++; plantPruned("complete hyperplane above its clamp"); return; } }
+        if (PEN_R > 0 && PEN_QUICK > 0 && S.nplaced < 62 && S.penNp != S.nplaced) { st.penQuick++; double t0 = omp_get_wtime(); i128 pa, pb2; penThresh(S.oscW, S.oscM, pa, pb2); bool pr = penBound(S.blk, S.m, PEN_QUICK, pa, pb2, nullptr); st.tPen += omp_get_wtime() - t0;
+            if (pr) { st.penQuickPruned++; st.why[dd][5]++; plantPruned("additive penalty bound (quick)"); return; } }
+        { double t0 = omp_get_wtime(); refreshB(S, npNow, maskNow); st.tRefresh += omp_get_wtime() - t0; }
+        u64 cap[32]; i128 sumC, total; int bestT = -1, bestCnt = INT_MAX; bool bestUnl = false;
+        for (;;) {
+            sumC = 0; total = 0;
+            { double t0 = omp_get_wtime(); for (int w = 1; w < 32; w++) { if (S.complete[w]) { sumC += S.val[w]; continue; } cap[w] = capOf(S, w); total += cap[w]; } st.tCaps += omp_get_wtime() - t0; }
+            total += sumC;
+            if (!exceeds(S, total)) { st.why[dd][1]++; plantPruned("hyperplane sum"); return; }
+            { int nc = 0; for (int w = 1; w < 32; w++) nc += S.complete[w];
+              bool needOsc = (nc != S.oscC); u64 need = 0;
+              if (needOsc) { need = oscNeed(total, S.m); st.oscD++; double t0 = omp_get_wtime();
+                  u64 wd = oscSweepD(S, need); st.tOscD += omp_get_wtime() - t0; if (wd >= need) { st.oscDPruned++; st.why[dd][2]++; plantPruned("oscillation term (D only)"); return; } }
+              if (PEN_R > 0 && S.nplaced < 62 && S.penNp != S.nplaced) { S.penNp = S.nplaced; st.penCalls++; st.penByM[min(S.m, 19)]++; int ru = 0; double t0 = omp_get_wtime();
+                  i128 pa, pb2; penThresh(S.oscW, S.oscM, pa, pb2); bool pr = penBound(S.blk, S.m, PEN_R, pa, pb2, nullptr, &ru); st.tPen += omp_get_wtime() - t0;
+                  if (pr) { st.penPruned++; st.why[dd][3]++; st.penRoundsHist[ru == 0 ? 0 : min(7, 32 - __builtin_clz((unsigned)ru))]++; plantPruned("additive penalty bound"); return; }
+                  st.penFailByM[min(S.m, 19)]++; }
+              if (needOsc) { double t0 = omp_get_wtime(); u64 wf = oscSweep(S, need); st.tOsc += omp_get_wtime() - t0; st.oscs++; S.oscW = wf; S.oscM = S.m; S.oscC = nc;
+                  if (wf >= need) { st.oscPruned++; st.why[dd][4]++; plantPruned("oscillation term"); return; } } }
+            if (S.nplaced == 62) break;
+            // (G3') single-hyperplane rule: every incomplete T satisfies h_T > cap_T - (total - 31 tau).  Count the
+            // list members of T that are consistent, within the clamp and above that bound; pick the T with fewest options.
+            bestT = -1; bestCnt = INT_MAX; bestUnl = false; bool changed = false;
+            for (int w = 1; w < 32; w++) { if (S.complete[w] || !S.mat[w] || S.clamp[w] <= FloorCap) continue;
+                const vector<Cand> &cs = R->cands(w & 15); i128 base = total - cap[w]; int cnt = 0;
+                for (int i = 0; ensure(S, w, i + 1); i++) { u64 n = cs[S.cur[w][i]].N4; if (n > S.clamp[w]) continue; if (!exceeds(S, base + n)) break; cnt++; if (cnt > bestCnt) break; }
+                if (cnt == 0) { S.clamp[w] = FloorCap; changed = true; continue; }   // T cannot be a list member: h_T <= floor
+                bool unl = exceeds(S, base + FloorCap) && exceeds(S, base + min(FloorCap, dcapOf(S, w)));
+                if (cnt + (unl ? 1 : 0) < bestCnt) { bestCnt = cnt + (unl ? 1 : 0); bestT = w; bestUnl = unl; }
+            }
+            if (changed) continue;
+            if (bestT >= 0) break;
+            // no selectable hyperplane: materialise one that has only its frame (or an irregular set) placed
+            int um = -1; for (int w = 1; w < 32; w++) if (!S.complete[w] && !S.mat[w] && S.clamp[w] > FloorCap && R->cls[w & 15] >= 0) { um = w; break; }
+            if (um < 0) break;
+            { const vector<Cand> &cs = R->cands(um & 15); const u8 *sig = R->sig[um & 15]; S.cur[um].clear(); st.fullMat++;
+              for (size_t i = 0; i < cs.size(); i++) { if (cs[i].N4 > R->N40) continue; st.candChecks++; if (consistent(S, um, cs[i], sig)) S.cur[um].push_back((int)i); }
+              S.mat[um] = 1; S.checked[um] = (int)S.cur[um].size(); }
+        }
+        if (PLANT) { size_t before = S.alive.size(); filterAlive(S); if (S.alive.size() != before && !PLANT_NONE) fatal("planted test: a deduced clamp excludes a planted completion"); }
+        int unplacedA = (62 - S.nplaced + 1) / 2;
+        if (S.nplaced == 62) {
+            u64 Ssum = sweep5(S); st.completes++;
+            if (!st.haveBest || (i128)Ssum << st.bestM > (i128)st.bestS << S.m) { st.bestS = Ssum; st.bestM = S.m; memcpy(st.bestP.data(), S.blk, 62); st.haveBest = true; }
+            bool ab = leafAbove(S.blk, S.m, Ssum, S.oscW, S.oscM);
+            if (ab) { array<int8_t, 62> a; memcpy(a.data(), S.blk, 62); st.above.push_back(a); }
+            if (PLANT) { if (!ab && !PLANT_NONE) fatal("planted test: leaf not above tau"); if (ab) for (int idx : S.alive) { GD->found[idx] = 1; st.plantLeaves++; if (S.f2) st.plantF2++; } }
+            return;
+        }
+        if (unplacedA <= 2) { u64 Ssum = sweep5(S); if (!kExceeds(Ssum, S.m, unplacedA, S.oscW, S.oscM)) { st.prunedDirect++; plantPruned("direct bound"); return; } }
+        st.expanded[min(depth, 15)]++;
+        if (PEN_R > 0 && unplacedA <= DIRECT_F) { st.dcalls++; double t0 = omp_get_wtime(); int8_t b2[62]; memcpy(b2, S.blk, 62);
+            // the node itself has already passed the penalty bound; branch on one free vector
+            int a = 1; while (a < 32 && b2[LB(a, 0)] >= 0) a++; if (a == 32) fatal("direct mode: no free coefficient vector");
+            size_t covered = 0;
+            for (int k = 0; k <= S.m; k++) for (int k2 = 0; k2 <= S.m + (k == S.m ? 1 : 0); k2++) { if (k2 == k) continue;
+                b2[LB(a, 0)] = (int8_t)k; b2[LB(a, 1)] = (int8_t)k2; int m2 = max(S.m, max(k, k2) + 1);
+                if (PLANT) { vector<int> al2; for (int idx : S.alive) { const int8_t *P = GD->P[idx].data(); bool ok = true; int8_t ab[64], ba[64]; memset(ab, -1, sizeof ab); memset(ba, -1, sizeof ba);
+                        for (int c = 0; c < 62 && ok; c++) { int g = b2[c]; if (g < 0) continue; int q = P[c]; if (ab[g] < 0 && ba[q] < 0) { ab[g] = (int8_t)q; ba[q] = (int8_t)g; } else if (ab[g] != q || ba[q] != g) ok = false; }
+                        if (ok) al2.push_back(idx); }
+                    covered += al2.size(); if (!al2.empty()) directSolve(b2, m2, unplacedA - 1, al2, depth + 1, S.oscW, S.oscM, S.f2); }
+                else directSolve(b2, m2, unplacedA - 1, S.alive, depth + 1, S.oscW, S.oscM, S.f2);
+            }
+            if (PLANT && !PLANT_NONE && covered != S.alive.size()) fatal("planted test: completion lost or duplicated at the first direct branching step");
+            st.tDirect += omp_get_wtime() - t0; return; }
+        if (bestT >= 0) {
+            int w = bestT; const vector<Cand> &cs = R->cands(w & 15); i128 base = total - cap[w];
+            u64 nc[32]; for (int t = 1; t < 32; t++) nc[t] = S.clamp[t];
+            for (int i = 0; ensure(S, w, i + 1); i++) { const Cand &c = cs[S.cur[w][i]]; if (c.N4 > S.clamp[w]) continue; if (!exceeds(S, base + c.N4)) break; placeCand(S, w, c, nc, depth); }
+            if (bestUnl) { State C = S; C.clamp[w] = FloorCap; solve(C, depth + 1); }
+            if (PLANT && !PLANT_NONE) for (int idx : S.alive) if (seen[depth + 1][idx] != myTok) fatal("planted test: completion lost at a hyperplane branching step");
+            return;
+        }
+        // every incomplete hyperplane is now capped at the floor (or has no class): place one coefficient vector in all ways
+        st.labelBranch[unplacedA]++;
+        int a = 1; while (a < 32 && S.blk[LB(a, 0)] >= 0 && S.blk[LB(a, 1)] >= 0) a++;
+        if (a == 32) fatal("no unplaced coefficient vector");
+        if (S.blk[LB(a, 0)] >= 0 || S.blk[LB(a, 1)] >= 0) fatal("half placed coefficient vector");
+        for (int k = 0; k <= S.m; k++) for (int k2 = 0; k2 <= S.m + (k == S.m ? 1 : 0); k2++) { if (k2 == k) continue;
+            State D = S; D.blk[LB(a, 0)] = (int8_t)k; D.blk[LB(a, 1)] = (int8_t)k2; D.nplaced += 2; D.m = max(S.m, max(k, k2) + 1);
+            solve(D, depth + 1); }
+        if (PLANT && !PLANT_NONE) for (int idx : S.alive) if (seen[depth + 1][idx] != myTok) fatal("planted test: completion lost at a label branching step");
+    }
+    // pair root: T_16 = root, T_w1 = candidate c1
+    void pairRoot(int w1, const Cand &c1) {
+        State S; memset(S.blk, -1, sizeof S.blk); for (int i = 0; i < 30; i++) S.blk[i] = (int8_t)R->r0[i]; S.m = R->m0; S.nplaced = 30;
+        memset(S.complete, 0, sizeof S.complete); memset(S.mat, 0, sizeof S.mat);
+        for (int w = 1; w < 32; w++) { S.clamp[w] = c1.N4; S.npRef[w] = 14; S.val[w] = 0; S.checked[w] = 0; S.dcapNp[w] = 0; S.dcap[w] = 0; }
+        S.oscW = rootOscW; S.oscM = rootOscM; S.oscC = 1; S.penNp = -1;
+        S.complete[16] = 1; S.val[16] = R->N40; S.clamp[16] = R->N40; S.clamp[w1] = c1.N4; S.npRef[w1] = 14;
+        if (PLANT) { array<u8, 30> q; const u8 *sig = R->sig[w1 & 15]; for (int j = 0; j < 30; j++) q[j] = c1.q[sig[j]]; rgsNorm(q); string key((const char *)q.data(), 30);
+            auto it = GD->byT1[w1].find(key); if (it == GD->byT1[w1].end()) return; S.alive = it->second; S.tok = 0;
+            if (seen.empty()) seen.assign(64, vector<int>(GD->P.size(), -1)); }
+        u64 nc[32]; for (int t = 1; t < 32; t++) nc[t] = S.clamp[t];
+        st.pairRoots++;
+        placeCand(S, w1, c1, nc, 0);
+    }
+};
+
+int main(int argc, char **argv) {
+    if (argc < 7) { fprintf(stderr, "usage: d5glue orbits4.txt tau_num tau_den floor_num floor_den outprefix [shard=i/n] [roots=a-b]\n"); return 1; }
+    string listf = argv[1]; TP = atoll(argv[2]); TQ = atoll(argv[3]); FP = atoll(argv[4]); FQ = atoll(argv[5]); string outp = argv[6];
+    int shI = 0, shN = 1; long rootA = 0, rootB = LONG_MAX;
+    for (int i = 7; i < argc; i++) { if (!strncmp(argv[i], "shard=", 6)) sscanf(argv[i] + 6, "%d/%d", &shI, &shN); if (!strncmp(argv[i], "roots=", 6)) sscanf(argv[i] + 6, "%ld-%ld", &rootA, &rootB);
+        if (!strncmp(argv[i], "pen=", 4)) PEN_R = atoi(argv[i] + 4); if (!strncmp(argv[i], "penmaxm=", 8)) PEN_MAXM = atoi(argv[i] + 8); if (!strcmp(argv[i], "ceilsqrt")) OSCTAB = CEILSQRT; if (!strncmp(argv[i], "plant=", 6)) PLANT = true; if (!strncmp(argv[i], "directf=", 8)) DIRECT_F = atoi(argv[i] + 8); if (!strncmp(argv[i], "penquick=", 9)) PEN_QUICK = atoi(argv[i] + 9); if (!strncmp(argv[i], "gamma=", 6)) { GAMD = 1; sscanf(argv[i] + 6, "%lld/%lld", &GAMN, &GAMD); } }
+    if (TQ < 1 || TQ > 4096 || GAMD < 1 || GAMD > 4096 || GAMN < 224 * GAMD || GAMN * 10 > 2947 * GAMD) fatal("need 1 <= tau_den, gamma_den <= 4096 and 224 <= gamma <= 294.7");
+    if (PLANT) omp_set_num_threads(1);
+    if (!PLANT && (i128)TP * FQ < (i128)FP * TQ) fatal("tau must be >= floor");
+    FloorCap = (u64)((((i128)FP) << 30) / ((i128)448 * FQ)); SUMRHS = ((i128)31 * TP) << 30;
+    // geometry
+    for (int w = 1; w < 32; w++) { int k = 0; hypA[w][0] = 0; for (int a = 1; a < 32; a++) if (!__builtin_parity(a & w)) hypA[w][++k] = a; if (k != 15) fatal("hyperplane size");
+        for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) if ((hypA[w][i] ^ hypA[w][j]) != hypA[w][i ^ j]) fatal("sorted subspace lemma");
+        memset(loc[w], -1, 62); for (int i = 1; i <= 15; i++) for (int b = 0; b < 2; b++) { gl[w][LB(i, b)] = (u8)LB(hypA[w][i], b); loc[w][LB(hypA[w][i], b)] = (int8_t)LB(i, b); }
+        if (w != 16 && !(hypA[w][7] < 16 && hypA[w][8] >= 16)) fatal("hyperplane shape"); }
+    for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) { int8_t v[32]; for (int x = 0; x < 32; x++) v[x] = ((__builtin_parity(a & x) ^ b) == 1) ? 1 : -1; chi5v[LB(a, b)] = _mm256_loadu_si256((const __m256i *)v); }
+    for (int a = 1; a < 16; a++) for (int b = 0; b < 2; b++) { int8_t v[16]; for (int x = 0; x < 16; x++) v[x] = ((__builtin_parity(a & x) ^ b) == 1) ? 1 : -1; chi4v[LB(a, b)] = _mm_loadu_si128((const __m128i *)v); }
+    { for (int i = 0; i < 256; i++) planeIdx[i] = -1; int np = 0; for (int u = 1; u < 8; u++) for (int cst = 0; cst < 2; cst++) { int mask = 0; for (int t = 0; t < 8; t++) if (__builtin_parity(t & u) == cst) mask |= 1 << t; planeIdx[mask] = np++; } if (np != 14) fatal("planes"); }
+    for (int t = 1; t < 32; t++) { int16_t ix[32]; for (int x = 0; x < 32; x++) ix[x] = (int16_t)(x ^ t); permX[t] = _mm512_loadu_si512((const void *)ix);
+        hypMask[t] = 0; for (int a = 1; a < 32; a++) if (!__builtin_parity(a & t)) hypMask[t] |= 1u << a;
+        int k = 0; for (int t2 = 1; t2 < 32; t2++) if (t2 != t && t2 < (t2 ^ t)) frameReps[t][k++] = t2; if (k != 15) fatal("frame classes"); }
+    for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) { int16_t v[32]; for (int x = 0; x < 32; x++) v[x] = ((__builtin_parity(a & x) ^ b) == 1) ? 1 : -1; chi5w[LB(a, b)] = _mm512_loadu_si512((const void *)v); }
+    // G_3 and lifts, kernel, psi
+    { auto mulvec = [](const int *M, int a) { int r = 0; for (int i = 0; i < 3; i++) if ((a >> i) & 1) r ^= M[i]; return r; };
+      for (int c0 = 1; c0 < 8; c0++) for (int c1 = 1; c1 < 8; c1++) for (int c2 = 1; c2 < 8; c2++) { int M[3] = {c0, c1, c2}; bool ok = true; for (int a = 1; a < 8; a++) if (mulvec(M, a) == 0) ok = false; if (!ok) continue;
+        for (int c = 0; c < 8; c++) for (int s = 0; s < 2; s++) { array<u8, 14> hi; array<u8, 30> hf;
+            for (int a = 1; a < 16; a++) for (int b = 0; b < 2; b++) { int a2 = mulvec(M, a & 7) ^ (a & 8); int b2 = b ^ __builtin_parity(a2 & c) ^ s; hf[LB(a, b)] = (u8)LB(a2, b2); if (a < 8) hi[LB(a2, b2)] = (u8)LB(a, b); }
+            h14inv.push_back(hi); hlift.push_back(hf); } }
+      if (h14inv.size() != 2688) fatal("G_3");
+      for (int f = 0; f < 8; f++) for (int cb = 0; cb < 2; cb++) { array<u8, 30> k; for (int a = 1; a < 16; a++) for (int b = 0; b < 2; b++) k[LB(a, b)] = (u8)((a & 8) ? LB(a ^ f, b ^ cb) : LB(a, b)); ker[f * 2 + cb] = k; }
+      for (int v = 1; v < 16; v++) { vector<int> fr; for (int a = 1; a < 16; a++) if (!__builtin_parity(a & v)) fr.push_back(a);
+        int b1 = fr[0], b2 = fr[1], b3 = -1; for (int a : fr) if (a != b1 && a != b2 && a != (b1 ^ b2)) { b3 = a; break; } int b4 = -1; for (int a = 1; a < 16; a++) if (__builtin_parity(a & v)) { b4 = a; break; }
+        int basis[4] = {b1, b2, b3, b4}; for (int cmb = 1; cmb < 16; cmb++) { int x = 0; for (int i = 0; i < 4; i++) if (cmb >> i & 1) x ^= basis[i]; for (int b = 0; b < 2; b++) psi[v][LB(x, b)] = (u8)LB(cmb, b); } } }
+    // list
+    struct Orb { u64 N4; int m; array<u8, 30> p; }; vector<Orb> orbs;
+    { ifstream in(listf); if (!in) fatal("cannot open list"); u64 N4, osz; int m, stb; string r; while (in >> N4 >> m >> osz >> stb >> r) { Orb o; o.N4 = N4; o.m = m; for (int i = 0; i < 30; i++) o.p[i] = (u8)dec(r[i]); orbs.push_back(o); if (N4 <= FloorCap) fatal("list entry at or below the floor"); for (int a = 1; a < 16; a++) if (o.p[LB(a, 0)] == o.p[LB(a, 1)]) fatal("list entry not pair-free"); } }
+    sort(orbs.begin(), orbs.end(), [](const Orb &a, const Orb &b) { if (a.N4 != b.N4) return a.N4 > b.N4; return a.p < b.p; });
+    double t0 = omp_get_wtime();
+    { vector<vector<pair<u64, Entry>>> tmp(orbs.size());
+      #pragma omp parallel for schedule(dynamic, 4)
+      for (size_t i = 0; i < orbs.size(); i++) for (int v = 1; v < 16; v++) { array<u8, 30> Ov; applyPerm(psi[v], orbs[i].p, Ov); array<u8, 14> cn; int h0 = canon3(Ov.data(), cn); Entry E; E.N4 = orbs[i].N4; applyPerm(hlift[h0], Ov, E.p); rgsNorm(E.p); if (memcmp(E.p.data(), cn.data(), 14)) fatal("entry canonicalisation"); tmp[i].push_back({key14(cn.data()), E}); }
+      for (auto &tv : tmp) for (auto &ke : tv) { auto it = classOf.find(ke.first); int ci; if (it == classOf.end()) { ci = (int)classes.size(); classOf[ke.first] = ci; Class C; memcpy(C.canon.data(), ke.second.p.data(), 14); C.mc = 0; for (int j = 0; j < 14; j++) C.mc = max(C.mc, C.canon[j] + 1); classes.push_back(C); } else ci = it->second; classes[ci].ent.push_back(ke.second); }
+      #pragma omp parallel for schedule(dynamic, 1)
+      for (size_t ci = 0; ci < classes.size(); ci++) { Class &C = classes[ci];
+        sort(C.ent.begin(), C.ent.end(), [](const Entry &a, const Entry &b) { if (a.N4 != b.N4) return a.N4 > b.N4; return a.p < b.p; });
+        C.ent.erase(unique(C.ent.begin(), C.ent.end(), [](const Entry &a, const Entry &b) { return a.N4 == b.N4 && a.p == b.p; }), C.ent.end());
+        for (size_t h = 0; h < h14inv.size(); h++) { const u8 *inv = h14inv[h].data(); int8_t ren[16]; memset(ren, -1, sizeof ren); int nx = 0; bool same = true; for (int j = 0; j < 14 && same; j++) { int b = C.canon[inv[j]]; if (ren[b] < 0) ren[b] = nx++; if (ren[b] != C.canon[j]) same = false; } if (same) C.stab.push_back((int)h); }
+        buildClass(C); }
+    }
+    size_t nent = 0, ncandAll = 0; for (auto &C : classes) { nent += C.ent.size(); ncandAll += C.cands.size(); }
+    for (int i = 7; i < argc; i++) if (!strncmp(argv[i], "eval=", 5)) {
+        const char *ps = argv[i] + 5; if (strlen(ps) != 62) fatal("eval needs 62 characters");
+        State S; S.m = 0; S.nplaced = 62; for (int c = 0; c < 62; c++) { S.blk[c] = (int8_t)dec(ps[c]); S.m = max(S.m, S.blk[c] + 1); }
+        i128 sum = 0; printf("hyperplane values:"); for (int w = 1; w < 32; w++) { S.complete[w] = 1; S.val[w] = exactH4(S, w); sum += S.val[w]; printf(" %.3f", 448.0 * S.val[w] / 1073741824.0); } printf("\n");
+        computeOsc(S); u64 S5 = sweep5(S); { u64 wv = oscSweep(S, ~(u64)0); if (wv < S.oscW) fatal("vectorised oscillation sweep below the scalar one"); printf("oscillation sweep: scalar (views only) W16 = %llu, vectorised (views + D term) W16 = %llu, D only W16 = %llu\n", (unsigned long long)S.oscW, (unsigned long long)wv, (unsigned long long)oscSweepD(S, ~(u64)0)); } double avg = 448.0 * (double)sum / 1073741824.0 / 31.0, emin = (double)S.oscW / 16.0 / (double)((u64)1 << S.oscM);
+        printf("gamma = %lld/%lld: K = 13440*H_5 - ((gamma-224)/31)*omega_5 = %.6f\n", GAMN, GAMD, 3360.0 + 1680.0 / 31.0 * (double)S5 / (double)((u64)1 << S.m) - ((double)GAMN / (double)GAMD - 224.0) / 31.0 * emin);
+        printf("blocks %d; exact 13440*H_5 = %.6f (Phi_5 = %llu/2^%d); hyperplane average %.6f; E min_T osc_T = %.6f; refined bound %.6f\n", S.m, 3360.0 + 1680.0 / 31.0 * (double)S5 / (double)((u64)1 << S.m), (unsigned long long)S5, S.m, avg, emin, avg - 224.0 * emin / 31.0);
+        return 0; }
+    for (int i = 7; i < argc; i++) if (!strncmp(argv[i], "pen2=", 5)) {
+        // statistics of the penalty bound on all 465 two-hyperplane nodes of a complete partition
+        const char *ps = argv[i] + 5; if (strlen(ps) != 62) fatal("pen2 needs 62 characters");
+        State S; S.m = 0; S.nplaced = 62; for (int c = 0; c < 62; c++) { S.blk[c] = (int8_t)dec(ps[c]); S.m = max(S.m, S.blk[c] + 1); }
+        u64 S5 = sweep5(S); double exact = 3360.0 + 1680.0 / 31.0 * (double)S5 / (double)((u64)1 << S.m);
+        int R = PEN_R > 0 ? PEN_R : 32; vector<double> exT, exG, exF; double tsum = 0; int viol = 0, npr = 0;
+        for (int t0 = 1; t0 < 32; t0++) for (int t1 = t0 + 1; t1 < 32; t1++) {
+            int8_t blk[62]; int8_t ren[64]; memset(ren, -1, sizeof ren); int mm = 0;
+            for (int c = 0; c < 62; c++) { int a = c / 2 + 1; if (__builtin_parity(a & t0) && __builtin_parity(a & t1)) { blk[c] = -1; continue; } int g = S.blk[c]; if (ren[g] < 0) ren[g] = (int8_t)mm++; blk[c] = ren[g]; }
+            PenOut po; double ta = omp_get_wtime(); i128 pa, pb2; penThresh(0, 0, pa, pb2); bool pr = penBound(blk, mm, R, pa, pb2, &po); tsum += omp_get_wtime() - ta; npr += pr;
+            exT.push_back(po.T - exact); exG.push_back(po.GR - exact); exF.push_back(po.best - exact);
+            if (po.best < exact - 1e-9 || po.GR < exact - 1e-9 || po.T < exact - 1e-9) viol++;
+            if (argc > 0 && getenv("PEN_VERBOSE")) printf("t0=%d t1=%d m=%d T=%.4f GR=%.4f FP=%.4f\n", t0, t1, mm, po.T, po.GR, po.best);
+        }
+        auto stat = [](vector<double> v, const char *nm) { sort(v.begin(), v.end()); printf("%s excess: min %.3f median %.3f q90 %.3f q95 %.3f max %.3f; within 5 units: %.1f%%\n", nm, v[0], v[v.size() / 2], v[v.size() * 9 / 10], v[v.size() * 95 / 100], v.back(), 100.0 * (double)(upper_bound(v.begin(), v.end(), 5.0) - v.begin()) / (double)v.size()); };
+        printf("exact 13440*H_5 = %.6f, blocks %d, R = %d, nodes %zu, pruned at tau %d, violations %d, mean time %.3f ms\n", exact, S.m, R, exT.size(), npr, viol, 1000.0 * tsum / (double)exT.size());
+        stat(exT, "T "); stat(exG, "GR"); stat(exF, "FP");
+        return viol ? 5 : 0; }
+    for (int i = 7; i < argc; i++) if (!strncmp(argv[i], "directtest=", 11)) {
+        // Self-test of direct mode (G10) and of the penalty bound inside it.  Node = partial partition ('.' = free label).
+        // (1) Without any bound, direct mode must produce exactly the pair-free completions: all leaves distinct, each a pair-free
+        //     completion, and their number equal to the count given by an independent label-by-label recursion.
+        // (2) For several thresholds the bounded search must report exactly the completions whose exact value is above the threshold.
+        const char *ps = argv[i] + 11; if (strlen(ps) != 62) fatal("directtest needs 62 characters");
+        int8_t blk0[62]; int8_t ren[64]; memset(ren, -1, sizeof ren); int m0 = 0, nfree = 0;
+        for (int c = 0; c < 62; c++) { if (ps[c] == '.') { blk0[c] = -1; continue; } int g = dec(ps[c]); if (ren[g] < 0) ren[g] = (int8_t)m0++; blk0[c] = ren[g]; }
+        for (int a = 1; a < 32; a++) { bool f0 = blk0[LB(a, 0)] < 0, f1 = blk0[LB(a, 1)] < 0; if (f0 != f1) fatal("directtest: half placed vector"); if (f0) nfree++; else if (blk0[LB(a, 0)] == blk0[LB(a, 1)]) fatal("directtest: node not pair-free"); }
+        if (nfree < 1 || nfree > 4) fatal("directtest: 1 to 4 free vectors");
+        function<u64(int, int)> g = [&](int j, int mc) -> u64 { if (j == 2 * nfree) return 1; return (u64)((j & 1) ? mc - 1 : mc) * g(j + 1, mc) + g(j + 1, mc + 1); };
+        u64 expected = g(0, m0);
+        if (PEN_R <= 0) PEN_R = 32;
+        Searcher W; W.R = nullptr; vector<Searcher::Leaf> all; vector<int> noalive;
+        { int8_t b[62]; memcpy(b, blk0, 62); W.collect = &all; DIRECT_NOBOUND = true; W.directSolve(b, m0, nfree, noalive, 0, 0, 0, false); DIRECT_NOBOUND = false; W.collect = nullptr; }
+        for (auto &L : all) { for (int c = 0; c < 62; c++) if (blk0[c] >= 0 && L.p[c] != blk0[c]) fatal("directtest: leaf changes a placed label"); for (int a = 1; a < 32; a++) if (L.p[LB(a, 0)] == L.p[LB(a, 1)]) fatal("directtest: leaf not pair-free");
+            int8_t r2[64]; memset(r2, -1, sizeof r2); int nx = 0; for (int c = 0; c < 62; c++) { if (r2[L.p[c]] < 0) r2[L.p[c]] = (int8_t)nx++; } if (nx != L.m) fatal("directtest: block count"); }
+        { vector<array<int8_t, 62>> keys; for (auto &L : all) { array<int8_t, 62> k = L.p; int8_t r2[64]; memset(r2, -1, sizeof r2); int nx = 0; for (int c = 0; c < 62; c++) { if (r2[k[c]] < 0) r2[k[c]] = (int8_t)nx++; k[c] = r2[k[c]]; } keys.push_back(k); }
+          sort(keys.begin(), keys.end()); if (adjacent_find(keys.begin(), keys.end()) != keys.end()) fatal("directtest: the same completion was produced twice"); }
+        printf("directtest: %d free vectors, %d blocks placed; completions produced without bounds: %zu, expected (independent recursion): %llu\n", nfree, m0, all.size(), (unsigned long long)expected);
+        if (all.size() != expected) fatal("directtest: number of completions differs from the independent count");
+        // exact omega_5 of every completion (needed for gamma > 224) and the oscillation lower bound of the node
+        vector<pair<u64, int>> om(all.size(), {0, 0});
+        if (GAMN != 224 * GAMD) for (size_t j = 0; j < all.size(); j++) { State Q; memcpy(Q.blk, all[j].p.data(), 62); Q.m = all[j].m; Q.nplaced = 62; for (int w = 0; w < 32; w++) Q.complete[w] = 1; computeOsc(Q); om[j] = {Q.oscW, Q.oscM}; }
+        State N0; memcpy(N0.blk, blk0, 62); N0.m = m0; N0.nplaced = 62 - 2 * nfree; for (int w = 1; w < 32; w++) { N0.complete[w] = 1; for (int j = 0; j < 30; j++) if (blk0[gl[w][j]] < 0) N0.complete[w] = 0; }
+        u64 lbW = oscSweep(N0, ~(u64)0); int lbM = m0;
+        double vmax = 0; for (size_t j = 0; j < all.size(); j++) { double v = 3360.0 + 1680.0 / 31.0 * (double)all[j].Ssum / (double)((u64)1 << all[j].m) - ((double)GAMN / (double)GAMD - 224.0) / 31.0 * (double)om[j].first / 16.0 / (double)((u64)1 << om[j].second); vmax = max(vmax, v); }
+        printf("gamma = %lld/%lld; node oscillation lower bound %.4f; largest value among the completions %.6f\n", GAMN, GAMD, (double)lbW / 16.0 / (double)((u64)1 << lbM), vmax);
+        for (int j = 0; j < 10; j++) {
+            TQ = 64; TP = (long long)floor(64.0 * vmax) - 1 - 256 * j;   // thresholds 1/64 .. 36 units below the largest value
+            size_t brute = 0; set<array<int8_t, 62>> bset;
+            for (size_t t = 0; t < all.size(); t++) if (kExceeds(all[t].Ssum, all[t].m, 0, om[t].first, om[t].second)) { brute++; bset.insert(all[t].p); }
+            Searcher B; B.R = nullptr; int8_t b[62]; memcpy(b, blk0, 62); B.directSolve(b, m0, nfree, noalive, 0, lbW, lbM, false);
+            set<array<int8_t, 62>> fset(B.st.above.begin(), B.st.above.end());
+            u64 dn = 0; for (int f = 0; f < 9; f++) dn += B.st.dnodes[f];
+            printf("tau = %lld/64 = %.4f: completions above tau by brute force %zu, reported by the bounded search %zu (%llu direct nodes) %s\n", TP, (double)TP / 64.0, brute, fset.size(), (unsigned long long)dn, fset == bset ? "EQUAL" : "DIFFERENT");
+            if (fset != bset || B.st.above.size() != fset.size()) fatal("directtest: bounded search and brute force disagree");
+        }
+        printf("DIRECT TEST PASSED\n");
+        return 0; }
+    // roots: list members with h > tau
+    vector<int> rootIdx; for (size_t i = 0; i < orbs.size(); i++) if ((i128)orbs[i].N4 * 448 * TQ > ((i128)TP << 30)) rootIdx.push_back((int)i);
+    fprintf(stderr, "list: %zu orbits, %zu frame classes, %zu canonical entries, %zu candidates; roots %zu; tau=%lld/%lld floor=%lld/%lld; prep %.1f s\n", orbs.size(), classes.size(), nent, ncandAll, rootIdx.size(), TP, TQ, FP, FQ, omp_get_wtime() - t0);
+    map<int, Guide> guides;
+    if (PLANT) {
+        const char *ps = nullptr; for (int i = 7; i < argc; i++) if (!strncmp(argv[i], "plant=", 6)) ps = argv[i] + 6;
+        if (strlen(ps) != 62) fatal("plant needs 62 characters");
+        State S; S.m = 0; S.nplaced = 62; for (int c = 0; c < 62; c++) { S.blk[c] = (int8_t)dec(ps[c]); S.m = max(S.m, S.blk[c] + 1); }
+        for (int a = 1; a < 32; a++) if (S.blk[LB(a, 0)] == S.blk[LB(a, 1)]) fatal("planted partition is not pair-free");
+        { State Q = S; for (int w = 0; w < 32; w++) Q.complete[w] = 1; computeOsc(Q); if (!kExceeds(sweep5(S), S.m, 0, Q.oscW, Q.oscM)) { PLANT_NONE = true; fprintf(stderr, "planted partition is not above tau: the guided run must report no leaf\n"); } }
+        u64 hv[32], hmaxv = 0; for (int w = 1; w < 32; w++) { hv[w] = exactH4(S, w); hmaxv = max(hmaxv, hv[w]); }
+        // G_4 as label permutations
+        struct G4 { u8 perm[30]; u8 s; }; vector<G4> g4;
+        for (int c0 = 1; c0 < 16; c0++) for (int c1 = 1; c1 < 16; c1++) for (int c2 = 1; c2 < 16; c2++) for (int c3 = 1; c3 < 16; c3++) {
+            int M[16]; bool ok = true; for (int a = 1; a < 16; a++) { M[a] = ((a & 1) ? c0 : 0) ^ ((a & 2) ? c1 : 0) ^ ((a & 4) ? c2 : 0) ^ ((a & 8) ? c3 : 0); if (!M[a]) ok = false; } if (!ok) continue;
+            for (int c = 0; c < 16; c++) for (int s = 0; s < 2; s++) { G4 g; g.s = (u8)s; for (int a = 1; a < 16; a++) for (int b = 0; b < 2; b++) g.perm[LB(a, b)] = (u8)LB(M[a], b ^ __builtin_parity(M[a] & c) ^ s); g4.push_back(g); } }
+        if (g4.size() != 645120) fatal("G_4");
+        map<array<int8_t, 62>, int> seenP;
+        for (int w = 1; w < 32; w++) { if (hv[w] != hmaxv) continue;
+            // linear map of the coefficient space sending T_w to T_16 (local coordinates), then P'' = image of the planted partition
+            int v0 = 1; while (!__builtin_parity(v0 & w)) v0++;
+            int L[32]; for (int a = 1; a < 32; a++) { if (!__builtin_parity(a & w)) L[a] = loc[w][LB(a, 0)] / 2 + 1; else { int t = a ^ v0; L[a] = 16 ^ (t ? loc[w][LB(t, 0)] / 2 + 1 : 0); } }
+            int8_t P2[62]; for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) P2[LB(L[a], b)] = S.blk[LB(a, b)];
+            array<u8, 30> pi; for (int j = 0; j < 30; j++) pi[j] = (u8)P2[j];
+            for (const G4 &g : g4) { array<u8, 30> im; for (int j = 0; j < 30; j++) im[g.perm[j]] = pi[j]; rgsNorm(im);
+                for (size_t ri = 0; ri < rootIdx.size(); ri++) { const auto &O = orbs[rootIdx[ri]]; if (O.N4 != hmaxv || O.p != im) continue;
+                    // lift g to G_5 and apply; then the 32 kernel elements
+                    array<int8_t, 62> P3; for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) { int al = a & 15, a2, b2; if (!al) { a2 = 16; b2 = b ^ g.s; } else { int im0 = g.perm[LB(al, 0)]; a2 = (im0 / 2 + 1) | (a & 16); b2 = b ^ (im0 & 1); } P3[LB(a2, b2)] = P2[LB(a, b)]; }
+                    Guide &G = guides[(int)ri]; static map<pair<int, array<int8_t, 62>>, int> all;
+                    auto kimg = [&](int f, int cb) { array<int8_t, 62> P4; for (int a = 1; a < 32; a++) for (int b = 0; b < 2; b++) P4[LB(a >= 16 ? a ^ f : a, a >= 16 ? b ^ cb : b)] = P3[LB(a, b)];
+                        int8_t ren[64]; memset(ren, -1, sizeof ren); int nx = 0; for (int c = 0; c < 62; c++) { if (ren[P4[c]] < 0) ren[P4[c]] = (int8_t)nx++; P4[c] = ren[P4[c]]; } return P4; };
+                    if (all.count({(int)ri, kimg(0, 0)})) continue;   // this image and its whole kernel orbit are already present
+                    int oid = G.norbit++;
+                    for (int f = 0; f < 16; f++) for (int cb = 0; cb < 2; cb++) { array<int8_t, 62> P4 = kimg(f, cb); if (all.count({(int)ri, P4})) continue; all[{(int)ri, P4}] = (int)G.P.size(); G.P.push_back(P4); G.orbit.push_back(oid); } } }
+        }
+        for (auto &kv : guides) { Guide &G = kv.second; G.found.assign(G.P.size(), 0); G.h.resize(G.P.size());
+            for (size_t i = 0; i < G.P.size(); i++) { State Q; Q.m = 0; Q.nplaced = 62; for (int c = 0; c < 62; c++) { Q.blk[c] = G.P[i][c]; Q.m = max(Q.m, Q.blk[c] + 1); }
+                for (int t = 1; t < 32; t++) G.h[i][t] = exactH4(Q, t);
+                if (G.h[i][16] != hmaxv) fatal("planted test: image does not have the best hyperplane at T_16");
+                for (int w1 = 1; w1 < 16; w1++) { array<u8, 30> q; for (int j = 0; j < 30; j++) q[j] = (u8)G.P[i][gl[w1][j]]; rgsNorm(q); G.byT1[w1][string((const char *)q.data(), 30)].push_back((int)i); } }
+            fprintf(stderr, "planted test: root %d, %zu images in %d kernel orbits\n", kv.first, G.P.size(), G.norbit); }
+        if (guides.empty()) fatal("planted test: the best hyperplane of the planted partition is not a root of the list");
+    }
+    FILE *flog = fopen((outp + ".log").c_str(), "w"); FLOG = flog;
+    fprintf(flog, "d5glue tau=%lld/%lld floor=%lld/%lld list=%s orbits=%zu roots=%zu shard=%d/%d gamma=%lld/%lld pen=%d penquick=%d penmaxm=%d directf=%d osctab=%s plant=%d\n", TP, TQ, FP, FQ, listf.c_str(), orbs.size(), rootIdx.size(), shI, shN, GAMN, GAMD, PEN_R, PEN_QUICK, PEN_MAXM, DIRECT_F, OSCTAB == PHI ? "phi" : "ceilsqrt", (int)PLANT); fflush(flog);
+    Stats total; int nt = omp_get_max_threads(); size_t ntask = 0, ndone = 0;
+    for (size_t ri = 0; ri < rootIdx.size(); ri++) {
+        ntask++; if ((long)ri < rootA || (long)ri > rootB || (int)(ri % shN) != shI) continue;
+        if (PLANT) { auto it = guides.find((int)ri); if (it == guides.end()) continue; GD = &it->second; }
+        double t1 = omp_get_wtime(); const Orb &O = orbs[rootIdx[ri]];
+        RootData *RD = new RootData; buildRoot(*RD, O.p, O.N4);
+        size_t ncand = 0; for (int v = 1; v < 16; v++) ncand += RD->cands(v).size();
+        State S0; memset(S0.blk, -1, sizeof S0.blk); for (int i = 0; i < 30; i++) S0.blk[i] = (int8_t)O.p[i]; S0.m = RD->m0; S0.nplaced = 30; memset(S0.complete, 0, sizeof S0.complete); S0.complete[16] = 1;
+        if (exactH4(S0, 16) != O.N4) fatal("root value in the list differs from the exact evaluation");
+        S0.oscW = oscSweep(S0, ~(u64)0); S0.oscM = S0.m; S0.oscC = 1;
+        { State S1 = S0; computeOsc(S1); if (S1.oscW > S0.oscW) fatal("vectorised oscillation sweep below the scalar one (root)"); }
+        // (G2) needs: a second hyperplane with value <= floor is impossible, i.e. h_16 + 30 f <= 31 tau + 224 OscLB(root)
+        if (!PLANT && exceeds(S0, (i128)30 * FloorCap + O.N4)) fatal("floor too high for this root: h_16 + 30*floor > 31*tau + 224*OscLB(root), the second hyperplane need not be a list member");
+        struct PR { int w1, ci; }; vector<PR> prs;
+        for (int w1 = 1; w1 < 16; w1++) { if (RD->cls[w1] < 0) continue; const Class &C = classes[RD->cls[w1]];
+            for (int ci : C.cand1) { u64 n1 = C.cands[ci].N4; if (n1 > O.N4) continue; if (!exceeds(S0, (i128)30 * n1 + O.N4)) break; prs.push_back({w1, ci}); } }
+        vector<Searcher> W(nt); for (auto &s : W) { s.R = RD; s.rootOscW = S0.oscW; s.rootOscM = S0.oscM; }
+        #pragma omp parallel for schedule(dynamic, 8)
+        for (size_t i = 0; i < prs.size(); i++) W[omp_get_thread_num()].pairRoot(prs[i].w1, RD->cands(prs[i].w1)[prs[i].ci]);
+        Stats rs; for (auto &s : W) rs.add(s.st);
+        fprintf(flog, "root %zu F1=%s N4=%llu h=%.4f m=%d cands=%zu pairRootCands=%zu pairRoots=%llu nodes=%llu h4=%llu completes=%llu above=%zu direct=%llu rootOsc=%.4f oscD=%llu/%llu oscs=%llu/%llu dcaps=%llu pen=%llu/%llu time=%.2f lb:", ri, PLANT ? "skipped" : "ok", (unsigned long long)O.N4, 448.0 * O.N4 / 1073741824.0, O.m, ncand, prs.size(), (unsigned long long)rs.pairRoots, (unsigned long long)rs.nodes, (unsigned long long)rs.h4evals, (unsigned long long)rs.completes, rs.above.size(), (unsigned long long)rs.prunedDirect, (double)S0.oscW / 16.0 / (double)((u64)1 << S0.oscM), (unsigned long long)rs.oscDPruned, (unsigned long long)rs.oscD, (unsigned long long)rs.oscPruned, (unsigned long long)rs.oscs, (unsigned long long)rs.dcaps, (unsigned long long)rs.penPruned, (unsigned long long)rs.penCalls, omp_get_wtime() - t1);
+        for (int i = 1; i < 32; i++) if (rs.labelBranch[i]) fprintf(flog, " %d:%llu", i, (unsigned long long)rs.labelBranch[i]);
+        fprintf(flog, " depth:"); for (int i = 0; i < 16; i++) if (rs.byDepth[i]) fprintf(flog, " %d:%llu/%llu", i, (unsigned long long)rs.byDepth[i], (unsigned long long)rs.expanded[i]);
+        if (rs.haveBest) fprintf(flog, " best=%.6f", 3360.0 + 1680.0 / 31.0 * (double)rs.bestS / (double)((u64)1 << rs.bestM));
+        fprintf(flog, " prof: tPen=%.1f tOsc=%.1f tOscD=%.1f penByM:", rs.tPen, rs.tOsc, rs.tOscD); for (int i = 0; i < 20; i++) if (rs.penByM[i]) fprintf(flog, " %d:%llu/%llu", i, (unsigned long long)(rs.penByM[i] - rs.penFailByM[i]), (unsigned long long)rs.penByM[i]);
+        fprintf(flog, " penQuick=%llu/%llu directCalls=%llu tDirect=%.1f dnodes(F:pruned/nodes):", (unsigned long long)rs.penQuickPruned, (unsigned long long)rs.penQuick, (unsigned long long)rs.dcalls, rs.tDirect); for (int i = 0; i < 9; i++) if (rs.dnodes[i]) fprintf(flog, " %d:%llu/%llu", i, (unsigned long long)rs.dpruned[i], (unsigned long long)rs.dnodes[i]);
+        fprintf(flog, " tRefresh=%.1f tCaps=%.1f why(depth:refresh/sum/oscD/pen/osc):", rs.tRefresh, rs.tCaps); for (int i = 0; i < 16; i++) if (rs.byDepth[i]) fprintf(flog, " %d:%llu/%llu/%llu/%llu/%llu", i, (unsigned long long)rs.why[i][0], (unsigned long long)rs.why[i][1], (unsigned long long)rs.why[i][2], (unsigned long long)rs.why[i][3], (unsigned long long)rs.why[i][4]);
+        fprintf(flog, " penRounds(0,1,2-3,4-7,8-15,16-31,32+):"); for (int i = 0; i < 7; i++) fprintf(flog, " %llu", (unsigned long long)rs.penRoundsHist[i]);
+        fprintf(flog, "\n"); fflush(flog);
+        if (PLANT) { vector<char> orbFound(GD->norbit, 0); size_t nf = 0; for (size_t i = 0; i < GD->P.size(); i++) if (GD->found[i]) { orbFound[GD->orbit[i]] = 1; nf++; }
+            int no = 0; for (char c : orbFound) no += c;
+            fprintf(flog, "PLANT root %zu: images %zu, kernel orbits %d, orbits with a leaf %d, distinct leaves %zu, leaf visits %llu, of which through a pair-root identification with an existing root block %llu\n", ri, GD->P.size(), GD->norbit, no, nf, (unsigned long long)rs.plantLeaves, (unsigned long long)rs.plantF2);
+            if (no != GD->norbit && !PLANT_NONE) { fprintf(flog, "PLANT TEST FAILED\n"); fclose(flog); fatal("planted test: a kernel orbit of the planted partition was not found"); } }
+        total.add(rs); ndone++; delete RD;
+    }
+    fprintf(flog, "SUMMARY tau=%lld/%lld floor=%lld/%lld shard=%d/%d rootsTotal=%zu rootsDone=%zu pairRoots=%llu nodes=%llu h4evals=%llu completes=%llu above=%zu pen=%llu/%llu time=%.1f\n", TP, TQ, FP, FQ, shI, shN, ntask, ndone, (unsigned long long)total.pairRoots, (unsigned long long)total.nodes, (unsigned long long)total.h4evals, (unsigned long long)total.completes, total.above.size(), (unsigned long long)total.penPruned, (unsigned long long)total.penCalls, omp_get_wtime() - t0);
+    if (total.haveBest) { fprintf(flog, "BEST exact complete partition: Phi_5 = %llu / 2^%d, 13440*H_5 = %.6f, partition ", (unsigned long long)total.bestS, total.bestM, 3360.0 + 1680.0 / 31.0 * (double)total.bestS / (double)((u64)1 << total.bestM)); for (int i = 0; i < 62; i++) fputc(enc(total.bestP[i]), flog); fputc('\n', flog); }
+    for (auto &a : total.above) { fprintf(flog, "ABOVE "); for (int i = 0; i < 62; i++) fputc(enc(a[i]), flog); fputc('\n', flog); }
+    if (PLANT && PLANT_NONE) fprintf(flog, total.above.empty() ? "PLANT TEST PASSED: planted partition is not above tau and the guided run reported no leaf above tau; this run is a test, not a certificate\n" : "PLANT TEST FAILED: leaf above tau reported\n");
+    else if (PLANT) fprintf(flog, "PLANT TEST PASSED: every kernel orbit of every normalised image was reached as a leaf (%llu leaf visits, %llu through an identification at the pair root); this run is a test, not a certificate\n", (unsigned long long)total.plantLeaves, (unsigned long long)total.plantF2);
+    else fprintf(flog, total.above.empty() ? "RESULT: no complete partition with H_5 > tau in this shard\n" : "RESULT: partitions above tau found\n");
+    fclose(flog);
+    fprintf(stderr, "done: roots %zu/%zu, pair roots %llu, nodes %llu, completes %llu, above %zu, %.1f s\n", ndone, ntask, (unsigned long long)total.pairRoots, (unsigned long long)total.nodes, (unsigned long long)total.completes, total.above.size(), omp_get_wtime() - t0);
+    return 0;
+}

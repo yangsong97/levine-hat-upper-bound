@@ -1,0 +1,11 @@
+--- stage10/aD-topblind.tex
++++ stage11/aD-topblind.tex
+@@ -459,7 +459,7 @@
+ \begin{itemize}[nosep]
+ \item Verifier 2 did not check the structure agent's programs \file{omres.cpp}, \file{komega.cpp} and \file{frontier.py}; their outputs were used as data (report Section 9). Check 3 of the producing agent (the $9{,}442{,}104$ representatives) was not repeated by Verifier 2; the report says that its Section 6 replaces it for its purposes.
+ \item Check 3 of the producing agent does not cover the levels of the last three rows of Table~\ref{tab:D:frontier}, in particular not the row $\frac{29}{16}$. On those levels the formulas of Theorem~\ref{thm:O} were compared with the definition on one example for each value pair by each of the two agents, on the random and sampled configurations of Verifier 2 that fall on these levels, and on nothing else.
+-\item Neither document names an agent other than the author who read the program text of \file{omres.cpp} or of \file{tbomega.cpp}. The support of Computation~\ref{prop:O2} is the agreement of two separately written programs in all counts and in all $1{,}940$ value pairs, not a reading of the code.
++\item Neither document names an agent other than the author of the program who read the program text of \file{omres.cpp} or of \file{tbomega.cpp}. The support of Computation~\ref{prop:O2} is the agreement of two separately written programs in all counts and in all $1{,}940$ value pairs, not a reading of the code.
+ \item Both programs evaluate the formulas of Theorem~\ref{thm:O} on partitions of level 3. Their agreement therefore says nothing about Theorem~\ref{thm:O} and Lemma~\ref{lem:D:reduction}; these are proofs. The tests of the formulas against the definition at level 5 are tests on samples (the numbers are given above), not an enumeration of the top-blind partitions of level 5.
+ \item The test 3 of Verifier 2 uses a list of another computation of the project as its input; that list is not checked here.
+ \item Both programs and all checks were made inside this project (Section~\ref{sec:status}).

@@ -1,0 +1,11 @@
+--- /tmp/wd/s4-level5.tex	2026-11-18 21:10:16.000000000 +0000
++++ ../paper-stage3/s4-level5.tex	2026-11-18 22:34:31.206347373 +0000
+@@ -23,7 +23,7 @@
+ 
+ \subsection{The statement of the search}
+ 
+-For a rational number $f$ and a finite set $\mathcal R$ of pair-free partitions of level 5, $\CERT f$ with $\mathcal R$ is the statement (Definition~\ref{def:CERT}):
++For a rational number $f$ and a finite set $\mathcal R$ of pair-free partitions of level 5, each with $K_5(R)>f$, $\CERT f$ with $\mathcal R$ is the statement (Definition~\ref{def:CERT}):
+ \begin{quote}
+ every pair-free partition $Q$ of level 5 with $K_5(Q)>f$ is top-blind or $G_5$-equivalent to an element of $\mathcal R$.
+ \end{quote}

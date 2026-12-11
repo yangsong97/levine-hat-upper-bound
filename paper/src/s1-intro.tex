@@ -1,0 +1,53 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The game and the result}
+
+In Levine's hat game with two players, each player has an infinite stack of hats on his head; every hat is black or white, independently and with probability $\frac12$. Each player sees the stack of the other and not his own. Without communication each names one position in his own stack, and the two win if both named hats are black. Let $V_2$ be the supremum of the probability of winning over all strategies (Definition~\ref{def:game}). A strategy that wins with probability $\frac7{20}$ is known, and it is conjectured that $V_2=\frac7{20}$ (\cite{BFG}, Theorem 2 and Conjecture 2).
+
+\begin{theorem}[Theorem~\ref{thm:main}]\label{thm:intro}
+\[
+V_2\ \le\ \frac{1785064249}{5079674880}\ <\ 0.3514131 .
+\]
+\end{theorem}
+
+The proof is computer-assisted. Its logical form is: a chain of theorems proven in this paper, which reduces the bound to finitely many finite statements, and thirteen computational claims (Section~\ref{sec:claims}), each of which says that a program established some of these finite statements. Theorem~\ref{thm:main} is the implication from the claims to the bound. For each claim Section~\ref{sec:claims} separates three things: what the algorithm proves if it ends, which is proven in the paper; the assumption that the program implements the algorithm; and the evidence for that assumption, with its limits.
+
+\textbf{The reader should know from the start} that text, proofs and programs were produced by AI agents, that all checking so far was done by other sessions of the same AI model inside one project, and that no human has verified the mathematics. Section~\ref{sec:status} says exactly what was checked and what rests on a single program. Section~\ref{sec:guide} is a guide for a reviewer with limited time.
+
+\subsection{Earlier bounds}
+
+Table~\ref{tab:bounds} lists the upper bounds for $V_2$ that we know of on 10 December 2026; Section~\ref{sec:credit} gives the sources, the credits and the dates of the searches. The best bound in a peer-reviewed publication on that day is $\frac{81}{224}$ \cite{BFG}. The bounds $\frac{57}{160}$ and $\frac{17}{48}$ were claimed in November 2026 in an earlier public repository of the author of this paper \cite{Y}, which has not been reviewed; this paper uses the two statements behind them, $\max H_4=\frac{57}{160}$ and $\max H_5\le\frac{17}{48}$, as inputs, on the basis of computations of our own (Section~\ref{sec:status:inputs}). The bound of this paper was listed in the project on 12 November 2026. On 5 December 2026 a public repository \cite{LHP} announced a lower value, $\frac{449}{1280}$; the manuscript and the certificate files that it names were not public on 10 December 2026, so that we could not read the argument (Section~\ref{sec:credit}).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+bound&source&method\\\midrule
+$\frac38=0.375$&\cite{BFG}, Theorem 1 (see Section~\ref{sec:credit})&elementary\\[2pt]
+$0.37193$&Heilman and Tamuz \cite{HT} (preprint)&Fourier analysis, no computer\\[2pt]
+$\frac{81}{224}<0.361608$&Buhler et al.\ \cite{BFG}&matrix hint, exhaustive search at level 3\\[2pt]
+$\frac{57}{160}=0.35625$&earlier repository \cite{Y} (unreviewed)&the same at level 4, branch and bound\\[2pt]
+$\frac{17}{48}<0.354167$&earlier repository \cite{Y} (unreviewed)&the same at level 5\\[2pt]
+$\frac{1785064249}{5079674880}<0.3514131$&this paper&levels 5 to 7, see below\\[2pt]
+$\frac{449}{1280}=0.35078125$&repository \cite{LHP} (announced)&not public\\\bottomrule
+\end{tabular}
+\caption{Upper bounds for $V_2$ that we know of on 10 December 2026. Lower bound: $\frac7{20}=0.35$. The bound of this paper dates from 12 November 2026. The last row is an announcement of 5 December 2026; its proof was not public on 10 December 2026.}\label{tab:bounds}
+\end{table}
+
+\subsection{The method in one page}
+
+\emph{Relaxation.} For every $d$, $V_2\le\max_PH_d(P)$, where $P$ runs over the partitions of the $2(2^d-1)$ non-constant affine functions $\F^d\to\{\pm1\}$ (``labels'') and $H_d(P)$ is an explicit average of maxima (Definition~\ref{def:H}). This is the matrix hint of \cite{BFG} (its Sections 3.2 and 3.4) for the matrices of the affine functions, which were introduced in \cite{BFG} (Section 3.1) and used there at level 3 and in \cite{Y} at levels 4 and 5. Partitions in which no block contains a function and its negative (``pair-free'') suffice.
+
+\emph{Descent.} A partition $P$ of level $d$ has $2^d-1$ restrictions to hyperplanes, which are partitions of level $d-1$, and $H_d(P)$ is at most the average of $H_{d-1}$ over the restrictions, minus a multiple of a quantity $\omega_d(P)\ge0$ (the ``oscillation'') that the restrictions inherit. With corrected values $K_d=\unit H_d-\kappa_d\omega_d$ for $d=5,6,7$ this becomes: $\unit V_2\le\max K_7$, and $K_d(P)$ is at most the average of $K_{d-1}$ over the restrictions of $P$ (Section~\ref{sec:descent}). So a partition with a large $K_d$ has two restrictions with $K_{d-1}$ above a floor.
+
+\emph{Level 5.} A computer search certifies that every pair-free partition of level 5 with $K_5>\frac{585615}{124}$ is of an explicit simple type (``top-blind'') or lies in one of 1{,}028{,}383 recorded orbits, each of which is of one of four explicit kinds (Section~\ref{sec:level5}).
+
+\emph{Level 6.} For each of the 15 pairs of these five names there is a theorem that puts a partition of level 6 with two such restrictions among the completions of finitely many explicit partial partitions (``class nodes''), and for each class node certificates, checked by a program in exact arithmetic, bound $H_6$ on its pair-free completions, or show that the pair-free completions above a threshold are of one explicit type (``2-blind with a top''). (For the class nodes that carry distinguished ``free'' labels, this is shown for the pair-free completions that the theorem leaves to the node; Definition~\ref{def:free}.) The result: every pair-free partition of level 6 with $K_6>f_6=\frac{49194601}{10416}$ is 2-blind with a top; and $K_6\le M_6=\frac{14058613}{2976}$ for every pair-free partition of level 6 (Section~\ref{sec:level6}).
+
+\emph{Level 7.} A partition of level 7 with two restrictions that are 2-blind with a top has $\unit H_7\le B=\frac{599302}{127}$ (Theorem~\ref{thm:W27}). By the counting of the descent, every other pair-free partition of level 7 has $K_7\le\frac{M_6+126f_6}{127}$. This is the bound (Section~\ref{sec:level7}).
+
+No exhaustive search at level 6 or 7 is part of the argument. The level-5 search has 352{,}761{,}625 leaves; the 1{,}306 certificate trees at level 6 that stand behind the final bound (Claim~\ref{C:ladder}) have 217{,}660 inner nodes and 11{,}440{,}644 leaves.
+
+\subsection{How to read the paper}
+
+Section~\ref{sec:defs} has all definitions. Sections~\ref{sec:descent} to~\ref{sec:level7} give the argument with all statements; the proofs are in Appendices~\ref{app:A} to~\ref{app:I}, complete, so that no other document is needed to check them. Section~\ref{sec:claims} states the computational claims and Section~\ref{sec:chain} shows the whole chain in one table. Sections~\ref{sec:status} and~\ref{sec:repro} are about verification and reproducibility.
+
+The names of objects and statements (``top-blind'', ``kind D'', ``Theorem W2'', ``run K'', and so on) are those of the internal documents of the project, so that a statement can be found there. Each is defined where it first appears. The \emph{Provenance} paragraphs name the internal document a statement comes from and the report of the agent that verified it; they are not needed for the mathematics. A statement marked \emph{Computation} was established by a program; a mark such as \textsuperscript{\textsf{\scriptsize[R\,A.3]}} marks a place where the wording departs from the verified internal document, and the list of these places accompanies the paper.

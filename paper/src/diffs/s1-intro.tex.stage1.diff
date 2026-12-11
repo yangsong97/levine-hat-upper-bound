@@ -1,0 +1,16 @@
+--- /tmp/st1/s1-intro.tex	2026-11-18 20:47:36.000000000 +0000
++++ ../paper-stage3/s1-intro.tex	2026-11-18 22:34:31.206347373 +0000
+@@ -39,11 +39,11 @@
+ 
+ \emph{Level 5.} A computer search certifies that every pair-free partition of level 5 with $K_5>\frac{585615}{124}$ is of an explicit simple type (``top-blind'') or lies in one of 1{,}028{,}383 recorded orbits, each of which is of one of four explicit kinds (Section~\ref{sec:level5}).
+ 
+-\emph{Level 6.} For each of the 15 pairs of these five names there is a theorem that puts a partition of level 6 with two such restrictions among the completions of finitely many explicit partial partitions (``class nodes''), and for each class node a certificate, checked by a program in exact arithmetic, bounds $H_6$ on all its completions, or shows that the completions above a threshold are of one explicit type (``2-blind with a top''). The result: every pair-free partition of level 6 with $K_6>f_6=\frac{49194601}{10416}$ is 2-blind with a top; and $K_6\le M_6=\frac{14058613}{2976}$ always (Section~\ref{sec:level6}).
++\emph{Level 6.} For each of the 15 pairs of these five names there is a theorem that puts a partition of level 6 with two such restrictions among the completions of finitely many explicit partial partitions (``class nodes''), and for each class node certificates, checked by a program in exact arithmetic, bound $H_6$ on its pair-free completions, or show that the pair-free completions above a threshold are of one explicit type (``2-blind with a top''). (For the class nodes that carry distinguished ``free'' labels, this is shown for the pair-free completions that the theorem leaves to the node; Definition~\ref{def:free}.) The result: every pair-free partition of level 6 with $K_6>f_6=\frac{49194601}{10416}$ is 2-blind with a top; and $K_6\le M_6=\frac{14058613}{2976}$ for every pair-free partition of level 6 (Section~\ref{sec:level6}).
+ 
+ \emph{Level 7.} A partition of level 7 with two restrictions that are 2-blind with a top has $\unit H_7\le B=\frac{599302}{127}$ (Theorem~\ref{thm:W27}). By the counting of the descent, every other pair-free partition of level 7 has $K_7\le\frac{M_6+126f_6}{127}$. This is the bound (Section~\ref{sec:level7}).
+ 
+-No exhaustive search at level 6 or 7 is part of the argument. The level-5 search has 352{,}761{,}625 leaves; the certificates at level 6 have 11{,}439{,}961 leaves in the main family.
++No exhaustive search at level 6 or 7 is part of the argument. The level-5 search has 352{,}761{,}625 leaves; the 1{,}306 certificate trees at level 6 that stand behind the final bound (Claim~\ref{C:ladder}) have 217{,}660 inner nodes and 11{,}440{,}644 leaves.
+ 
+ \subsection{How to read the paper}
+ 

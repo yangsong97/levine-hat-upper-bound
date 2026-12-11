@@ -1,0 +1,472 @@
+% aA-descent.tex : Appendix A of the paper. No preamble; compile alone with standalone-A.tex.
+\section{Relaxation and descent}\label{app:A}
+
+This appendix proves the statements that replace the game by a finite maximisation and that carry a bound from one level to another. They are, in this order: the hint lemma (Theorem~\ref{thm:hint}); the pair-free reduction (Lemma~\ref{lem:pairfree}); the hyperplane average and its refined form (Lemmas~\ref{lem:A:L2} and~\ref{lem:L5}); the invariance under the group $G_d$ (Lemma~\ref{lem:O}); the inheritance of the oscillation and its two consequences (Theorems~\ref{thm:inherit} and~\ref{thm:descent}, Corollary~\ref{cor:descent}); and the two forms of the descent that are used at the levels 6 and 7 (Lemmas~\ref{lem:count6} and~\ref{lem:L7}). No statement of this appendix rests on a computation. The exact identities between rational numbers that are printed here were recomputed with exact fractions for this appendix.
+
+\subsection{Notation used in this appendix}\label{sec:A:notation}
+
+The definitions of Section~\ref{sec:defs} are used throughout: points, directions, labels and the relation ``covers'' (Definition~\ref{def:instance}); partitions, kept sets and $H_d$ (Definition~\ref{def:H}); the numbers $f_U(a)$ and the functions $g^U_S$ defined after it; hyperplanes, restrictions and transports (Definition~\ref{def:restriction}); $\osc_T(U)$, $\omega_d$ and $\beta_d$ (Definition~\ref{def:omega}); $K_5$, $K_6$, $K_7$ (Definition~\ref{def:K}); the group $G_d$ and pair-free partitions (Definition~\ref{def:group}). The following is used in addition.
+
+\begin{itemize}[nosep]
+\item $m=2^d$ is the number of points of level $d$, and $n_d=2(2^d-1)=2(m-1)$ is the number of labels of level $d$.
+\item A partition $P$ with $k$ blocks has $k$ \emph{keep bits}, one for each block, independent and fair; a block is kept if its bit is $1$. The law of the kept set $U$ is its law under these bits.
+\item For a linear subspace $S$ of $\F^d$ let $\Lambda(S)$ be the set of the labels whose direction lies in $S\setminus\{0\}$. For a set $U$ of labels and a point $x$ put
+\begin{equation}\label{eq:A:count}
+c^S_U(x)=\#\{\,l\in U\cap\Lambda(S):\ l\text{ covers }x\,\}=\tfrac12\,|U\cap\Lambda(S)|+\tfrac12\,g^U_S(x),
+\end{equation}
+where the second equality is the identity stated after Definition~\ref{def:H}. Put
+\begin{equation}\label{eq:A:osc}
+\osc_S(U)=\max_xc^S_U(x)-\min_xc^S_U(x)=\tfrac12\Big(\max_xg^U_S(x)-\min_xg^U_S(x)\Big).
+\end{equation}
+\item For a hyperplane $T$ the set $T\cup\{0\}$ is a linear subspace of dimension $d-1$. We write $\Lambda(T)$, $c^T_U$, $g^U_T$ for $\Lambda(T\cup\{0\})$, $c^{T\cup\{0\}}_U$, $g^U_{T\cup\{0\}}$; then $\osc_{T\cup\{0\}}(U)$ is the number $\osc_T(U)$ of Definition~\ref{def:omega}. For $S=\F^d$ we write $c_U$ and $g^U$.
+\item $\avg_T$ denotes the average over the $2^d-1$ hyperplanes $T$ of level $d$.
+\end{itemize}
+
+\paragraph{The complement symmetry.} Let $P$ be a partition of level $d$ and $U$ its kept set. The complement $U^c$ of $U$ in the set of all labels is the union of the blocks that are not kept. Changing every keep bit is a bijection of the $2^k$ choices, so $U^c$ has the same law as $U$. Since $f_{U^c}(a)=-f_U(a)$ for every direction $a$, we have $g^{U^c}_S=-g^U_S$ for every subspace $S$. Therefore $\E_U\max_xg^U_S(x)=\E_U\max_xg^{U^c}_S(x)=-\E_U\min_xg^U_S(x)$, and by \eqref{eq:A:osc}
+\begin{equation}\label{eq:A:compl}
+\E_U\max_xg^U_S(x)=-\E_U\min_xg^U_S(x)=\E_U\,\osc_S(U).
+\end{equation}
+Every label is kept with probability $\frac12$, so $\E_U|U\cap\Lambda(S)|=\frac12|\Lambda(S)|$, and \eqref{eq:A:count} with \eqref{eq:A:compl} gives
+\begin{equation}\label{eq:A:max}
+\E_U\max_xc^S_U(x)=\tfrac14\,|\Lambda(S)|+\tfrac12\,\E_U\,\osc_S(U).
+\end{equation}
+
+\subsection{The game and the hint lemma}\label{sec:A:hint}
+
+We write the game of Definition~\ref{def:game} in formulas. A stack is an element of $\Omega=\{0,1\}^{\mathbb N}$, with $1$ for a black hat; $\Omega$ carries the product $\sigma$-algebra and the fair-coin measure $\mu$, under which the coordinates are independent and fair. The first player, A, wears the stack $X=(X_1,X_2,\dots)$ and the second player, B, wears the stack $Z=(Z_1,Z_2,\dots)$; $X$ and $Z$ are independent, each with law $\mu$. A pair of strategies is a pair of measurable maps $f,g\colon\Omega\to\mathbb N$. Player A sees $Z$ and names the position $f(Z)$ of his own stack; player B sees $X$ and names $g(X)$. The probability of winning and the value of the game are
+\[
+p(f,g)=\Pr\big[X_{f(Z)}=1,\ Z_{g(X)}=1\big],\qquad V_2=\sup_{f,g}\,p(f,g).
+\]
+
+\begin{definition}[Hint instance]\label{def:A:instance}\reform{1}
+A \emph{hint instance} is a triple $I=(M,q,\rho)$ of the following kind. $M$ is a matrix with entries $0$ and $1$ whose rows are indexed by a finite or countable set $\mathcal R$ and whose columns are indexed by a finite or countable set $C$. $q=(q_j)_{j\in C}$ is a probability distribution on $C$ (the column weights) and $\rho=(\rho_r)_{r\in\mathcal R}$ is a probability distribution on $\mathcal R$ (the row weights). The instance is \emph{balanced}:
+\[
+\sum_{r\in\mathcal R}\rho_rM_{rj}=\tfrac12\qquad\text{for every column $j$ with $q_j>0$.}
+\]
+Let $\operatorname{supp}\rho=\{r:\rho_r>0\}$. For a map $P\colon C\to\mathbb N$ and independent fair bits $\varepsilon_1,\varepsilon_2,\dots$ put
+\[
+\Phi_I(P)=\E_\varepsilon\ \sup_{r\in\operatorname{supp}\rho}\ \sum_{j\in C}q_jM_{rj}\,\varepsilon_{P(j)},\qquad\operatorname{Val}(I)=\sup_P\Phi_I(P),
+\]
+the supremum over all maps $P\colon C\to\mathbb N$. A map $P$ is the same thing as a partition of the columns into the non-empty sets $P^{-1}(k)$, the blocks; the block $P^{-1}(k)$ is kept if $\varepsilon_k=1$.
+\end{definition}
+
+The number $\Phi_I(P)$ is well defined. For every row $r$ the sum $\sum_jq_jM_{rj}\varepsilon_{P(j)}$ is a countable sum of non-negative measurable functions of $\varepsilon$ and is at most $\sum_jq_j=1$. The supremum is taken over a countable set of rows, so it is a measurable function of $\varepsilon$ with values in $[0,1]$.
+
+\begin{theorem}[Theorem 1 of \texttt{hint-framework.md}: the hint lemma, general form]\label{thm:A:hintgeneral}
+For every hint instance $I$ we have $V_2\le\operatorname{Val}(I)$.
+\end{theorem}
+
+\begin{proof}
+Let $(f,g)$ be a pair of strategies. Take independent random objects $J$, $R$ and $Z$: a column $J$ with law $q$; a sequence $R=(R_1,R_2,\dots)$ of rows that are independent with law $\rho$; a stack $Z$ with law $\mu$. Define a stack $X$ by $X_i=M_{R_i,J}$ for $i\ge1$.
+
+\emph{Step 1: the pair $(X,Z)$ has the law $\mu\otimes\mu$ of the game.} Fix a column $j$ with $q_j>0$. Conditionally on $J=j$ the bits $X_i=M_{R_i,j}$ are functions of the independent, identically distributed rows $R_i$, so they are independent and identically distributed, and $\Pr[X_i=1\mid J=j]=\sum_r\rho_rM_{rj}=\frac12$ by the balance condition. Hence the conditional law of $X$ given $J=j$ is $\mu$, for every such $j$. It follows that $X$ has the law $\mu$ (and that $X$ is independent of $J$). The stack $Z$ is independent of $(J,R)$, hence of $X$. So $(X,Z)$ has the law $\mu\otimes\mu$.
+
+\emph{Step 2: conditioning on the row sequence.} By Step 1, $p(f,g)=\Pr[X_{f(Z)}=1,\ Z_{g(X)}=1]$ with the stacks $X,Z$ just constructed. Let $W$ be the indicator of this event. Each coordinate $X_i$ is a function of the discrete variables $R_i$ and $J$, so $X$ is a measurable function of $(R,J)$. The maps $f$ and $g$ are measurable, and $X_{f(Z)}=\sum_i\mathbf 1[f(Z)=i]\,X_i$ and $Z_{g(X)}=\sum_k\mathbf 1[g(X)=k]\,Z_k$. So $W$ is a measurable function of $(R,J,Z)$. The sequence $R$ is independent of $(J,Z)$. By the theorem of Fubini,
+\[
+p(f,g)=\E[W]=\E_R\big[w(R)\big],\qquad w(r)=\Pr\big[X_{f(Z)}=1,\ Z_{g(X)}=1\ \big|\ R=r\big],
+\]
+where $w(r)$ is computed with the sequence $r$ fixed and with $J$ of law $q$ and $Z$ of law $\mu$, independent; the function $w$ is measurable.
+
+Fix a sequence $r=(r_1,r_2,\dots)$ all of whose entries lie in $\operatorname{supp}\rho$. This holds for almost every $r$, because each of the countably many entries lies in $\operatorname{supp}\rho$ with probability $1$. For a column $j$ let $x^{(j)}=(M_{r_i,j})_{i\ge1}\in\Omega$ be the stack that A wears if $J=j$, and define
+\[
+P_r(j)=g\big(x^{(j)}\big)\in\mathbb N.
+\]
+Given $R=r$ we have $X=x^{(J)}$, hence $g(X)=P_r(J)$ and $X_{f(Z)}=M_{r_{f(Z)},J}$. Therefore
+\[
+w(r)=\E_Z\sum_{j\in C}q_j\,M_{r_{f(Z)},\,j}\,Z_{P_r(j)}\ \le\ \E_Z\sup_{t\in\operatorname{supp}\rho}\ \sum_{j\in C}q_jM_{tj}\,Z_{P_r(j)}=\Phi_I(P_r)\le\operatorname{Val}(I).
+\]
+The inequality holds because, for every value of $Z$, the row $r_{f(Z)}$ is one of the rows in $\operatorname{supp}\rho$. The equality holds because the bits $Z_1,Z_2,\dots$ are independent and fair, so the family $(Z_{P_r(j)})_{j\in C}$ has the law of the family $(\varepsilon_{P_r(j)})_{j\in C}$. Taking the expectation over $r$ gives $p(f,g)\le\operatorname{Val}(I)$. This holds for every pair $(f,g)$.
+\end{proof}
+
+\begin{remark}[The delicate points of the proof]\label{rem:A:delicate}
+\begin{enumerate}[nosep,label=(\roman*)]
+\item \emph{The game is not changed.} The proof needs no second game. It writes the fair-coin measure as a mixture: by Step 1, $\mu$ is the law of $x^{(J)}$ when $R$ and $J$ are drawn as above. After that it uses only that a supremum of an average is at most the average of the suprema. One may read the construction as a hint: a referee reveals the row sequence $R$ to both players and the column $J$ to B. In that reading A may use a map $F(Z,R)$ and B a map $G(X,R,J)$; for fixed $r$ the position named by B is again a function of the column, and the row of A is again a row in $\operatorname{supp}\rho$, so the same computation gives a conditional winning probability of at most $\operatorname{Val}(I)$ for every $r$. The strategies of the original game are those that ignore the hint. The only fact needed about them is that $(X,Z)$ has the original law, which is Step 1.
+\item \emph{Why the strategy of B becomes a partition.} For fixed $r$ the stack of A is one of the stacks $x^{(j)}$, so the position that B names is a function $P_r$ of the column $j$ alone. Columns that are sent to the same position share one hat of B, hence one fair bit. Columns that are sent to different positions have independent fair bits. Nothing else about the infinite stack of B enters. The map $P_r$ may depend on $r$ in any way; the bound holds for each $r$, and $\operatorname{Val}(I)$ is a supremum over all maps.
+\item \emph{Infinite stacks.} Nothing is truncated. A position $i$ named by A, however large, is the row $r_i$, and $r_i$ is one of the rows in $\operatorname{supp}\rho$. A position named by B, however large, is the block of the columns that are sent to it.
+\item \emph{Measurability.} The measurability of $f$ and $g$ makes the indicator $W$ jointly measurable in $(R,J,Z)$. The map $P_r$ need not depend measurably on $r$: the inequality $w(r)\le\operatorname{Val}(I)$ is proven for each $r$ separately, and $w$ is measurable by the theorem of Fubini.
+\item \emph{Balance.} Step 1 uses the balance condition for every column of positive weight, with the exact value $\frac12$. Columns of weight $0$ never occur. The distribution $\rho$ enters only through the balance condition and through the range of the supremum.
+\item \emph{Finite stacks.} A pair of strategies for stacks of a finite height $h$ (each player sees the first $h$ hats of the other and names a position at most $h$) is a pair of measurable strategies in the sense above. So $V_2$ is at least the supremum over all finite heights, and Theorem~\ref{thm:A:hintgeneral} bounds both. The source adds, without proof, that randomised strategies are mixtures of deterministic ones and cannot do better; this sentence is not used in this paper, because Definition~\ref{def:game} speaks of deterministic strategies.
+\end{enumerate}
+\end{remark}
+
+\begin{theorem}[Hint lemma]\label{thm:hint}\reform{2}
+For every $d\ge1$,
+\[
+V_2\ \le\ \max_PH_d(P),
+\]
+the maximum over all partitions $P$ of the $n=2(2^d-1)$ labels of level $d$.
+\end{theorem}
+
+\begin{proof}
+Let $I_d=(M,q,\rho)$ be the following triple. The rows are the points, $\mathcal R=\F^d$, and $\rho$ is the uniform distribution on them. The columns are the $n$ labels of level $d$, and $q$ is the uniform distribution on them, $q_l=\frac1n$. The entry $M_{x,l}$ is $1$ if the label $l$ covers the point $x$ and $0$ otherwise. Every label covers exactly half of the points (Definition~\ref{def:instance}: for $a\ne0$ the equation $a\cdot x+b=1$ has $2^{d-1}$ solutions $x$). So $\sum_x\rho_xM_{x,l}=\frac12$ for every label $l$, and $I_d$ is a hint instance with $\operatorname{supp}\rho=\F^d$.
+
+Let $P\colon C\to\mathbb N$ be a map and $\bar P$ the partition of the labels into the non-empty sets $P^{-1}(k)$. The bits $\varepsilon_k$ of the positions $k$ in the image of $P$ are independent and fair, so the set $U=\{l:\varepsilon_{P(l)}=1\}$ has the law of the kept set of $\bar P$. For every point $x$,
+\[
+\sum_lq_lM_{x,l}\,\varepsilon_{P(l)}=\frac1n\,\#\{\,l\in U:\ l\text{ covers }x\,\},
+\]
+and the supremum over the finitely many points is a maximum. Hence $\Phi_{I_d}(P)=H_d(\bar P)$. Every partition of the labels is $\bar P$ for some map $P$, and there are finitely many partitions. So $\operatorname{Val}(I_d)=\max_PH_d(P)$, and Theorem~\ref{thm:A:hintgeneral} gives the claim.
+\end{proof}
+
+In the words of the game, the proof of Theorem~\ref{thm:hint} is this. A label $J$ is drawn uniformly, and points $R_1,R_2,\dots$ are drawn independently and uniformly. The hat of A at the position $i$ is black if and only if $J$ covers $R_i$. For a fixed label these hats are independent and fair, because the label covers half of the points; so the stack of A has the law of the game. Given the points, B knows the stack of A exactly when he knows the label, so his strategy is a partition of the labels, and a block is kept when the hat of B at the position of the block is black. Player A names a position $i$, that is a point $R_i$, and the players win if $J$ is a kept label that covers this point.
+
+\begin{provenance}\raggedright
+Theorem~\ref{thm:A:hintgeneral}, Definition~\ref{def:A:instance} and Remark~\ref{rem:A:delicate}: \file{reductions/hint-framework.md}, Sections 1 to 3 (Theorem 1 and the points D1 to D8 that follow it), by the reductions agent; the head line has no version number; 19,467 bytes, sha256 \sha{aecce110fa6ef8fe9c39371d1cd95c1635b41ecb38c100da9463ad266d92ce1e}. That file does not state the case of the affine instance. Theorem~\ref{thm:hint} is the specialisation as it is written in \file{literature/summary.md} (version 5, 2026-11-18, by the literature agent), Sections 3.2 and 4, sha256 \sha{6d118020ee00c478d53c85181226a6c383cdf3cf6a4e4ed83739fdf31d9ef619}, and in \file{literature/baseline-reproduction.md} (dated 2026-11-11), Section 1, sha256 \sha{267572cafba7f61f1fe8032a78615d828ae2f5e5ea01af9c7db394f88602f275}. Verified: \file{verification2/overview-audit.md}, Section 5, item 1, a derivation that is printed there (finding F1 of its Section 4 refers to it), sha256 \sha{abdb089fc62e6f7b062489bd9c5ba26d55d01d0276053cdc71e3cd6b5a87ce30}: Verifier 2 derived Theorem 1 and its specialisation to the affine instance again and reports no gap. Before that, the reductions agent had checked the proof of the literature agent (Section 6 of \file{reductions/hint-framework.md}).
+\end{provenance}
+
+\subsection{The pair-free reduction}\label{sec:A:pairfree}
+
+\begin{lemma}[L1; Lemma S0]\label{lem:pairfree}\reform{3}
+Let $d\ge1$.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item Let $P$ be a partition of level $d$ and $a$ a direction whose two labels lie in one block of $P$. Let $P''$ be the partition obtained from $P$ by moving $(a,0)$ and $(a,1)$ into two new blocks, each with one element. Then $H_d(P'')\ge H_d(P)$.
+\item The maximum of $H_d(P)$ over all partitions $P$ of level $d$ is attained by a pair-free partition.
+\item For $g\in G_d$ the partition $g(P)$ is pair-free if and only if $P$ is pair-free. If $P$ is pair-free, then every restriction $\restr PT$ is pair-free, and so is the partition of level $d-1$ that a transport makes of it.
+\item Let $N$ be a node of level $d$ (Definition~\ref{def:node}) with these two properties: for every direction, both labels are placed or both are unplaced; no block of $N$ contains both labels of a direction. Let $\theta$ be a real number. If $\unit H_d(P)\le\theta$ for every pair-free completion $P$ of $N$, then $\unit H_d(P)\le\theta$ for every completion $P$ of $N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $X$ be the block of $P$ that contains $(a,0)$ and $(a,1)$, and let $X'=X\setminus\{(a,0),(a,1)\}$, which may be empty. Fix the keep bits of all blocks of $P$ other than $X$. For $z\in\{0,1\}$ let $c_z(x)$ be the number of kept labels other than $(a,0)$ and $(a,1)$ that cover the point $x$, when the labels of $X'$ are kept ($z=1$) or are not kept ($z=0$), and let $h_z=\max_xc_z(x)$. Every point is covered by exactly one of the two labels $(a,0)$, $(a,1)$.
+
+In $P$ the two labels are kept together with $X'$. If $X$ is kept, exactly $c_1(x)+1$ kept labels cover $x$, and the maximum over $x$ is $h_1+1$. If $X$ is not kept, the maximum is $h_0$. The conditional expectation of the maximum, given the bits of the other blocks, is $\frac12(h_1+1)+\frac12h_0$.
+
+The blocks of $P''$ are the blocks of $P$ other than $X$, the block $X'$ if it is not empty, and the two blocks $\{(a,0)\}$ and $\{(a,1)\}$. Fix the bits of the blocks other than $X'$ and the two new blocks as before. Let $z$ be the bit of $X'$ (if $X'$ is empty, $c_1=c_0$ and nothing depends on $z$), and let $\varepsilon'$, $\varepsilon''$ be the bits of $\{(a,0)\}$ and $\{(a,1)\}$. The three bits are independent and fair. Fix $z$. The four values of $(\varepsilon',\varepsilon'')$ give the maxima
+\[
+h_z,\qquad h_z+1,\qquad\max_x\big(c_z(x)+\mathbf 1[(a,1)\text{ covers }x]\big),\qquad\max_x\big(c_z(x)+\mathbf 1[(a,0)\text{ covers }x]\big)
+\]
+(no label of the two kept; both kept; only $(a,1)$ kept; only $(a,0)$ kept). A point at which $c_z$ is maximal is covered by one of the two labels. So one of the last two maxima is at least $h_z+1$, and the other is at least $h_z$. The average of the four numbers is at least $\frac14\big[h_z+(h_z+1)+(2h_z+1)\big]=h_z+\frac12$. The average over $z$ is at least $\frac12(h_1+\frac12)+\frac12(h_0+\frac12)=\frac12(h_1+1)+\frac12h_0$, which is the conditional expectation for $P$. Taking the expectation over the bits of the other blocks gives $n_dH_d(P'')\ge n_dH_d(P)$.
+
+(b) The move of (a) changes the block of no label other than $(a,0)$ and $(a,1)$. So it lowers by one the number of directions whose two labels lie in one block. There are finitely many partitions, so the maximum exists. Start from a partition at which it is attained and repeat the move as long as some direction has its two labels in one block. This ends with a pair-free partition, and by (a) the value has not decreased.
+
+(c) An element $g(a,b)=(La,\ b+u\cdot a+s)$ of $G_d$ maps the two labels of the direction $a$ to the two labels of the direction $La$. So a block $g(X)$ of $g(P)$ contains both labels of $La$ if and only if the block $X$ of $P$ contains both labels of $a$. The blocks of $\restr PT$ are subsets of blocks of $P$, so $\restr PT$ is pair-free if $P$ is. A transport $\lambda$ turns a label $l$, as a function, into $l\circ\lambda^{-1}$, and the partner $-l$ into $-(l\circ\lambda^{-1})$; so it turns the two labels of a direction into the two labels of a direction.
+
+(d) Let $P$ be a completion of $N$ and $a$ a direction whose two labels lie in one block of $P$. The two labels are not both placed: two placed labels lie in one block of $P$ only if they lie in one block of $N$, and no block of $N$ contains both labels of a direction. By the first property of $N$ both labels are unplaced. The partition $P''$ of (a) differs from $P$ only in the blocks of these two unplaced labels, which are new blocks. So two placed labels lie in one block of $P''$ if and only if they lie in one block of $P$, and $P''$ is a completion of $N$. Repeating this as in (b) gives a pair-free completion $P^*$ of $N$ with $H_d(P^*)\ge H_d(P)$. Hence $\unit H_d(P)\le\unit H_d(P^*)\le\theta$.
+\end{proof}
+
+\begin{remark}[On part (d)]\label{rem:A:gap1}
+The source states part (d) for ``a node whose placed labels contain no pair'', and its proof moves the two labels of ``every such direction that is free in the node''. The nodes of the source satisfy the condition that no direction is half placed (its condition (N1); the place is given in the provenance paragraph below). Definition~\ref{def:node} of this paper allows a node in which exactly one label of a direction is placed. For such a node the proof of (d) does not apply: if a completion has the unplaced partner in the block of the placed label, the move of (a) takes a placed label out of its block, and the result need not be a completion. Part (d) is therefore stated here with the first property of $N$ written out.
+
+\emph{Without the first property the statement of (d) is false.} The following example of level 6 is due to Verifier 2. Let $N$ place all labels except $(1,1)$, in ten blocks:
+\[
+\begin{gathered}
+X=\{(1,0)\}\cup\{(b,1):2\le b\le63\},\qquad Z=\{(b,0):b\text{ even}\},\\
+Z_2=\{(b,0):b\text{ odd},\ 17\le b\le63\},
+\end{gathered}
+\]
+and the seven blocks $\{(b,0)\}$ for $b=3,5,7,9,11,13,15$ (directions written as integers, Section~\ref{sec:defs}). No block of $N$ contains both labels of a direction, and the direction 1 is the only half placed direction. A completion of $N$ is given by the block of the label $(1,1)$, so $N$ has eleven completions, and all but the one with $(1,1)$ in $X$ are pair-free. Their values $\unit H_6$ are: $4460$ with $(1,1)$ in $X$; $\frac{71255}{16}=4453.4375$ in $Z$; $\frac{13340}3$ in $Z_2$; $\frac{71155}{16}$ in each of the seven blocks of one label; $\frac{427205}{96}$ in a new block. So every pair-free completion has $\unit H_6\le\frac{71255}{16}$, and the completion that is not pair-free has the larger value $4460$. (Computed exactly from Definition~\ref{def:H}: by Verifier 2 in three ways; by the orchestrator; and by the author of the lemma, with a program written from the definition. There are examples of the same form at the levels 4 and 5. The example is not used in any proof.) Part (a) is not affected: moving \emph{both} labels of the direction 1 into two new blocks gives the value $\frac{857285}{192}=4465.0260$, but that partition is not a completion of $N$.
+
+So an application of (d) to a node with a half placed direction, for instance to a node with free labels (Definition~\ref{def:free}), would be wrong and not merely unproven. This paper applies (d) at four places, all in Appendix~\ref{app:E} (through Lemma~\ref{lem:E:pf}), at nodes that have both properties; Table~\ref{tab:s0} lists them.
+\end{remark}
+
+\begin{provenance}\raggedright
+Parts (a) to (c) are statement L1 of \file{solvers/README.md}, Section 1, by the solvers agent (head line: ``Rough first version (2026-11-12)''; 127,401 bytes, sha256 \sha{412e642e3ae14bd75a7ec4764f85e2662c936969962cfe1ec08d8aadde935462}). Parts (a) and (d) are Lemma S0 of \file{reductions/d6-shallow-addenda.md}, Section 4.3, by the reductions agent (text version 10; sha256 \sha{caefa4d41faf33642842980201187998e22c8cbca72e36081f49542492bea9d6}). The condition (N1) of Remark~\ref{rem:A:gap1} is in Section 4a.1 of \file{reductions/d6-light.md} (head line ``Version 7'', by its own change note version 8; sha256 \sha{7226b223f0e67d67200375e5326b0999f0966668dc6869db3b3eace4d2212406}), whose notation the addenda use: ``No direction is half placed.'' The proof of (a) given here is the proof of Lemma S0; the proof of L1 in the source is a different one (the inequality of Jensen in the two new bits). The argument for (c) is that of Section 3(b) of \file{verification2/overview-audit.md}. Verified: L1 in \file{structure/verification-solvers.md}, Section 1 (row L1) and Section 3, by the structure agent, sha256 \sha{6452b4dfe8312e795876198230f746a78537b7abdb19668601511ebf90245f36}; L1 and (c) derived again by Verifier 2 in \file{verification2/overview-audit.md}, Sections 3(b) and 5, item 2, where the arguments are printed, sha256 \sha{abdb089fc62e6f7b062489bd9c5ba26d55d01d0276053cdc71e3cd6b5a87ce30}; Lemma S0 by Verifier 2 in \file{verification2/structure-theorem-check.md}, Section 1 (its item A, the proofs), sha256 \sha{147eb33e33bfb780e4444e56a9f9cc4ec1edaf2d418836833889a827a9ca1c57} (on version 2 of the addenda; by the report named next, statement and proof of the lemma are the same byte for byte in the present text version 10, and the table of versions of Verifier 2, \file{verification2/version-coverage.md}, version 3, sha256 \sha{d4ea89d61c88ab4593f4ad5074c79910935f23cb47526f5947ca9e3ed3426518}, Section 1, finds Lemma S0 with its proof identical in a comparison word by word). By the list of versions in its Section 7, the audit named above read \file{solvers/README.md} in a version of 49,638 bytes; by a comparison of Verifier 2 the paragraphs L1, L2 and L5 with their proofs are identical in the present file (\file{verification2/paper-stage1-check.md}, Section 6; the table of versions, Section 4). The hypothesis of (d), the example of Remark~\ref{rem:A:gap1} and the places where (d) is used: Verifier 2, \file{verification2/S0-hypothesis-check.md}, Sections 2.1, 2.2, 4 and 7, sha256 \sha{da3dfb30eef1d97012ac32c67efae245a225e6f804f6cd204a240038a8faa0b6}, with the node files in \file{verification2/S0-hypothesis-check.zip}. That report finds: the proof needs no placed pair and no half placed direction (it also goes through if the placed label of a half placed direction is alone in its block, and nothing more); without the second property the statement is false; part (d) as stated in this paper has both properties and its proof is complete as written (it read lines 116 to 152 of this appendix in the version of the first stage). The values of the example were computed again by the orchestrator (levels 4 and 6; its statement on the status board) and by the author of the lemma (levels 4, 5, 6 and a second node of level 6; \file{paper/checks/s0\_examples.py} with its log).
+\end{provenance}
+
+\subsection{Restrictions and the hyperplane average}\label{sec:A:average}
+
+A restriction $\restr PT$ becomes a partition of level $d-1$ through a transport (Definition~\ref{def:restriction}). The next lemma expresses its value and its oscillation by quantities of level $d$ in which no transport occurs. All later proofs use these expressions.
+
+\begin{lemma}[A restriction computed at level $d$]\label{lem:A:restr}\reform{4}
+Let $d\ge2$, let $P$ be a partition of level $d$, $T=T_w$ a hyperplane, $\lambda\colon\F^d/\langle w\rangle\to\F^{d-1}$ a transport, and $Q$ the partition of level $d-1$ that $\lambda$ makes of $\restr PT$. For a set $U$ of labels of level $d$ put $U_T=U\cap\Lambda(T)$.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item There is a linear bijection $\tau\colon T\cup\{0\}\to\F^{d-1}$ with $\tau(a)\cdot\lambda(x+\langle w\rangle)=a\cdot x$ for all $a\in T\cup\{0\}$ and $x\in\F^d$. The transport turns the label $(a,b)$ with $a\in T$ into the label $(\tau(a),b)$ of level $d-1$. We write $\lambda_*$ for this bijection from $\Lambda(T)$ to the labels of level $d-1$.
+\item If $U$ is the kept set of $P$, then $\lambda_*(U_T)$ has the law of the kept set of $Q$.
+\item For every set $U$ of labels, every linear subspace $S'\subseteq T\cup\{0\}$ and every point $x$ of level $d$, with $y=\lambda(x+\langle w\rangle)$:
+\[
+g^{\lambda_*(U_T)}_{\tau(S')}(y)=g^U_{S'}(x),\qquad c^{\tau(S')}_{\lambda_*(U_T)}(y)=c^{S'}_U(x),\qquad\text{hence}\quad\osc_{\tau(S')}\big(\lambda_*(U_T)\big)=\osc_{S'}(U).
+\]
+\item $n_{d-1}\,H_{d-1}(Q)=\E_U\max_xc^T_U(x)$, the expectation over the kept set $U$ of $P$ and the maximum over the points of level $d$.
+\item Let $d\ge3$. The hyperplanes of level $d-1$ are the sets $\tau(W')\setminus\{0\}$, where $W'$ runs through the linear subspaces of dimension $d-2$ of $T\cup\{0\}$, and
+\[
+\omega_{d-1}(Q)=\E_U\Big[\min_{W'}\osc_{W'}(U)\Big],
+\]
+the expectation over the kept set $U$ of $P$ and the minimum over these subspaces $W'$.
+\end{enumerate}
+In particular $H_{d-1}(Q)$ and $\omega_{d-1}(Q)$ do not depend on the transport.
+\end{lemma}
+
+\begin{proof}
+(a) Let $a\in T\cup\{0\}$. The map $x\mapsto a\cdot x$ is constant on the cosets of $\langle w\rangle$, because $a\cdot w=0$. So it is a linear form on $\F^d/\langle w\rangle$, and its composition with $\lambda^{-1}$ is a linear form on $\F^{d-1}$. Every linear form on $\F^{d-1}$ is $y\mapsto a'\cdot y$ for exactly one $a'\in\F^{d-1}$; put $\tau(a)=a'$. Then $\tau(a)\cdot\lambda(x+\langle w\rangle)=a\cdot x$. The map $\tau$ is linear. It is injective: if $\tau(a)=0$ then $a\cdot x=0$ for all $x$, so $a=0$. Both spaces have $2^{d-1}$ elements, so $\tau$ is bijective. The label $l=(a,b)$, $a\in T$, is the function $x+\langle w\rangle\mapsto(-1)^{a\cdot x+b}$ on the quotient, so $l\circ\lambda^{-1}$ is the function $y\mapsto(-1)^{\tau(a)\cdot y+b}$, the label $(\tau(a),b)$.
+
+(b) The blocks of $\restr PT$ are the non-empty sets $X\cap\Lambda(T)$, $X$ a block of $P$. Different blocks of $P$ are disjoint, so their non-empty traces are different sets. A trace $X\cap\Lambda(T)$ lies in $U$ if and only if $X$ is kept. The keep bits of the blocks of $P$ are independent and fair. So $U_T$ is the union of traces that are kept independently with probability $\frac12$: it has the law of the kept set of $\restr PT$. The bijection $\lambda_*$ maps the blocks of $\restr PT$ onto the blocks of $Q$.
+
+(c) By (a), $(\tau(a),b)\in\lambda_*(U_T)$ if and only if $(a,b)\in U$, for $a\in T$. Hence $f_{\lambda_*(U_T)}(\tau(a))=f_U(a)$, and
+\[
+g^{\lambda_*(U_T)}_{\tau(S')}(y)=\sum_{a\in S'\setminus\{0\}}f_U(a)\,(-1)^{\tau(a)\cdot y}=\sum_{a\in S'\setminus\{0\}}f_U(a)\,(-1)^{a\cdot x}=g^U_{S'}(x).
+\]
+The label $(a,b)$ covers $x$ if and only if $(\tau(a),b)$ covers $y$, because $\tau(a)\cdot y+b=a\cdot x+b$; this gives the equality of the counts. When $x$ runs through $\F^d$, the point $y$ runs through all of $\F^{d-1}$. So the two functions have the same maximum and the same minimum, and the oscillations are equal by \eqref{eq:A:osc}.
+
+(d) Take $S'=T\cup\{0\}$ in (c). Then $\tau(S')=\F^{d-1}$ and $\max_yc_{\lambda_*(U_T)}(y)=\max_xc^T_U(x)$. By (b) the expectation of the left side over the kept set $U$ of $P$ is $n_{d-1}H_{d-1}(Q)$ (Definition~\ref{def:H}).
+
+(e) A hyperplane of level $d-1$, together with $0$, is the kernel of a linear form $a'\mapsto a'\cdot w'$ with $w'\ne0$ on $\F^{d-1}$. These kernels are exactly the linear subspaces of dimension $d-2$ of $\F^{d-1}$. The linear bijection $\tau$ maps the subspaces of dimension $d-2$ of $T\cup\{0\}$ bijectively onto them. By (c), the oscillation of $\lambda_*(U_T)$ for the hyperplane $\tau(W')\setminus\{0\}$ of level $d-1$ equals $\osc_{W'}(U)$. Take the minimum over $W'$ and the expectation, and use (b) and Definition~\ref{def:omega}.
+\end{proof}
+
+\begin{lemma}[L2: the hyperplane average]\label{lem:A:L2}
+Let $d\ge2$. For every partition $P$ of level $d$,
+\[
+H_d(P)\ \le\ \avg_T\,H_{d-1}(\restr PT)=\frac1{2^d-1}\sum_TH_{d-1}(\restr PT).
+\]
+\end{lemma}
+
+\begin{proof}
+A direction $a$ lies in the hyperplane $T_w$ if and only if $a\cdot w=0$, and this equation has $2^{d-1}-1$ solutions $w\ne0$. So every direction lies in exactly $2^{d-1}-1$ of the $2^d-1$ hyperplanes. For every set $U$ of labels and every point $x$ this gives $\sum_Tc^T_U(x)=(2^{d-1}-1)\,c_U(x)$, hence
+\[
+(2^{d-1}-1)\,\max_xc_U(x)\ \le\ \sum_T\max_xc^T_U(x).
+\]
+Take the expectation over the kept set $U$ of $P$. The left side becomes $(2^{d-1}-1)\,n_dH_d(P)$, and the right side becomes $\sum_Tn_{d-1}H_{d-1}(\restr PT)$ by Lemma~\ref{lem:A:restr}(d). Since $n_d=2(2^d-1)$ and $n_{d-1}=2(2^{d-1}-1)$, division by $(2^{d-1}-1)\,n_d$ gives the claim.
+\end{proof}
+
+\begin{lemma}[L5: the refined hyperplane average]\label{lem:L5}
+Let $d\ge2$. For every partition $P$ of level $d$,
+\[
+H_d(P)\ \le\ \avg_T\,H_{d-1}(\restr PT)\ -\ \beta_d\,\omega_d(P),\qquad\beta_d=\frac1{2(2^d-1)(2^d-2)}.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{A pointwise inequality.} Fix a set $U$ of labels and write $g=g^U$. We show
+\begin{equation}\label{eq:A:pointwise}
+(m-2)\,\osc_{\F^d}(U)\ \le\ 2\sum_T\osc_T(U)-2\min_T\osc_T(U).
+\end{equation}
+Let $t\ne0$ and $T=T_t$. For a direction $a$ we have $(-1)^{a\cdot(x+t)}=(-1)^{a\cdot x}(-1)^{a\cdot t}$, and $\frac12\big(1+(-1)^{a\cdot t}\big)$ is $1$ if $a\in T_t$ and $0$ otherwise. Hence
+\begin{equation}\label{eq:A:gT}
+g^U_{T_t}(x)=\tfrac12\big(g(x)+g(x+t)\big)\qquad\text{for all }x.
+\end{equation}
+For every direction $a$ we have $\sum_x(-1)^{a\cdot x}=0$, so $\sum_xg(x)=0$, and therefore $\sum_{t\ne0}g(x+t)=-g(x)$ for every $x$. Let $x_+$ be a point at which $g$ is maximal and $x_-$ a point at which $g$ is minimal. By \eqref{eq:A:gT},
+\begin{align*}
+\sum_{t\ne0}\big[g^U_{T_t}(x_+)-g^U_{T_t}(x_-)\big]&=\tfrac12\big[(m-1)\big(g(x_+)-g(x_-)\big)-g(x_+)+g(x_-)\big]\\
+&=\tfrac{m-2}2\big(g(x_+)-g(x_-)\big)=(m-2)\,\osc_{\F^d}(U).
+\end{align*}
+Each summand on the left is at most $\max_xg^U_{T_t}-\min_xg^U_{T_t}=2\,\osc_{T_t}(U)$. If $g$ is not constant, then $x_+\ne x_-$, and $t_0=x_++x_-$ is the normal of a hyperplane $T_0=T_{t_0}$. By \eqref{eq:A:gT}, $g^U_{T_0}(x_+)=\frac12\big(g(x_+)+g(x_-)\big)=g^U_{T_0}(x_-)$, so the summand of $t_0$ is $0$. Hence $(m-2)\osc_{\F^d}(U)\le2\sum_{T\ne T_0}\osc_T(U)\le2\sum_T\osc_T(U)-2\min_T\osc_T(U)$. If $g$ is constant, the left side of \eqref{eq:A:pointwise} is $0$, and the right side is not negative, because a sum of non-negative numbers is at least the smallest of them. This proves \eqref{eq:A:pointwise}.
+
+\emph{Expectations.} Let $U$ be the kept set of $P$. By \eqref{eq:A:max} with $S=\F^d$, where $|\Lambda(S)|=n_d$, and with $S=T\cup\{0\}$, where $|\Lambda(T)|=m-2=n_{d-1}$, and by Lemma~\ref{lem:A:restr}(d),
+\[
+n_dH_d(P)=\tfrac14n_d+\tfrac12\,\E_U\osc_{\F^d}(U),\qquad n_{d-1}H_{d-1}(\restr PT)=\tfrac14n_{d-1}+\tfrac12\,\E_U\osc_T(U).
+\]
+The second equation gives $\E_U\osc_T(U)=2(m-2)\big[H_{d-1}(\restr PT)-\frac14\big]$. Take the expectation of \eqref{eq:A:pointwise}, where $\E_U\min_T\osc_T(U)=\omega_d(P)$, and insert:
+\[
+n_dH_d(P)\ \le\ \tfrac14n_d+\frac1{m-2}\Big[\sum_T\E_U\osc_T(U)-\omega_d(P)\Big]=\tfrac14n_d+2\sum_T\Big[H_{d-1}(\restr PT)-\tfrac14\Big]-\frac{\omega_d(P)}{m-2}.
+\]
+Divide by $n_d=2(m-1)$. There are $m-1$ hyperplanes, so the terms $\frac14$ cancel, and the result is $H_d(P)\le\frac1{m-1}\sum_TH_{d-1}(\restr PT)-\frac{\omega_d(P)}{2(m-1)(m-2)}$.
+\end{proof}
+
+At level 5 we have $\unit\cdot31\cdot\beta_5=224$, and Lemma~\ref{lem:L5} reads $\sum_T\unit H_4(\restr PT)\ge31\cdot\unit H_5(P)+224\,\omega_5(P)$, the sum over the 31 hyperplanes. This is the form in which the statement L5 is written in its source.
+
+\begin{provenance}\raggedright
+Lemma~\ref{lem:A:restr} collects what the sources say in several places about the identification of a restriction with a partition of the level below: \file{reductions/d6-feasibility.md}, Section 1 and steps (i) and (iii) of the proof of Theorem 1 (sha256 below, at Theorem~\ref{thm:inherit}); \file{literature/summary.md}, Section 4.2 (sha256 above, at Theorem~\ref{thm:hint}). Lemma~\ref{lem:A:L2} is L2 of \file{solvers/README.md}, Section 1 (sha256 \sha{412e642e3ae14bd75a7ec4764f85e2662c936969962cfe1ec08d8aadde935462}), with the proof by counting of \file{literature/summary.md}, Section 4.2. Lemma~\ref{lem:L5} is statement B3 of \file{structure/notes-limits-and-solvers.md}, by the structure agent (no version number on the head line; 11,179 bytes, sha256 \sha{42e0cc976f974c50cf9ec243e92e5d6dacae3349d6937cfa24de48b7d1609ffb}), with its proof; it is cited as L5 in \file{solvers/README.md}, Section 1, and as (F2) in \file{reductions/d6-feasibility.md}, Section 1. The case of a constant function $g$ in the proof is a remark of the verifying report. Verified: \file{literature/verification-structure.md}, Section 1, by the literature agent, sha256 \sha{309f1fc07d43a43c5f0e08f0c710a54da642d88c18e4af0f64e69e5e67b43852}; L2 and L5 derived again by Verifier 2 in \file{verification2/overview-audit.md}, Section 5, item 3, sha256 \sha{abdb089fc62e6f7b062489bd9c5ba26d55d01d0276053cdc71e3cd6b5a87ce30}. For the version of \file{solvers/README.md} that the audit read, and its comparison with the present file, see the provenance of Lemma~\ref{lem:pairfree}.
+\end{provenance}
+
+\subsection{The group $G_d$: Lemma O}\label{sec:A:group}
+
+For a linear bijection $L$ of $\F^d$ let $L^{\mathsf T}$ be its transpose for the product $a\cdot x$, so that $(La)\cdot x=a\cdot(L^{\mathsf T}x)$ for all $a,x$.
+
+\begin{lemma}[Lemma O]\label{lem:O}\reform{5}
+Let $d\ge1$.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item Let $L$ be a linear bijection of $\F^d$, $u\in\F^d$ and $s\in\F$. The map $g(a,b)=(La,\ b+u\cdot a+s)$ is a permutation of the labels of level $d$. As a map of functions it is $g(l)=(-1)^s\,l\circ\varphi$ with the affine bijection $\varphi(x)=L^{\mathsf T}x+u$ of the points. Every affine bijection $\varphi$ of the points and every $s$ occur. These maps form a group, the group $G_d$ of Definition~\ref{def:group}.
+\item Let $g\in G_d$ be as in (a), $U$ a set of labels and $S$ a linear subspace of $\F^d$. Then
+\[
+g^{g(U)}_{L(S)}(y)=(-1)^s\,g^U_S\big(L^{\mathsf T}y+u\big)\quad\text{for every point }y,\qquad\text{and}\qquad\osc_{L(S)}\big(g(U)\big)=\osc_S(U).
+\]
+\item For every $g\in G_d$ and every partition $P$ of level $d$: $H_d(g(P))=H_d(P)$; $\omega_d(g(P))=\omega_d(P)$ if $d\ge2$; $K_d(g(P))=K_d(P)$ if $d\in\{5,6,7\}$; and $g(P)$ is pair-free if and only if $P$ is pair-free.
+\item Let $d\ge2$, let $P$ be a partition of level $d$ and $T$ a hyperplane. If $Q$ and $Q'$ are the partitions of level $d-1$ that two transports make of $\restr PT$, then $Q'=h(Q)$ for an element $h$ of $G_{d-1}$. Hence $H_{d-1}$, $\omega_{d-1}$, $K_{d-1}$ (where defined) and pair-freeness of a restriction do not depend on the transport. The same holds when a partition of level $d-1$ is carried to the labels of a hyperplane of level $d$ by the inverse of a transport, and back.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The map $a\mapsto La$ is a bijection of the directions, and for a fixed $a$ the map $b\mapsto b+u\cdot a+s$ is a bijection of $\F$; so $g$ is a permutation of the labels. For $l=(a,b)$ and a point $x$,
+\[
+a\cdot(L^{\mathsf T}x+u)+b=(La)\cdot x+b+u\cdot a,
+\]
+so $(-1)^s\,l(\varphi(x))=(-1)^{(La)\cdot x+b+u\cdot a+s}$, which is the label $(La,\ b+u\cdot a+s)$ at the point $x$. An affine bijection $\varphi(x)=Ax+u$ occurs with $L=A^{\mathsf T}$. If $g_i(l)=(-1)^{s_i}\,l\circ\varphi_i$ for $i=1,2$, then $g_2(g_1(l))=(-1)^{s_1+s_2}\,l\circ(\varphi_1\circ\varphi_2)$, and the inverse of $l\mapsto(-1)^sl\circ\varphi$ is $l\mapsto(-1)^sl\circ\varphi^{-1}$. The affine bijections form a group, so these maps form a group.
+
+(b) The label $(La,c)$ lies in $g(U)$ if and only if $(a,\ c+u\cdot a+s)$ lies in $U$. So the two labels of $La$ in $g(U)$ are the two labels of $a$ in $U$, exchanged if and only if $u\cdot a+s=1$. Hence $f_{g(U)}(La)=(-1)^{u\cdot a+s}f_U(a)$ and
+\begin{align*}
+g^{g(U)}_{L(S)}(y)&=\sum_{a\in S\setminus\{0\}}(-1)^{u\cdot a+s}f_U(a)\,(-1)^{(La)\cdot y}\\
+&=(-1)^s\sum_{a\in S\setminus\{0\}}f_U(a)\,(-1)^{a\cdot(L^{\mathsf T}y+u)}=(-1)^s\,g^U_S\big(L^{\mathsf T}y+u\big).
+\end{align*}
+The map $y\mapsto L^{\mathsf T}y+u$ is a bijection of the points, and a change of sign exchanges the maximum and the minimum. So $\max g-\min g$ is the same for the two functions, and the oscillations are equal by \eqref{eq:A:osc}.
+
+(c) The blocks of $g(P)$ are the sets $g(X)$, $X$ a block of $P$. So if $U$ is the kept set of $P$, then $g(U)$ is a kept set of $g(P)$ with the same keep bits, and it has the law of the kept set of $g(P)$.
+
+\emph{$H_d$.} By the formula after Definition~\ref{def:H}, $H_d(P)=\frac14+\frac1{2n_d}\E_U\max_xg^U(x)$. By (b) with $S=\F^d=L(S)$, the number $\max_yg^{g(U)}(y)$ is $\max_xg^U(x)$ if $s=0$ and $-\min_xg^U(x)$ if $s=1$. In both cases its expectation is $\E_U\max_xg^U(x)$, by \eqref{eq:A:compl}. So $H_d(g(P))=H_d(P)$.
+
+\emph{$\omega_d$.} The map $L$ permutes the hyperplanes: $L(T_w\cup\{0\})=T_{w'}\cup\{0\}$ with $w'=(L^{\mathsf T})^{-1}w$, because $(La)\cdot w'=a\cdot w$. By (b), $\osc_{L(T)}(g(U))=\osc_T(U)$ for every hyperplane $T$. So $\min_T\osc_T(g(U))=\min_T\osc_T(U)$, and the expectations are equal: $\omega_d(g(P))=\omega_d(P)$.
+
+\emph{$K_d$ and pair-freeness.} $K_d=\unit H_d-\kappa_d\,\omega_d$ is invariant because $H_d$ and $\omega_d$ are. Pair-freeness is Lemma~\ref{lem:pairfree}(c).
+
+(d) Let $\lambda$ and $\lambda'$ be the two transports and $A=\lambda\circ\lambda'^{-1}$, a linear bijection of $\F^{d-1}$. A label $l$ of $\Lambda(T)$ becomes $l\circ\lambda^{-1}$ under $\lambda$ and $l\circ\lambda'^{-1}=(l\circ\lambda^{-1})\circ A$ under $\lambda'$. So $Q'=h(Q)$ with $h(l')=l'\circ A$, which by (a) is the element of $G_{d-1}$ with $L=A^{\mathsf T}$, $u=0$ and $s=0$. The invariance follows from (c) at level $d-1$. Carrying a partition of level $d-1$ to $\Lambda(T)$ by the inverse of one transport and back by another one is the map $h$ again.
+\end{proof}
+
+For $H_{d-1}$ and $\omega_{d-1}$ the independence of the transport is also contained in Lemma~\ref{lem:A:restr}, whose formulas (d) and (e) do not contain the transport.
+
+\begin{provenance}\raggedright
+Lemma O is stated and proven for $\omega_d$, with the sentence on transports, in \file{reductions/d6-shallow-addenda.md}, Section 4.13, by the reductions agent (text version 10; 209,730 bytes, sha256 \sha{caefa4d41faf33642842980201187998e22c8cbca72e36081f49542492bea9d6}); parts (b), the part of (c) on $\omega_d$ and (d) are that lemma and its proof. The description of $G_d$ as maps of functions, part (a), is in the proof of Lemma E-inv of \file{reductions/corollary-S8E.md}, Section 1 (version 2; sha256 \sha{4c6e20a9db4e261806f3d91e36a537a01932012a21d3396755741fdcbd2e9ab6}) and in Section 1 of \file{reductions/corollary-S9.md} (version 2; sha256 \sha{9be1baf62376ccef1a28dbbc4024de8e6baaec9ad6f1c909fcb9ab7b75907dd9}), which also states the invariance of $H_6$, $\omega_6$, $K_6$ and of pair-freeness with a reference to Lemma O. The invariance of $H_d$, with the argument by the complement of the kept set for $s=1$, is in \file{literature/summary.md}, Section 4.2, and \file{literature/baseline-reproduction.md}, Section 2 (sha256 of both above, at Theorem~\ref{thm:hint}). Verified: \file{verification2/omega-check.md} (version 2, 2026-11-12), Section 2, by Verifier 2, sha256 \sha{c39d24892f63699f21cbc9fee056cbcb9a178cde8958b7a03eaea124c50e6cf8}: Lemma O derived again, including the transports, with the remark that the exchange $s=1$ is a symmetry of $H_d$ as well. The report read text version 9 of the addenda and then the differences between version 9 and version 10, which is the present text (its Section 8a: ``No statement changed against version 9''; Lemma O with its proof is among the parts that it found ``word for word the same''). Verifier 2 does not hold the file of version 9. By version 3 of its table of versions the whole Section 4.13 of version 9 is recorded as it read it (62 lines); 60 of these lines are identical in the present text, and the differences are the status words of the head line and the four additions of version 10 that Section 8a of the report names (\file{verification2/version-coverage.md}, version 3, Sections 1 and 4). Limits, by the table: only the lines that were read are recorded, and the hash of the file of version 9 cannot be computed again.
+\end{provenance}
+
+\subsection{Inheritance of the oscillation}\label{sec:A:inherit}
+
+For a linear subspace $S$ of $\F^d$ let $S^\perp=\{v\in\F^d:\ a\cdot v=0\text{ for all }a\in S\}$.
+
+\begin{lemma}[(F3): views of subspaces]\label{lem:A:F3}
+Let $S'\subseteq S$ be linear subspaces of $\F^d$ and $U$ a set of labels of level $d$. Then
+\[
+g^U_{S'}(x)=\frac1{|S'^\perp|}\sum_{v\in S'^\perp}g^U_S(x+v)\quad\text{for every point }x,\qquad\text{and}\qquad\osc_{S'}(U)\le\osc_S(U).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $a\in S$. The map $v\mapsto(-1)^{a\cdot v}$ is a homomorphism from the group $S'^\perp$ to $\{1,-1\}$. Its sum over $S'^\perp$ is $|S'^\perp|$ if it is trivial, that is if $a\in(S'^\perp)^\perp$, and $0$ otherwise. We have $(S'^\perp)^\perp=S'$: the space $S'$ is contained in $(S'^\perp)^\perp$, and both have the dimension $\dim S'$, since $\dim V^\perp=d-\dim V$ for every subspace $V$. Therefore
+\[
+\frac1{|S'^\perp|}\sum_{v\in S'^\perp}(-1)^{a\cdot(x+v)}=(-1)^{a\cdot x}\,\mathbf 1[a\in S'].
+\]
+Multiply by $f_U(a)$ and sum over $a\in S\setminus\{0\}$: this is the first claim. So $g^U_{S'}$ is an average of functions $x\mapsto g^U_S(x+v)$, each of which has the maximum $\max g^U_S$ and the minimum $\min g^U_S$. Hence $\max g^U_{S'}\le\max g^U_S$ and $\min g^U_{S'}\ge\min g^U_S$, and the second claim follows from \eqref{eq:A:osc}.
+\end{proof}
+
+\begin{theorem}[Theorem 1 of \texttt{d6-feasibility.md}: inheritance]\label{thm:inherit}
+Let $d\ge3$, let $P$ be a partition of level $d$ and $T$ a hyperplane of level $d$. Then
+\[
+\omega_d(P)\ \ge\ \omega_{d-1}(\restr PT).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $T$ and a set $U$ of labels of level $d$.
+
+(i) By Lemma~\ref{lem:A:restr}(e), the hyperplanes of the instance of level $d-1$ on $T$ correspond to the linear subspaces $W'$ of dimension $d-2$ of $T\cup\{0\}$, and the oscillation computed inside that instance for the kept labels with direction in $T$ is the number $\osc_{W'}(U)$ defined at level $d$. The function $g^U_{W'}$ contains only labels of $\Lambda(W')\subseteq\Lambda(T)$.
+
+(ii) Let $W$ be a hyperplane of level $d$. If $W\ne T$, then $W'=(W\cup\{0\})\cap(T\cup\{0\})$ is a subspace of dimension $d-2$, and $\osc_W(U)\ge\osc_{W'}(U)$ by Lemma~\ref{lem:A:F3}. If $W=T$, then $\osc_T(U)\ge\osc_{W'}(U)$ for every subspace $W'$ of dimension $d-2$ of $T\cup\{0\}$, again by Lemma~\ref{lem:A:F3}; such subspaces exist because $d\ge3$. Hence
+\[
+\min_W\osc_W(U)\ \ge\ \min_{W'}\osc_{W'}(U),
+\]
+the minimum on the left over the hyperplanes $W$ of level $d$, the minimum on the right over the subspaces $W'$ of dimension $d-2$ of $T\cup\{0\}$.
+
+(iii) Let $U$ be the kept set of $P$ and take expectations in (ii). The left side becomes $\omega_d(P)$. The right side becomes $\omega_{d-1}(\restr PT)$ by Lemma~\ref{lem:A:restr}(e). The law that this uses is Lemma~\ref{lem:A:restr}(b): the blocks of $\restr PT$ are traces of different blocks of $P$, so they are kept independently with probability $\frac12$.
+\end{proof}
+
+\begin{theorem}[Theorem 2 of \texttt{d6-feasibility.md}]\label{thm:descent}
+Let $d\ge3$, let $P$ be a partition of level $d$ and $c\ge0$ a real number. Then
+\begin{align*}
+H_d(P)-c\,\omega_d(P)\ &\le\ \avg_T\Big[H_{d-1}(\restr PT)-(c+\beta_d)\,\omega_{d-1}(\restr PT)\Big]\\
+&\le\ \max_T\Big[H_{d-1}(\restr PT)-(c+\beta_d)\,\omega_{d-1}(\restr PT)\Big],
+\end{align*}
+the average and the maximum over the hyperplanes $T$ of level $d$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:L5}, $H_d(P)-c\,\omega_d(P)\le\avg_TH_{d-1}(\restr PT)-(c+\beta_d)\,\omega_d(P)$. We have $c+\beta_d\ge0$, and $\omega_d(P)\ge\omega_{d-1}(\restr PT)$ for each of the $2^d-1$ hyperplanes by Theorem~\ref{thm:inherit}. So $(c+\beta_d)\,\omega_d(P)\ge(c+\beta_d)\,\avg_T\,\omega_{d-1}(\restr PT)$. This is the first inequality. An average is at most the maximum.
+\end{proof}
+
+\begin{corollary}[Corollary 3 of \texttt{d6-feasibility.md}]\label{cor:descent}
+Let $e\ge2$ and $D>e$ be integers and put $c_{e,D}=\beta_{e+1}+\beta_{e+2}+\dots+\beta_D$. For a real number $c\ge0$ and a partition $Q$ of level $e$ put $K^{(c)}_e(Q)=H_e(Q)-c\,\omega_e(Q)$. Then, for every real number $c$ with $0\le c\le c_{e,D}$,
+\[
+V_2\ \le\ \max_PH_D(P)\ \le\ \max\big\{\,K^{(c)}_e(Q):\ Q\text{ a pair-free partition of level }e\,\big\}.
+\]
+The maximum in the middle is over all partitions of level $D$; it is attained by a pair-free partition (Lemma~\ref{lem:pairfree}).
+\end{corollary}
+
+\begin{proof}
+The first inequality is Theorem~\ref{thm:hint}. For the second put $c_{D,D}=0$, so that $c_{j-1,D}=c_{j,D}+\beta_j$ for $e<j\le D$. Let $P_D$ be a pair-free partition of level $D$ at which $H_D$ is maximal (Lemma~\ref{lem:pairfree}(b)). We construct pair-free partitions $P_j$ of level $j$, for $j=D,D-1,\dots,e$, with
+\[
+H_D(P_D)\ \le\ K^{(c_{j,D})}_j(P_j).
+\]
+For $j=D$ this is an equality. Let $e<j\le D$ and let $P_j$ be constructed. Then $j\ge e+1\ge3$, and Theorem~\ref{thm:descent} at level $j$ with $c=c_{j,D}$ gives a hyperplane $T$ of level $j$ with
+\[
+K^{(c_{j,D})}_j(P_j)\ \le\ H_{j-1}(\restr{P_j}T)-(c_{j,D}+\beta_j)\,\omega_{j-1}(\restr{P_j}T).
+\]
+Let $P_{j-1}$ be the partition of level $j-1$ that a transport makes of $\restr{P_j}T$. It is pair-free by Lemma~\ref{lem:pairfree}(c), and the right side is $K^{(c_{j-1,D})}_{j-1}(P_{j-1})$. After $D-e$ steps, $H_D(P_D)\le K^{(c_{e,D})}_e(P_e)$ with a pair-free partition $P_e$ of level $e$. Finally $K^{(c)}_e(P_e)\ge K^{(c_{e,D})}_e(P_e)$ for $c\le c_{e,D}$, because $\omega_e\ge0$.
+\end{proof}
+
+\begin{provenance}\raggedright
+Lemma~\ref{lem:A:F3}, Theorems~\ref{thm:inherit} and~\ref{thm:descent} and Corollary~\ref{cor:descent} are fact (F3), Theorem 1, Theorem 2 and Corollary 3 of \file{reductions/d6-feasibility.md}, Sections 1 and 2, by the reductions agent (no version number on the head line; 32,744 bytes, sha256 \sha{0fbe0ac28bc2be975cdf38eecb037530d39dcb3139ac35db34b67c3397630d26}), with their proofs. (F3) is statement L6(a) of \file{solvers/README.md}. Verified: \file{structure/verification-reductions.md}, Part 2, by the structure agent, sha256 \sha{46126f1620532822157f8d1e8f652881c388ae27b9a87501bd1753dbace6e137}; derived again by Verifier 2 in \file{verification2/overview-audit.md}, Section 5, item 4, where the argument is printed (its Section 3(a) is an exact computation of the constants $\Gamma_6$ to $\Gamma_{10}$, not a derivation of these statements), sha256 \sha{abdb089fc62e6f7b062489bd9c5ba26d55d01d0276053cdc71e3cd6b5a87ce30}. Verifier 2 states in \file{verification2/omega-check.md}, Section 1, that the file with the sha256 given here is the one of its audit.
+\end{provenance}
+
+\subsection{The constants, and the descent at the levels 6 and 7}\label{sec:A:levels}
+
+In the unit $\frac1{\unit}$ we have $\unit\,\beta_j=\dfrac{6720}{(2^j-1)(2^j-2)}$. The values that are used are:
+
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$j$ & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+\midrule
+$\unit\,\beta_j$ & $32$ & $\dfrac{224}{31}$ & $\dfrac{160}{93}$ & $\dfrac{160}{381}$ & $\dfrac{224}{2159}$ & $\dfrac{32}{1241}$ & $\dfrac{160}{24893}$\rule[-9pt]{0pt}{24pt}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The coefficients of Definition~\ref{def:K} satisfy $\kappa_6=\kappa_5-\unit\beta_6$ and $\kappa_7=\kappa_6-\unit\beta_7$:
+\[
+\frac{141}{62}-\frac{160}{93}=\frac{423-320}{186}=\frac{103}{186},\qquad\frac{103}{186}-\frac{160}{381}=\frac{13081-9920}{23622}=\frac{3161}{23622}.
+\]
+The source of the next lemma writes $\kappa_5=\frac{\Gamma-224}{31}$ with a parameter $\Gamma$ and puts $\Gamma_D=224+31\cdot\unit\,(\beta_6+\dots+\beta_D)$; it requires $\Gamma_6=\frac{832}3\le\Gamma\le\Gamma_D$. The value that is used is $\Gamma=\frac{589}2$, which gives $\kappa_5=\frac{141}{62}$ and $\kappa_6=\frac{103}{186}$. It satisfies $\Gamma\le\Gamma_D$ for every $D\ge10$; for $D=10$ this is the inequality \eqref{eq:A:kappa6} in the proof below, and $\Gamma_D$ increases with $D$. (The verifying reports note that it does not hold for $D=9$.) For a partition $P$ of level 6 put
+\[
+\widetilde K_6(P)=\avg_T\,\unit\,H_5(\restr PT)-\kappa_5\,\omega_6(P),
+\]
+the average over the 63 hyperplanes of level 6.
+
+\begin{lemma}[Lemma 1 of \texttt{d6-light.md}]\label{lem:count6}\reform{6}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item For every $D\ge10$: $\ \unit\,\max_PH_D(P)\le\max_PK_6(P)$, where the maximum on the right is over the pair-free partitions of level 6.
+\item For every pair-free partition $P$ of level 6:
+\[
+K_6(P)\ \le\ \widetilde K_6(P)\ \le\ \frac1{63}\sum_TK_5(\restr PT),
+\]
+the sum over the 63 hyperplanes of level 6. In particular $\sum_TK_5(\restr PT)\ge63\,K_6(P)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We apply Corollary~\ref{cor:descent} with $e=6$ and $c=\kappa_6/\unit$. Its hypothesis is $0\le\kappa_6\le\unit\,(\beta_7+\dots+\beta_D)$. For $D\ge10$ the right side is at least
+\begin{equation}\label{eq:A:kappa6}
+\unit\,(\beta_7+\beta_8+\beta_9+\beta_{10})=\frac{160}{381}+\frac{224}{2159}+\frac{32}{1241}+\frac{160}{24893}=\frac{89630848}{161231961}\ \ge\ \frac{103}{186}=\kappa_6
+\end{equation}
+(the two fractions are $0.555912$ and $0.553763$, rounded to nearest; in integers, $103\cdot161231961=16{,}606{,}891{,}983\le16{,}671{,}337{,}728=89630848\cdot186$). The inequality \eqref{eq:A:kappa6} is the inequality $\frac{589}2\le\Gamma_{10}=\frac{1532050112}{5201031}$ of the source, after subtraction of $224$, division by $31$ and subtraction of $\unit\beta_6$; in integers that inequality is $589\cdot5201031=3{,}063{,}407{,}259\le3{,}064{,}100{,}224=2\cdot1532050112$. Corollary~\ref{cor:descent} gives $\max_PH_D(P)\le\max_Q\big[H_6(Q)-\frac{\kappa_6}{\unit}\,\omega_6(Q)\big]$ over the pair-free partitions $Q$ of level 6, which is (a) after multiplication by $\unit$. Only pair-free partitions occur, because $\max H_D$ is attained on pair-free partitions and a restriction of a pair-free partition is pair-free (Lemma~\ref{lem:pairfree}).
+
+(b) By Lemma~\ref{lem:L5} at $d=6$, with $\unit\beta_6=\frac{160}{93}$,
+\[
+\unit\,H_6(P)\ \le\ \avg_T\,\unit\,H_5(\restr PT)-\tfrac{160}{93}\,\omega_6(P).
+\]
+Subtract $\kappa_6\,\omega_6(P)$ on both sides. Since $\frac{160}{93}+\kappa_6=\kappa_5$, this is $K_6(P)\le\widetilde K_6(P)$. By Theorem~\ref{thm:inherit}, $\omega_6(P)\ge\omega_5(\restr PT)$ for each of the 63 hyperplanes, and $\kappa_5\ge0$; hence $\kappa_5\,\omega_6(P)\ge\frac1{63}\sum_T\kappa_5\,\omega_5(\restr PT)$, and $\widetilde K_6(P)\le\frac1{63}\sum_T\big[\unit H_5(\restr PT)-\kappa_5\omega_5(\restr PT)\big]=\frac1{63}\sum_TK_5(\restr PT)$.
+\end{proof}
+
+\begin{remark}\label{rem:A:count6}
+With Theorem~\ref{thm:hint}, part (a) gives $\unit\,V_2\le\max_PK_6(P)$ over the pair-free partitions of level 6. Part (b) is stated for pair-free partitions, as in the source. The verifying report notes that the two results used in its proof (Lemma~\ref{lem:L5} and Theorem~\ref{thm:inherit}) hold for every partition.
+\end{remark}
+
+\begin{provenance}\raggedright
+\file{reductions/d6-light.md}, Section 1, by the reductions agent (head line ``Version 7'', by its own change note version 8; 83,830 bytes, sha256 \sha{7226b223f0e67d67200375e5326b0999f0966668dc6869db3b3eace4d2212406}). The constants $\unit\beta_j$ and $\Gamma_D$ are those of \file{reductions/d6-feasibility.md}, Section 3 (sha256 above, at Theorem~\ref{thm:inherit}). Verified: \file{verification2/d6-light-check.md}, Sections 1 and 2, by Verifier 2, sha256 \sha{2cfd90409f3e5b121020e477785d181b25fd96429aada38c765c9ccf5f464071}. That report checked version 4 of the source. Verifier 2 has compared Section 1 of the version that it read with Section 1 of the present file, word by word: the 220 words are identical (\file{verification2/paper-stage1-check.md}, Section 6, sha256 \sha{ffdc40f81888a7792db0c2655c369b94b58737c12c61e8d6ae53327c1a50e336}; the same result is in its table of versions, \file{verification2/version-coverage.md}, Section 1). The integer form of $\frac{589}2\le\Gamma_{10}$ is computed in \file{verification2/overview-audit.md}, Section 3(a), where the two products are printed.
+\end{provenance}
+
+\begin{lemma}[Lemma L7]\label{lem:L7}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item For every partition $P$ of level 7: $\ K_7(P)\le\dfrac1{127}\displaystyle\sum_TK_6(\restr PT)$, the sum over the 127 hyperplanes of level 7.
+\item $\unit\,\max_PH_{10}(P)\le\max\{\,K_7(Q):\ Q\text{ a pair-free partition of level 7}\,\}$, and $V_2\le\max_PH_{10}(P)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The values $\unit\beta_7=\frac{6720}{127\cdot126}=\frac{160}{381}$, $\unit\beta_8=\frac{6720}{255\cdot254}=\frac{224}{2159}$, $\unit\beta_9=\frac{6720}{511\cdot510}=\frac{32}{1241}$ and $\unit\beta_{10}=\frac{6720}{1023\cdot1022}=\frac{160}{24893}$ are those of the table above.
+
+(a) Theorem~\ref{thm:descent} with $d=7$ and $c=\kappa_7/\unit\ge0$ gives
+\[
+H_7(P)-c\,\omega_7(P)\ \le\ \frac1{127}\sum_T\Big[H_6(\restr PT)-(c+\beta_7)\,\omega_6(\restr PT)\Big],
+\]
+and
+\[
+\kappa_7+\unit\,\beta_7=\frac{3161}{23622}+\frac{160}{381}=\frac{3161+160\cdot62}{23622}=\frac{13081}{23622}=\frac{103\cdot127}{186\cdot127}=\frac{103}{186}=\kappa_6.
+\]
+Multiplication by $\unit$ gives (a).
+
+(b) Corollary~\ref{cor:descent} with $e=7$, $D=10$ and $c=\kappa_7/\unit$. This value of $c$ is admissible because
+\[
+\unit\,(\beta_8+\beta_9+\beta_{10})=\frac{224}{2159}+\frac{32}{1241}+\frac{160}{24893}=\frac{7307296}{53743987}\ \ge\ \kappa_7=\frac{3161}{23622}
+\]
+(the two fractions are $0.1359649$ and $0.1338159$, rounded to nearest; in integers, $3161\cdot53743987=169{,}884{,}742{,}907\le172{,}612{,}946{,}112=7307296\cdot23622$). The inequality $V_2\le\max_PH_{10}(P)$ is Theorem~\ref{thm:hint}.
+\end{proof}
+
+\begin{provenance}\raggedright
+\file{reductions/corollary-S9.md}, Section 4 (Lemma L7 only), by the reductions agent (version 2, 2026-11-12; 32,907 bytes, sha256 \sha{9be1baf62376ccef1a28dbbc4024de8e6baaec9ad6f1c909fcb9ab7b75907dd9}). Verified: \file{verification2/corollary-S9-check.md} (version 1, 2026-11-12), Section 4, by Verifier 2, sha256 \sha{379f6cdde8b17f14bde6b514f309f51852d16483770bea3f13b3e030533a5c7e}: the proof from Theorem 2 and Corollary 3 was read and the two identities were recomputed. That report checked version 1 of the source. Verifier 2 has compared Section 4 of version 1 with Section 4 of the present version 2, word by word: the 310 words are identical (\file{verification2/paper-stage1-check.md}, Section 6; the same result is in its table of versions, \file{verification2/version-coverage.md}, Section 1).
+\end{provenance}
+
+\paragraph{Summary of the descent.} Lemma~\ref{lem:L7} gives $\unit\,V_2\le\max K_7$ over the pair-free partitions of level 7, and $K_7(P)\le\avg_TK_6(\restr PT)$. Lemma~\ref{lem:count6} gives $K_6(P)\le\avg_TK_5(\restr PT)$ for pair-free partitions of level 6. By Lemma~\ref{lem:pairfree}(c) and Lemma~\ref{lem:O}(d), the restrictions of a pair-free partition are pair-free partitions of the level below, and their values do not depend on the transport.

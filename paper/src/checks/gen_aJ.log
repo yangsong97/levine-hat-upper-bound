@@ -1,0 +1,57 @@
+hash list solvers/runs/runK_recorded_1107063.zip ZIPS.sha256 : all 152 lines equal the files of the folder
+hash list solvers/runs/runJ_recorded_165811.zip zips.sha256 : all 64 lines equal the files of the folder
+hash list solvers/runs/runJ_recorded_165811.zip zips_copy2.sha256 : all 64 lines equal the files of the folder
+ladder results: 48 hashes of the document equal the files; wall seconds sum 17312 ; stream bytes sum 212122343009
+sha256 of the output of sha256sum *checker2*.zip (C order): equal to the value of verification2/ladder-trees-check.md
+d4search.cpp: one sha256 in the 9 packages solvers/solvers-code*.zip: {'6337561d31f63dd1937b857fbdd8d892a13623b814c8e9694417ef67d5f9656f'}
+table38.tsv: sum of pipe_seconds 2781.6 ; tableE.tsv: sum of pipe_wall_s 10710.0 over 104 rows with a value, sum of stream_bytes 65731433923
+kindD-closures manifest.txt: 1013 lines; inner 64357, leaves 2482251; sum gen_s 6899 , sum check_s 1473 , sum bytes 18621763393
+one sha256 for pbb.cpp in 5 archives: {'1317f74b959b759d67949f7ff996ef11dca398771cd9d5e2849c17e78f2be810'}
+one sha256 for tree_check_fast.cpp in 5 archives: {'3f9c86d6c0c806adb081fc9dde31395a9112b7a798a476de89b82b2c162dc436'}
+one sha256 for treechk5.cpp in 3 archives: {'f518ec2572ce6aa32d4c07087691283b104b70d834d52f97c34477c78004fb49'}
+one sha256 for pbb.cpp in 2 archives: {'cb00068f135fd8d01d80b50f587c05ac70559f663b3936566e0ee8e7ec5b56ab'}
+checks/paper_numbers.py: lines 41 ; copy in paper/paper-src.zip of the folder identical: True
+run K meta files: hosts 76 76 both 0 ; source hash = v7.3 member in 152, v7 member in the control; engine hours 44.02 44.93 2.85
+run J meta files and logs: hosts 50 50 both 18 all 82 ; shards with the same host in both copies 0 ; root lines 29752 equal in number and digest of closed nodes 29752 ; closed nodes 193530 ; 64 CLOSED lines equal; engine hours 42.27 43.58
+W lines: tree of class (ii) 12925 max 528 ; 128 twisted files 7232 max 528 ; typeB_twisted_certs.txt [8256, 8256]
+checker-W-defect.zip: the 13 lines of SHA256SUMS equal the members; the 4 lines of SHA256SUMS.sources equal the sources in ['reductions/kindD-closures.zip', 'reductions/tree-check-p.zip', 'verification2/ladder-check-packet.zip', 'verification2/level7-w2-check-code.zip']
+lines with the literal 2000000000: treechk6.cpp 75 and 171 ; treechk5.cpp 46 and 108 ; treechk3.cpp 32 and 73 ; treechk2.cpp 36 and 41
+osctab.cpp: one sha256 in 8 packages {'0b4d8ce16f0f8bf77cd8a165e41795bd5cca6431914978b6ae18dbf433f8fd8e'}
+checks/n1_nodes.py 2370 ac7a1d2062606a9dc2ad943f30138fcf5e2628f3e215835aaaa82284bc0f3597 
+checks/n1_nodes.log 3552 12a10317c2cbfff09081a244949d91288350efcefbea2791418f7c4b33488c3b 
+checks/s0_examples.py 5182 7f274cd34e3d4017340dc956b7257edd59a07f8071e1813f6147d666a956d1ef equal to the value given by the editor: True
+checks/s0_examples.log 8446 c3c613b8d5a52c9733e523419642db1ea4e4affc4ca932e63c435b8063ad661d equal to the value given by the editor: True
+checker-W-defect-py.zip: the lines of SHA256SUMS equal the members; pb_check.py has the sha256 of a member pb_check.py in ['reductions/d6-code-logs.zip', 'reductions/class-node-trees-4725.zip']
+checks/s0_examples.log: lines with the verdict STRICTLY LARGER: 4 ; lines with VERDICT: 4
+the reports [] are not in the folder at 23:10 UTC
+stored records of the build: 1306 ROOT lines and 1306 records of the second checker with the same root strings; threshold, byte count and sha256 equal in 1306 ; NODE entries, with BRANCH, with SYM, with W, invalid, valid above the threshold: [11658304, 217660, 0, 11439961, 0, 0] ; at most 13 blocks at a leaf; the source hash of all records is that of treechk6.cpp in verification2/ladder-check-packet.zip
+   stored-records-check.zip | roots in the runner files: 1306 ; records of the second checker: 1306 ; same set of root strings: True
+   stored-records-check.zip | equal byte count: 1306 ; equal sha256 of the stream: 1306 ; equal threshold: 1306
+   stored-records-check.zip | first checker VALID: 1306 ; second checker exit 0 and root closed: 1306
+   stored-records-check.zip | sum of bytes (runner): 212122343009 ; (second checker): 212122343009
+   stored-records-check.zip | distinct checker_source_sha256: ['10f72917409d85c053cd266da128fd1f017432635dd2a02cfdee3dddb72d3a9c'] ; distinct checker_binary_sha256: ['730e944c27073b95a97f245ce8f70c965ab3ddeb4c2ada9685aadd1459e87085']
+   stored-records-check.zip | 
+   stored-records-check.zip | 24 archives of the build
+   stored-records-check.zip | (1) build on 24 machines: 1306 records; root closed in 1306
+   stored-records-check.zip |    bytes 212,122,343,009; NODE entries 11,658,304; entries with BRANCH 217,660; with SYM 0; with W 11,439,961
+   stored-records-check.zip |    invalid W entries 0; valid but above tau 0; further valid entries for a closed block string 0
+group C3 literature/d4list-F4720-shards/ d4list-F4720-s\d+-\d+of40-runner\d+\.zip files 20 bytes 13563250 hash e8fc80962f96216b34414e9999fb96bb2e1865dbacdfce62fcb5bb1859dadaf2
+group C3 solvers/shards/ d4_f4720_shards_\d+-\d+\.zip files 128 bytes 4083679 hash 916fd03c660aa4a9f12f879d0b65af16f4fa683b22368a3821bff1a1da648839
+group C3 solvers/shards/ d4_f4740_shards_\d+-\d+\.zip files 4 bytes 634754 hash 0ed9ce9a9879749a594ee16afb4589bfd7e5feae1e04aef4ad45bd587321ad5f
+group C4 literature/runs/ hsearch8v2_list_.*\.zip files 26 bytes 5696368 hash e189bcf144bd1a829b11e15b492727a09985d91f27f9676e802d346fd228efe2
+group C5 solvers/runs/ d5_tau18739679_3968_f4722_.*k1_s.*\.zip files 76 bytes 52428210 hash 6057c96ce22988cc10aa244b3f87b8e089d6723363270cda87747cf1e0a0e085
+group C5 solvers/runs/ d5_tau18739679_3968_f4722_.*k2_s.*\.zip files 76 bytes 1784466 hash 68ceb581c8e4ec9107826b30354ec8a6e764ba31f60a7604b92fe22827ffdb60
+group C5 solvers/runs/ d5_tau18739679_3968_f4722_.*\.zip files 153 bytes 54933174 hash 396466bced9538797284ecc8c3d4786999097bfa85d6fc03a5e9153ef5fc4be7
+group C7 solvers/runs/ d5_tau2342783_496_f4723_1_g589_2_list_top_copy1_m\d+\.zip files 64 bytes 11696000 hash b0f8c74d8d350afba18c8e07ab653a62d7c21160bbc4cef13fbe46c6410356c8
+group C7 solvers/runs/ d5_tau2342783_496_f4723_1_g589_2_list_top_copy2_m\d+\.zip files 64 bytes 11697524 hash c7f1e0e62533f3f96aa7b7380999ade1deebe1d66c41183ed7f044e951a12c9e
+group C11 reductions/kindD-pipe/ result_.*\.txt files 7 bytes 19430 hash 9686eeaeba2809bc55e5b30e4d203ef6e78e0e9e51f91f0f3271055d2bbb4d1a
+group C11 verification2/e80-results/ e80_D-.*\.zip files 7 bytes 75176 hash 35faffd0a73026ab75055c0b2c16d2bd20d33d28f038d644777f0207799111f7
+group C11 verification2/e80-results/ e80_P-.*\.zip files 9 bytes 241846 hash ac6e9b6cb6c07f6c6e3220c77bee70e0a5cfd77795d074fecd4aae0650c9d85e
+group C12 designs/tests/ladder-results/ ladder_part_\d+\.txt files 24 bytes 859870 hash 36c432d2c1bacce94013f6c7668f64efa23b5d9d1003f1b716903fdc69332d0f
+group C12 designs/tests/ladder-results/ ladder_part_\d+_checker2\.zip files 24 bytes 1740192 hash f1ee90d763d8b73ab5c8e4446d1a41a522d1622ff6b09493dc6314b40a5dc556
+PINNED: literature/credit-and-review.md has 81786 bytes and the sha256 99eeef2aa785db070d81ce57ac4b76d01ee7f58a39b162efd60d4415fda43ff9 in the folder; the appendix keeps the line of the version it names: 65223 bytes, b76678362cd2e4f21d8d503364b73abbcef7735ce6a09f3143f63937f8e105c0
+written aJ-computations.tex 212755 bytes
+written aJ-computations-2.tex 106415 bytes
+written aJ-computations-3.tex 116339 bytes
+manifest: 797 lines, sha256 38027434bfe4e2cfbb2e4ff196f804a5f8a41dff398db2e3fa3aca4b2e8c814a
+members: 487 lines, sha256 285aeb2e03c306d9119f0f422be2602f4fd841adc4ac766864fab9294137ce5e

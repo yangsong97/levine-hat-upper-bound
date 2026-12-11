@@ -1,0 +1,11 @@
+--- /tmp/wd/s6-level7.tex	2026-11-18 21:10:16.000000000 +0000
++++ ../paper-stage3/s6-level7.tex	2026-11-18 22:34:31.206347373 +0000
+@@ -6,7 +6,7 @@
+ \unit\,H_7(P)\ \le\ B=\frac{599302}{127}=4718.9134.
+ \]
+ \end{theorem}
+-This is Theorem~\ref{thm:W27} of Appendix~\ref{app:I}, where it is proven. The proof uses the two inputs $\max H_5\le\frac{17}{48}$ and $\max H_4=\frac{57}{160}$ (Claims~\ref{C:H5} and~\ref{C:H4}) and the two computed Propositions~\ref{prop:R3p} and~\ref{prop:R4p} (Claim~\ref{C:R34}).
++This is Theorem~\ref{thm:W27} of Appendix~\ref{app:I}, where it is proven. The proof uses the two inputs $\max H_5\le\frac{17}{48}$ and $\max H_4=\frac{57}{160}$ (Claims~\ref{C:H5} and~\ref{C:H4}), the two computed Propositions~\ref{prop:R3p} and~\ref{prop:R4p} (Claim~\ref{C:R34}), and three small computations that belong to Claim~\ref{C:lists}: the hypothesis (R2) of the plane bound at 32 reference nodes of level 7 and at 32 of level 6 (Computations~\ref{comp:I:R27} and~\ref{comp:E:R2}), and the four classes of the nodes of type B (Computation~\ref{comp:E:classes}).
+ 
+ \begin{corollary}[Corollary S9]\label{cor:S9}
+ Let $M_6$ and $f_6$ be numbers such that

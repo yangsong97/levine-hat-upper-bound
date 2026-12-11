@@ -1,0 +1,24 @@
+--- stage6/aJ-docs.tex
++++ stage7/aJ-docs.tex
+@@ -84,7 +84,7 @@
+ \path{verification2/d5-engine-v4-check.md}&12{,}319&\texttt{cc7d26cd15227618dc0cc78547277514\allowbreak 7f6e63b50073cd4bb37cbd55f052d92e}\\
+ \path{verification2/shallow-addenda-check.md}&13{,}190&\texttt{abaef51408222ab7563bfa137e0cfc76\allowbreak c5d79b6578db6abfe717deb96192c3ef}\\
+ \path{verification2/shallow-search-check.md}&22{,}534&\texttt{c7325b2c0eb08ba4a119aa802f0fdc52\allowbreak a87951a6fd51da2fad8dc1a7bc67e945}\\
+-\path{STATUS.md}&194{,}851&\texttt{f67b1ac1fa6ca7e425d9ae9aef6ce0ba\allowbreak 20ab8b052fd5df011e352a36f6e83e42}\\
++\path{STATUS.md}&195{,}755&\texttt{675f941fca5d7456510847e1dfadd8c8\allowbreak 30a9ac3e8a2c3845db385ec26d4c684f}\\
+ \path{designs/level7-next-floor-sizing.md}&18{,}198&\texttt{7e2f4d19e8db698fa147087ce3d15f44\allowbreak b83056e45582678fdf651b0849f3ae63}\\
+ \path{designs/paper-trees.md}&92{,}112&\texttt{92af31fbbb10b3b74644f16562a661c8\allowbreak 6798b26c164a84bd6d22a26002464f43}\\
+ \path{designs/tests/structure-theorem-tests.md}&20{,}814&\texttt{3fea6d8a94dc276318d9aa34fc84c9e7\allowbreak 5e1d1d893b03c7b980bc6c5cdd93efe8}\\
+@@ -154,4 +154,12 @@
+ \path{verification2/structure-h4-program-reading.md}&17{,}098&\texttt{4dd41f0125562624eaffb49b8f5c458a\allowbreak 463ff46adec8d865d6704caaaa346f8b}\\
+ \path{structure/verifier2-h4-program-reading.md}&39{,}300&\texttt{4aa9adcf0ba58ff93c747443b4f0be8b\allowbreak 603952122d9623ab8636e50e11cfab1c}\\
+ \path{solvers/structure-integer-ranges-reading.md}&26{,}060&\texttt{b75c063b9680f834e580f8a392fcf28e\allowbreak 0239f5970fdfd6f7c25d60726edcded4}\\
++\path{verification2/paper-stage6-check.md}&20{,}562&\texttt{267f2c993f970db5b0ba594db8f3178a\allowbreak d5489ccb4ab64215a4d9df907a350f34}\\
++\path{verification2/paper-stage6-check.zip}&152{,}993&\texttt{19355574777568ed550e0533e9adfaaf\allowbreak 235b1cb6d405eb1d0c62c7b803f38f31}\\
++\path{structure/integer-ranges-addendum-h4own.md}&58{,}804&\texttt{72c38a9b8db370315781fdc328dd725b\allowbreak 3c5f6a03d6b5e48497c68ba13dbcef90}\\
++\path{structure/integer-ranges-addendum-h4own.zip}&115{,}957&\texttt{be82e3765ff645a814572372a548351e\allowbreak 2548f278e8852669364c0d7199128f4b}\\
++\path{structure/h4-table-tests-note.md}&7{,}382&\texttt{44e39e367c35ba17839be52015aad3cc\allowbreak 5a9978e30c40b6fc7bf6865a726ec89a}\\
++\path{structure/h4-table-tests-note.zip}&6{,}782&\texttt{0262309b621235f57c8c4696430f30b2\allowbreak 16527a71f27531ea336ddd86ae9901d9}\\
++\path{verification2/structure-h4-program-reading-add.md}&9{,}660&\texttt{d4960c5f907a959e59e3ac66c456fa97\allowbreak 450c7d327d441f6b265c3f4c983353a2}\\
++\path{verification2/structure-h4-program-reading-add.zip}&6{,}401&\texttt{96a5130c50350f642ce302d4621475eb\allowbreak f275c6ba8673aedc38928e2be17018f6}\\
+ \end{longtable}}

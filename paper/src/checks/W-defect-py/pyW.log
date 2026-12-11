@@ -1,0 +1,10 @@
+2026-11-18T22:05:45Z by the machine clock of the reductions agent
+numpy 2.5.4 python 3.12.3
+--- python3 pb_check.py pyW_stream1.txt
+NODE 1: blocks 0, free directions 63, W 288230376151711744, (C1) holds, (C2) holds (0 of 64 inequalities tight), sumPstar 0, N -8935141660703064064, 13440 H <= 7600/3 = 2533.333333 | verdict ok [expected ok: AGREES]
+all entries as expected
+exit status 0
+--- python3 pb_check.py pyW_stream2.txt
+NODE 1: blocks 0, free directions 63, W 1, (C1) holds, (C2) holds (64 of 64 inequalities tight), sumPstar 0, N 63, 13440 H <= 5040 = 5040.000000 | verdict ok [expected ok: AGREES]
+all entries as expected
+exit status 0

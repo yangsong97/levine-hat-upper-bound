@@ -1,0 +1,215 @@
+// tree_check_fast.cpp : the exact check of tree_check_stream.py / tree_check.py / pb_check.py, written again in C++ (integers only), for large files.
+//   build: g++ -O2 -std=c++17 -fopenmp -o tree_check_fast tree_check_fast.cpp        usage: ./tree_check_fast FILE TAU_NUM[/TAU_DEN] [ROOT_BLOCK_STRING]
+//   STREAM MODE: FILE = "-" reads the tree from standard input in ONE pass and stores nothing, for trees that are too large to keep:
+//       generator ... | ./tree_check_fast - 4725 ROOT_BLOCK_STRING
+//     The stream must be a depth-first listing: the entry of a node, then (if it is branched) its BRANCH line, then the complete subtrees of its
+//     children one after the other, in any order of the children.  The checker keeps the stack of the open inner nodes with the children that are
+//     still due (generated here); an entry whose block string is not a due child of the innermost open node, a missing child at the end of a
+//     subtree or of the stream, or an invalid leaf certificate fails the check.  Rules (F) and (D) are the ones below, with the same code for (D).
+//     One exception to the order: the root may be listed twice at the beginning (first as an entry without BRANCH line, then again with it), as
+//     pbb writes it; the first of the two entries is then ignored.
+// File format: entries "NODE <id> ...", "blk <string>" (one character per label (a,b), index 2(a-1)+b: block 0-9a-z, or '.' = unplaced),
+//   "blocks <k> ... free <a> <a> ...", "W <W>", "w <a> <+|-> <z>:<value> ...", "sumPstar <S>", "N <N>"; a line "BRANCH <id> <a>" says that node <id> is
+//   branched on the free direction a.  Other lines are ignored.
+// Rules (reductions/d6-light.md, Section 4a; d6-shallow-addenda.md, Section 4.11, point (a)(iii)):
+//   the tree is walked from the root = the block string of the first NODE entry (if ROOT_BLOCK_STRING is given, it must be equal to it);
+//   (F) a node for which the file has a BRANCH line: the direction must be free; the k^2+k+1 pair-free children ((a,1) in block i, (a,0) in block j,
+//       i, j old blocks or new, i != j if both old, two different new blocks if both new) are generated HERE, each with its blocks renumbered in order
+//       of first appearance, and each must occur in the file and be closed;
+//   (D) a node without BRANCH line is a leaf: one of its entries must be a valid certificate: no half-placed direction; block names 0..k-1; W >= 1;
+//       weights only for free directions and for patterns z < 2^k; (C1) 0 <= w <= W; (C2) for all z and all points x:
+//       sum over the free a of w_a^{sign of chi_a(x)}(z) <= W g_z(x), g_z(x) = (P*_z - P_z(x))/2; N = 2 W sum_z P*_z + |F| 2^k W - sum_a min_o L_a(o)
+//       over ALL k(k-1)+2k+1 placements o, recomputed here and equal to the N of the file (sumPstar likewise, and "blocks", "free" if present);
+//       and 3360 + 13440 N / (4 n 2^k W) <= TAU, compared in integers.
+//   (R) a node whose entry carries a line "RULER <id> <p> <u> <v> <n> <a_1> ... <a_n>" is a leaf closed by Theorem R (reductions/d6-shallow-addenda.md,
+//       Section 4.2; record format: reductions/rule-R-record.md), level 6 only: plane pi = {p, p^u, p^v, p^u^v}, D = {a_1 < ... < a_n}; every a in D
+//       is a class direction of pi ((a.u, a.v) != (0,0)) with both labels placed; the labels of D lie in exactly three blocks; for the six keep
+//       patterns z != 000, 111 of these blocks, P_z(x) = sum over the kept labels (a,b) of D of (-1)^(b+1) chi_a(x), M_z = max over pi:
+//       (R2) P_z(x) <= M_z - 16 for the 60 points outside pi; bound (10335 + 20 sum_z M_z + 80 (48 - n)) / 3 <= TAU.  The weights of such an entry
+//       are not used, and the node may have half-placed directions (Theorem R is applied to the sub-node formed by the labels of D).
+// Output: one line in the format of tree_check_stream.py; exit code 0 iff OK.  If OK, 13440 H_d(P) <= TAU for every pair-free completion P of the root.
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <unordered_set>
+#include <algorithm>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <omp.h>
+typedef long long ll; typedef __int128 i128;
+static const char *DIG = "0123456789abcdefghijklmnopqrstuvwxyz";
+static inline int dig(char c){ if(c>='0'&&c<='9') return c-'0'; if(c>='a'&&c<='z') return c-'a'+10; return -1; }
+static inline int par(int v){ return __builtin_parity((unsigned)v); }
+static std::string canon(const std::string&s){ int ren[36]; for(int i=0;i<36;i++) ren[i]=-1; int nx=0; std::string o=s; for(size_t i=0;i<s.size();i++){ if(s[i]=='.') continue; int d=dig(s[i]); if(ren[d]<0) ren[d]=nx++; o[i]=DIG[ren[d]]; } return o; }
+static int nblocks(const std::string&s){ bool seen[36]={0}; int k=0; for(char c:s){ if(c=='.') continue; int d=dig(c); if(!seen[d]){ seen[d]=true; k++; } } return k; }
+struct Leaf { bool ok; ll num, den; int k; bool byR; };
+// rule (R): the hypotheses of Theorem R for the record [q,le) = "<id> <p> <u> <v> <n> <a_1> ... <a_n>" at the node blk; bound as num/den
+static Leaf analyseR(const std::string&blk,const char*q,const char*le,ll entryId){
+  Leaf R{false,0,1,0,true}; if(blk.size()!=126) return R;
+  std::vector<ll> t; while(q<le){ while(q<le&&(*q==' '||*q=='\r')) q++; if(q>=le) break; char*end; ll v=strtoll(q,&end,10); if(end==q) return R; t.push_back(v); q=end; }
+  if(t.size()<5||t[0]!=entryId) return R; ll p=t[1],u=t[2],v=t[3],nD=t[4];
+  if(p<0||p>63||u<1||u>63||v<1||v>63||u==v||nD<1||nD>48||(ll)t.size()!=5+nD) return R;
+  int blkid[3], nb=0; static thread_local int Pz[6][64]; memset(Pz,0,sizeof Pz); ll prev=0;
+  for(ll i=0;i<nD;i++){ ll a=t[5+i]; if(a<=prev||a>63) return R; prev=a; if(!(par((int)(a&u))||par((int)(a&v)))) return R;
+    char c1=blk[2*(a-1)+1], c0=blk[2*(a-1)]; if(c1=='.'||c0=='.') return R; int d1=dig(c1), d0=dig(c0); if(d1<0||d0<0) return R;
+    int i1=-1,i0=-1; for(int j=0;j<nb;j++) if(blkid[j]==d1) i1=j; if(i1<0){ if(nb==3) return R; blkid[nb]=d1; i1=nb++; }
+    for(int j=0;j<nb;j++) if(blkid[j]==d0) i0=j; if(i0<0){ if(nb==3) return R; blkid[nb]=d0; i0=nb++; }
+    for(int z=1;z<=6;z++){ int c=(z>>i1&1)-(z>>i0&1); if(!c) continue; for(int x=0;x<64;x++) Pz[z-1][x]+=par((int)a&x)?-c:c; } }
+  if(nb!=3) return R;
+  int P=(int)p, U=(int)u, V=(int)v, Wd=U^V; ll S=0;
+  for(int z=0;z<6;z++){ int Mz=std::max(std::max(Pz[z][P],Pz[z][P^U]),std::max(Pz[z][P^V],Pz[z][P^Wd])); S+=Mz;
+    for(int x=0;x<64;x++){ if(x==P||x==(P^U)||x==(P^V)||x==(P^Wd)) continue; if(Pz[z][x]>Mz-16) return R; } }
+  ll num=10335+20*S+80*(48-nD), den=3; if(num%3==0){ num/=3; den=1; }
+  R.ok=true; R.num=num; R.den=den; R.k=nblocks(blk); return R;
+}
+// exact analysis of one entry (text [p,e)); returns ok and the bound as num/den
+static Leaf analyse(const char*p,const char*e,const std::string&want){
+  Leaf R{false,0,1,0,false}; std::string blk; const char*rq=nullptr,*re=nullptr; ll entryId=-1; if(e-p>5&&!memcmp(p,"NODE ",5)) entryId=atoll(p+5); ll W=-1, Nfile=0, Sfile=0; bool hasN=false, hasS=false; int kfile=-1; std::vector<int> freefile; bool hasFree=false;
+  struct WL { int a; int sg; const char*s; const char*t; }; std::vector<WL> wl;
+  while(p<e){ const char*le=(const char*)memchr(p,'\n',e-p); if(!le) le=e;
+    if(le-p>4&&!memcmp(p,"blk ",4)){ const char*q=p+4; const char*r=q; while(r<le&&*r!=' '&&*r!='\r') r++; blk.assign(q,r); }
+    else if(le-p>7&&!memcmp(p,"blocks ",7)){ kfile=atoi(p+7); const char*q=p; while(q+5<le&&memcmp(q," free",5)) q++; if(q+5<=le&&!memcmp(q," free",5)){ hasFree=true; q+=5; while(q<le){ while(q<le&&*q==' ') q++; if(q>=le||*q<'0'||*q>'9') break; freefile.push_back(atoi(q)); while(q<le&&*q!=' ') q++; } } }
+    else if(le-p>2&&p[0]=='W'&&p[1]==' '){ W=atoll(p+2); }
+    else if(le-p>2&&p[0]=='w'&&p[1]==' '){ const char*q=p+2; int a=atoi(q); while(q<le&&*q!=' ') q++; while(q<le&&*q==' ') q++; int sg=(*q=='+')?1:(*q=='-')?-1:0; if(!sg) return R; q++; wl.push_back({a,sg,q,le}); }
+    else if(le-p>9&&!memcmp(p,"sumPstar ",9)){ Sfile=atoll(p+9); hasS=true; }
+    else if(le-p>2&&p[0]=='N'&&p[1]==' '){ Nfile=atoll(p+2); hasN=true; }
+    else if(le-p>6&&!memcmp(p,"RULER ",6)){ rq=p+6; re=le; }
+    p=le+1; }
+  if(blk!=want) return R;
+  if(rq) return analyseR(blk,rq,re,entryId);                 // an entry with a RULER line is checked by rule (R) only
+  int n=(int)blk.size(); int M=n/2+1; if(M<2||(M&(M-1))||2*(M-1)!=n) return R;
+  std::vector<int> freeA; std::vector<char> isFree(M,0);
+  for(int a=1;a<M;a++){ bool f0=blk[2*(a-1)]=='.', f1=blk[2*(a-1)+1]=='.'; if(f0!=f1) return R; if(f0){ freeA.push_back(a); isFree[a]=1; } }
+  int k=0; { bool seen[36]={0}; int mx=-1; for(char c:blk){ if(c=='.') continue; int d=dig(c); if(d<0) return R; if(!seen[d]){ seen[d]=true; k++; } mx=std::max(mx,d); } if(mx!=k-1) return R; }
+  if(k>20) return R; const ll K=1LL<<k; const int nf=(int)freeA.size();
+  if(W<1) return R; if(kfile>=0&&kfile!=k) return R; if(hasFree&&freefile!=freeA) return R;
+  // v_i(x)
+  std::vector<int> v((size_t)k*M,0);
+  for(int a=1;a<M;a++){ if(isFree[a]) continue; int b1=dig(blk[2*(a-1)+1]), b0=dig(blk[2*(a-1)]); for(int x=0;x<M;x++){ int ch=par(a&x)?-1:1; v[(size_t)b1*M+x]+=ch; v[(size_t)b0*M+x]-=ch; } }
+  // weights
+  std::vector<int> idx(M,-1); for(int j=0;j<nf;j++) idx[freeA[j]]=j;
+  std::vector<ll> wp((size_t)nf*K,0), wm((size_t)nf*K,0);
+  for(auto&w:wl){ if(w.a<1||w.a>=M||idx[w.a]<0) return R; std::vector<ll>&tgt=(w.sg>0)?wp:wm; const char*q=w.s;
+    while(q<w.t){ while(q<w.t&&(*q==' '||*q=='\r')) q++; if(q>=w.t) break; char*end; ll z=strtoll(q,&end,10); if(end==q||*end!=':') return R; q=end+1; ll val=strtoll(q,&end,10); if(end==q) return R; q=end;
+      if(z<0||z>=K) return R; if(val<0||val>W) return R; tgt[(size_t)idx[w.a]*K+z]=val; } }
+  // (C1) holds by the test above (every stored weight is in [0,W]; the others are 0).  (C2), sum of P*:
+  ll sumP=0; std::vector<int> Pz(M); std::vector<ll> lhs(M);
+  for(ll z=0;z<K;z++){ for(int x=0;x<M;x++) Pz[x]=0; for(int i=0;i<k;i++) if(z>>i&1) for(int x=0;x<M;x++) Pz[x]+=v[(size_t)i*M+x];
+    int ps=Pz[0]; for(int x=1;x<M;x++) ps=std::max(ps,Pz[x]); sumP+=ps;
+    for(int x=0;x<M;x++) lhs[x]=0;
+    for(int j=0;j<nf;j++){ ll a=wp[(size_t)j*K+z], b=wm[(size_t)j*K+z]; if(!a&&!b) continue; int dir=freeA[j]; for(int x=0;x<M;x++) lhs[x]+=par(dir&x)?b:a; }
+    for(int x=0;x<M;x++){ int gap=ps-Pz[x]; if(gap&1) return R; if(lhs[x]>W*(ll)(gap/2)) return R; } }
+  // L_a
+  ll Lsum=0; std::vector<ll> S1p(k),S0p(k),S1m(k),S0m(k),A((size_t)k*k),Bm((size_t)k*k);
+  for(int j=0;j<nf;j++){ std::fill(S1p.begin(),S1p.end(),0); std::fill(S0p.begin(),S0p.end(),0); std::fill(S1m.begin(),S1m.end(),0); std::fill(S0m.begin(),S0m.end(),0); std::fill(A.begin(),A.end(),0); std::fill(Bm.begin(),Bm.end(),0); ll tot=0;
+    for(ll z=0;z<K;z++){ ll a=wp[(size_t)j*K+z], b=wm[(size_t)j*K+z]; if(!a&&!b) continue; tot+=a+b;
+      for(int i=0;i<k;i++){ if(z>>i&1){ S1p[i]+=a; S1m[i]+=b; if(a) for(int i2=0;i2<k;i2++) if(!(z>>i2&1)) A[(size_t)i*k+i2]+=a; } else { S0p[i]+=a; S0m[i]+=b; if(b) for(int i2=0;i2<k;i2++) if(z>>i2&1) Bm[(size_t)i*k+i2]+=b; } } }
+    ll best=tot;                                                             // (*,*)
+    for(int i=0;i<k;i++){ best=std::min(best,2*(S1p[i]+S0m[i]));             // (i,*): (a,1) in block i
+      best=std::min(best,2*(S1m[i]+S0p[i])); }                               // (*,i): (a,0) in block i
+    for(int i=0;i<k;i++) for(int i2=0;i2<k;i2++) if(i!=i2) best=std::min(best,4*(A[(size_t)i*k+i2]+Bm[(size_t)i*k+i2]));   // (i,i2): sum_{z_i=1,z_i2=0} w+ + sum_{z_i=0,z_i2=1} w-
+    Lsum+=best; }
+  ll N=2*W*sumP+(ll)nf*K*W-Lsum; if(hasN&&Nfile!=N) return R; if(hasS&&Sfile!=sumP) return R;
+  // bound = 3360 + 13440 N / (4 n K W) = (3360*4nKW + 13440 N) / (4nKW)
+  i128 den=(i128)4*n*K*W, num=(i128)3360*den+(i128)13440*N; if(den<=0) return R;
+  // reduce
+  i128 a=num<0?-num:num,b=den; while(b){ i128 t=a%b; a=b; b=t; } if(a>1){ num/=a; den/=a; }
+  if(num>(i128)9e18||den>(i128)9e18) return R;
+  R.ok=true; R.num=(ll)num; R.den=(ll)den; R.k=k; return R;
+}
+
+struct Frame { std::unordered_set<std::string> due; int depth; };
+static int stream_mode(const char*tauStr,ll tp,ll tq,const char*rootArg){
+  std::vector<Frame> st; bool haveRoot=false; ll inner=0,leaves=0,entries=0,rleaves=0; int depthMax=0,maxk=0; ll bn=0,bd=1; bool curHasR=false;
+  std::vector<std::string> batchText, batchBlk; const size_t BATCH=4096;
+  auto flush=[&]()->bool{ size_t nb=batchText.size(); std::vector<Leaf> res(nb);
+    #pragma omp parallel for schedule(dynamic,16)
+    for(size_t t=0;t<nb;t++){ Leaf r=analyse(batchText[t].data(),batchText[t].data()+batchText[t].size(),batchBlk[t]); if(r.ok&&!((i128)r.num*tq<=(i128)tp*r.den)) r.ok=false; res[t]=r; }
+    for(size_t t=0;t<nb;t++){ if(!res[t].ok){ printf("-: FAIL: leaf without a valid certificate with bound <= tau (block string %s); tau = %s\n",batchBlk[t].c_str(),tauStr); return false; }
+      if((i128)res[t].num*bd>(i128)bn*res[t].den){ bn=res[t].num; bd=res[t].den; } maxk=std::max(maxk,res[t].k); if(res[t].byR) rleaves++; }
+    batchText.clear(); batchBlk.clear(); return true; };
+  std::string cur, curBlk; ll curId=-1; int curDir=-1; bool inEntry=false; bool rootIsPendingLeaf=false; std::string rootBlk, rootText;
+  auto finish=[&]()->int{   // the entry in cur is complete: 0 = ok, 1 = fail
+    entries++;
+    if(curBlk.empty()||canon(curBlk)!=curBlk){ printf("-: FAIL: entry %lld: no block string, or blocks not numbered in order of first appearance; tau = %s\n",curId,tauStr); return 1; }
+    if(curDir>=0&&curHasR){ printf("-: FAIL: entry %lld has a BRANCH line and a RULER line; tau = %s\n",curId,tauStr); return 1; }
+    int depth=0;
+    if(!haveRoot){ if(rootArg&&curBlk!=rootArg){ printf("-: FAIL: the root of the stream is not the given node; tau = %s\n",tauStr); return 1; } haveRoot=true; rootBlk=curBlk;
+      if(curDir<0){ rootIsPendingLeaf=true; rootText=cur; return 0; } }       // a root without BRANCH line: a leaf, unless the next entry repeats the root
+    else if(rootIsPendingLeaf){ rootIsPendingLeaf=false;
+      if(curBlk!=rootBlk){ printf("-: FAIL: entry %lld after the tree was complete; tau = %s\n",curId,tauStr); return 1; }
+      entries--; rootText.clear();                                                // the root listed twice: the first entry is ignored
+      if(curDir<0){ rootIsPendingLeaf=true; rootText=cur; return 0; } }
+    else { if(st.empty()){ printf("-: FAIL: entry %lld after the tree was complete; tau = %s\n",curId,tauStr); return 1; }
+      auto it=st.back().due.find(curBlk); if(it==st.back().due.end()){ printf("-: FAIL: entry %lld is not a due child of the innermost open node (block string %s); tau = %s\n",curId,curBlk.c_str(),tauStr); return 1; }
+      st.back().due.erase(it); depth=st.back().depth+1; }
+    if(curDir>=0){ int n=(int)curBlk.size(), M=n/2+1; if(curDir<1||curDir>=M||curBlk[2*(curDir-1)]!='.'||curBlk[2*(curDir-1)+1]!='.'){ printf("-: FAIL: branching direction %d is not free (block string %s); tau = %s\n",curDir,curBlk.c_str(),tauStr); return 1; }
+      inner++; depthMax=std::max(depthMax,depth+1); int k=nblocks(curBlk); if(k+2>36){ printf("-: FAIL: too many blocks\n"); return 1; } int l0=2*(curDir-1), l1=l0+1; Frame f; f.depth=depth;
+      for(int i=0;i<=k;i++) for(int j=0;j<=k;j++){ if(i==j&&i<k) continue; std::string c=curBlk; c[l1]=DIG[i]; c[l0]=(i==k&&j==k)?DIG[k+1]:DIG[j]; f.due.insert(canon(c)); }
+      if((int)f.due.size()!=k*k+k+1){ printf("-: FAIL: internal (children not distinct)\n"); return 1; }
+      st.push_back(std::move(f)); }
+    else { leaves++; batchText.push_back(cur); batchBlk.push_back(curBlk); if(batchText.size()>=BATCH&&!flush()) return 1;
+      while(!st.empty()&&st.back().due.empty()) st.pop_back(); }
+    return 0; };
+  char*line=nullptr; size_t cap=0; ssize_t len;
+  while((len=getline(&line,&cap,stdin))>0){
+    if(len>=5&&!memcmp(line,"NODE ",5)){ if(inEntry){ if(finish()) return 1; } inEntry=true; cur.assign(line,len); curBlk.clear(); curId=atoll(line+5); curDir=-1; curHasR=false; continue; }
+    if(!inEntry) continue;
+    if(len>7&&!memcmp(line,"BRANCH ",7)){ char*end; ll id=strtoll(line+7,&end,10); if(id!=curId){ printf("-: FAIL: BRANCH line for node %lld inside the entry of node %lld; tau = %s\n",id,curId,tauStr); return 1; } curDir=(int)strtol(end,nullptr,10); continue; }
+    if(len>6&&!memcmp(line,"RULER ",6)) curHasR=true;
+    if(len>4&&!memcmp(line,"blk ",4)&&curBlk.empty()){ const char*q=line+4; const char*r=q; while(r<line+len&&*r!=' '&&*r!='\r'&&*r!='\n') r++; curBlk.assign(q,r); }
+    cur.append(line,len); }
+  if(inEntry){ if(finish()) return 1; }
+  if(rootIsPendingLeaf){ leaves++; batchText.push_back(rootText); batchBlk.push_back(rootBlk); }
+  if(!flush()) return 1;
+  if(!haveRoot){ printf("-: FAIL: no entry; tau = %s\n",tauStr); return 1; }
+  if(!st.empty()){ printf("-: FAIL: the stream ended with %zu open inner nodes (children missing, e.g. block string %s); tau = %s\n",st.size(),st.back().due.empty()?"-":st.back().due.begin()->c_str(),tauStr); return 1; }
+  char frac[64]; if(bd==1) snprintf(frac,sizeof frac,"%lld",bn); else snprintf(frac,sizeof frac,"%lld/%lld",bn,bd);
+  printf("-: OK; tau = %s; entries in the file %lld; inner nodes %lld, leaves %lld (each with an exactly checked certificate), depth %d, largest number of blocks at a leaf %d, largest leaf bound %s = %.6f; leaves closed by rule (R): %lld\n",
+    tauStr,entries,inner,leaves,depthMax,maxk,frac,(double)bn/(double)bd,rleaves);
+  return 0;
+}
+int main(int argc,char**argv){
+  if(argc<3){ fprintf(stderr,"usage: tree_check_fast FILE TAU_NUM[/TAU_DEN] [ROOT]\n"); return 2; }
+  ll tp=atoll(argv[2]), tq=1; if(const char*sl=strchr(argv[2],'/')) tq=atoll(sl+1); if(tq<=0) return 2;
+  if(!strcmp(argv[1],"-")) return stream_mode(argv[2],tp,tq,argc>3?argv[3]:nullptr);
+  int fd=open(argv[1],O_RDONLY); if(fd<0){ perror("open"); return 2; } struct stat st; fstat(fd,&st); size_t sz=st.st_size;
+  const char*buf=(const char*)mmap(nullptr,sz,PROT_READ,MAP_PRIVATE,fd,0); if(buf==MAP_FAILED){ perror("mmap"); return 2; }
+  std::vector<ll> ids; std::vector<size_t> starts; std::vector<std::string> blks; std::unordered_map<ll,int> branch;
+  { const char*p=buf,*e=buf+sz; int cur=-1; while(p<e){ const char*le=(const char*)memchr(p,'\n',e-p); if(!le) le=e;
+      if(le-p>=5&&!memcmp(p,"NODE ",5)){ ids.push_back(atoll(p+5)); starts.push_back(p-buf); blks.emplace_back(); cur=(int)ids.size()-1; }
+      else if(le-p>4&&!memcmp(p,"blk ",4)&&cur>=0&&blks[cur].empty()){ const char*q=p+4; const char*r=q; while(r<le&&*r!=' '&&*r!='\r') r++; blks[cur].assign(q,r); }
+      else if(le-p>7&&!memcmp(p,"BRANCH ",7)){ char*end; ll id=strtoll(p+7,&end,10); int dir=(int)strtol(end,nullptr,10); branch[id]=dir; }
+      p=le+1; } }
+  size_t ne=ids.size(); if(!ne){ printf("%s: FAIL: no entry; tau = %s\n",argv[1],argv[2]); return 1; }
+  std::vector<size_t> ends(ne); for(size_t i=0;i+1<ne;i++) ends[i]=starts[i+1]; ends[ne-1]=sz;
+  std::unordered_map<std::string,std::vector<int>> by; by.reserve(ne*2);
+  for(size_t i=0;i<ne;i++){ if(blks[i].empty()||canon(blks[i])!=blks[i]){ printf("%s: FAIL: entry %lld: blocks not numbered in order of first appearance; tau = %s\n",argv[1],ids[i],argv[2]); return 1; } by[blks[i]].push_back((int)i); }
+  std::string root=blks[0]; if(argc>3&&root!=argv[3]){ printf("%s: FAIL: the root of the file is not the given node; tau = %s\n",argv[1],argv[2]); return 1; }
+  ll inner=0; int depthMax=0; std::unordered_set<std::string> seen; seen.reserve(ne*2); std::vector<std::pair<std::string,int>> stack; stack.push_back({root,0}); std::vector<std::string> leaves;
+  while(!stack.empty()){ auto [blk,depth]=stack.back(); stack.pop_back(); if(!seen.insert(blk).second) continue;
+    auto it=by.find(blk); if(it==by.end()){ printf("%s: FAIL: a child is missing from the file (block string %s); tau = %s\n",argv[1],blk.c_str(),argv[2]); return 1; }
+    int dir=-1; for(int i:it->second){ auto b=branch.find(ids[i]); if(b!=branch.end()){ dir=b->second; break; } }
+    if(dir>=0){ int n=(int)blk.size(), M=n/2+1; if(dir<1||dir>=M||blk[2*(dir-1)]!='.'||blk[2*(dir-1)+1]!='.'){ printf("%s: FAIL: branching direction %d is not free (block string %s); tau = %s\n",argv[1],dir,blk.c_str(),argv[2]); return 1; }
+      inner++; depthMax=std::max(depthMax,depth+1); int k=nblocks(blk); if(k+2>36){ printf("%s: FAIL: too many blocks\n",argv[1]); return 1; } int l0=2*(dir-1), l1=l0+1; int cnt=0;
+      for(int i=0;i<=k;i++) for(int j=0;j<=k;j++){ if(i==j&&i<k) continue; std::string c=blk; c[l1]=DIG[i]; c[l0]=(i==k&&j==k)?DIG[k+1]:DIG[j]; stack.push_back({canon(c),depth+1}); cnt++; }
+      if(cnt!=k*k+k+1){ printf("internal\n"); return 2; } }
+    else leaves.push_back(blk); }
+  ll nl=(ll)leaves.size(); std::vector<Leaf> res(nl);
+  #pragma omp parallel for schedule(dynamic,64)
+  for(ll t=0;t<nl;t++){ const std::vector<int>&es=by[leaves[t]]; Leaf best{false,0,1,0,false};
+    for(int i:es){ Leaf r=analyse(buf+starts[i],buf+ends[i],leaves[t]); if(!r.ok) continue; if((i128)r.num*tq<=(i128)tp*r.den){ best=r; break; } }
+    res[t]=best; }
+  ll bn=0,bd=1; int maxk=0; ll rleaves=0;
+  for(ll t=0;t<nl;t++){ if(res[t].ok&&res[t].byR) rleaves++; if(!res[t].ok){ printf("%s: FAIL: leaf without a valid certificate with bound <= tau (block string %s); tau = %s\n",argv[1],leaves[t].c_str(),argv[2]); return 1; }
+    if((i128)res[t].num*bd>(i128)bn*res[t].den){ bn=res[t].num; bd=res[t].den; } maxk=std::max(maxk,res[t].k); }
+  char frac[64]; if(bd==1) snprintf(frac,sizeof frac,"%lld",bn); else snprintf(frac,sizeof frac,"%lld/%lld",bn,bd);
+  printf("%s: OK; tau = %s; entries in the file %zu; inner nodes %lld, leaves %lld (each with an exactly checked certificate), depth %d, largest number of blocks at a leaf %d, largest leaf bound %s = %.6f; leaves closed by rule (R): %lld\n",
+    argv[1],argv[2],ne,inner,nl,depthMax,maxk,frac,(double)bn/(double)bd,rleaves);
+  return 0;
+}

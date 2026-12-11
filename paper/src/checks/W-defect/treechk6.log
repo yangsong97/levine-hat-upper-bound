@@ -1,0 +1,67 @@
+# ./treechk6 ROOT 3100 1 bigW_stream.txt
+stream: 159 bytes, 3 lines, 1 NODE entries, 1 distinct block strings, entries with BRANCH 0, with SYM 0, with W 1 (invalid 1, valid but above tau 0, further valid entries for a block string already closed 0), BRANCH directions dropped (more than three per block string) 0, SYM maps dropped (more than two per block string) 0
+root given on the command line: 2 blocks; equal to the first NODE of the stream: yes
+tau = 3100/1
+root closed: NO
+inner nodes 0, leaves 0 (distinct block strings reached), failed nodes 1, children not found in the stream 0
+nodes closed by (R) 0
+entries with R 0 (invalid 0, valid but above tau 0)
+nodes closed by (P) with verdict B (bounded) 0
+nodes closed by (P) with verdict E (exempt leaves reached): n_E = 0 (top-complete, no free class label: 0; with free class labels: 0)
+entries with RULEP 0 (verdict B 0, verdict E 0, invalid record 0, valid record but leaf not closed at tau 0)
+nodes closed by (S) 0; SYM maps that are not bijections 0; SYM maps that fix their node 0; references to a node whose closure was being evaluated (cycles) 0; failures not remembered because of a cycle 0
+depth of the deepest leaf 0, largest number of blocks at a leaf 0
+leaves by depth:
+inner nodes by depth:
+leaves by number of blocks:
+inner nodes by number of blocks:
+leaves whose stated N differs from mine: 0; whose stated sumPstar differs: 0
+block strings of the stream used: 1 of 1
+tree rejected because of a RULEP line that is invalid or does not close its leaf: NO
+STATEMENT: none (root not closed or tree rejected)
+exit 1
+# control: ./treechk6 ROOT 3100 1 w1_stream.txt
+stream: 142 bytes, 3 lines, 1 NODE entries, 1 distinct block strings, entries with BRANCH 0, with SYM 0, with W 1 (invalid 0, valid but above tau 1, further valid entries for a block string already closed 0), BRANCH directions dropped (more than three per block string) 0, SYM maps dropped (more than two per block string) 0
+root given on the command line: 2 blocks; equal to the first NODE of the stream: yes
+tau = 3100/1
+root closed: NO
+inner nodes 0, leaves 0 (distinct block strings reached), failed nodes 1, children not found in the stream 0
+nodes closed by (R) 0
+entries with R 0 (invalid 0, valid but above tau 0)
+nodes closed by (P) with verdict B (bounded) 0
+nodes closed by (P) with verdict E (exempt leaves reached): n_E = 0 (top-complete, no free class label: 0; with free class labels: 0)
+entries with RULEP 0 (verdict B 0, verdict E 0, invalid record 0, valid record but leaf not closed at tau 0)
+nodes closed by (S) 0; SYM maps that are not bijections 0; SYM maps that fix their node 0; references to a node whose closure was being evaluated (cycles) 0; failures not remembered because of a cycle 0
+depth of the deepest leaf 0, largest number of blocks at a leaf 0
+leaves by depth:
+inner nodes by depth:
+leaves by number of blocks:
+inner nodes by number of blocks:
+leaves whose stated N differs from mine: 0; whose stated sumPstar differs: 0
+block strings of the stream used: 1 of 1
+tree rejected because of a RULEP line that is invalid or does not close its leaf: NO
+STATEMENT: none (root not closed or tree rejected)
+exit 1
+# control: ./treechk6 ROOT 4000 1 w1_stream.txt
+stream: 142 bytes, 3 lines, 1 NODE entries, 1 distinct block strings, entries with BRANCH 0, with SYM 0, with W 1 (invalid 0, valid but above tau 0, further valid entries for a block string already closed 0), BRANCH directions dropped (more than three per block string) 0, SYM maps dropped (more than two per block string) 0
+root given on the command line: 2 blocks; equal to the first NODE of the stream: yes
+tau = 4000/1
+root closed: YES
+inner nodes 0, leaves 1 (distinct block strings reached), failed nodes 0, children not found in the stream 0
+nodes closed by (R) 0
+entries with R 0 (invalid 0, valid but above tau 0)
+nodes closed by (P) with verdict B (bounded) 0
+nodes closed by (P) with verdict E (exempt leaves reached): n_E = 0 (top-complete, no free class label: 0; with free class labels: 0)
+entries with RULEP 0 (verdict B 0, verdict E 0, invalid record 0, valid record but leaf not closed at tau 0)
+nodes closed by (S) 0; SYM maps that are not bijections 0; SYM maps that fix their node 0; references to a node whose closure was being evaluated (cycles) 0; failures not remembered because of a cycle 0
+depth of the deepest leaf 0, largest number of blocks at a leaf 2
+leaves by depth: 0:1
+inner nodes by depth:
+leaves by number of blocks: 2:1
+inner nodes by number of blocks:
+largest leaf bound = 11680/3 ~ 3893.333333
+leaves whose stated N differs from mine: 1; whose stated sumPstar differs: 1
+block strings of the stream used: 1 of 1
+tree rejected because of a RULEP line that is invalid or does not close its leaf: NO
+STATEMENT (n_E = 0): every pair-free completion P of the root has 13440 H_6(P) <= 4000/1
+exit 0

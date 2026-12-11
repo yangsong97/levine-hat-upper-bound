@@ -1,0 +1,41 @@
+\section{Level 6: pairs of restrictions}\label{sec:level6}
+
+Let $P$ be a pair-free partition of level 6 with $K_6(P)$ above a level $\tau\ge\frac{M+62f'}{63}$. By the counting of Section~\ref{sec:descent} it has two different hyperplanes whose restrictions have $K_5>f'$. By the search, each of the two restrictions is top-blind or equivalent to a recorded partition above $f'$, so each has one of the five names (Lemma~\ref{lem:H:two}). This section says what follows for $P$.
+
+\subsection{The pair theorems}
+
+For each pair of names there is a theorem that puts $P$ among the completions of the images of finitely many nodes of level 6, the \emph{class nodes}. A class node places exactly the labels whose blocks are forced by the two properties. Table~\ref{tab:pairs} lists the theorems. Each has a proof on paper that reduces the possible mutual positions of the two patterns to a finite list of cases, and a computation that enumerates the cases and sorts them into classes under $G_6$ (Claim~\ref{C:lists}).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llrrl@{}}\toprule
+pair of names&statement&class nodes&roots of trees&threshold in Corollary~\ref{cor:GAP6}\\\midrule
+TT&Proposition~\ref{prop:TT}&$N_A$, $N_B$&2&$\theta_T=\frac{98410111}{20832}=4723.9877$\\
+TQ&Theorem~\ref{thm:UV}&5&5&$\theta_T$\\
+QQ&Theorem~\ref{thm:PP}&14&14&$\theta_Q=\frac{32802409}{6944}=4723.8492$\\
+TD, QD, DD&Theorem~\ref{thm:D}&178&1{,}013&$\theta_D=\frac{264553}{56}=4724.1607$\\
+ET, EQ, ED, EE&Theorem~\ref{thm:E}&80&104&$\theta_E=\frac{98417321}{20832}=4724.3338$\\
+FT, FQ, FD, FE, FF&Theorem~\ref{thm:F}&96&168&$\theta_F=\frac{787352267}{166656}=4724.4160$\\\midrule
+&&&1{,}306&\\\bottomrule
+\end{tabular}
+\caption{The 15 unordered pairs of the five names. A class node with a member of kind D has free labels; its roots are its children under rule (L) (Lemma~\ref{lem:ruleL}). For the pair TT there are, besides $N_A$ and $N_B$, the 131 class nodes of Propositions~\ref{prop:R3p} and~\ref{prop:R4p}, all of whose completions lie below every threshold of the table.}\label{tab:pairs}
+\end{table}
+
+For two top-blind restrictions the statement is older and stronger at the value 4725: $\unit H_6(P)\le4725$ (Theorem~\ref{thm:W2}), and this value is attained. Proposition~\ref{prop:TT} is the form that is needed below 4725.
+
+\subsection{Certificate trees}
+
+What remains is a statement about the completions of each class node $N$: every pair-free completion $P$ of $N$ has $\unit H_6(P)\le\theta$, or, in the form that allows for the partitions that reach 4725, every pair-free completion with $\unit H_6(P)>\theta$ is 2-blind with a top (the statement $\GN N\theta$ of Definition~\ref{def:GN}); for a class node $N$ with free labels (Definition~\ref{def:free}) both forms are stated only for the pair-free completions in which no free label of $N$ lies in its home block (the statement $\GLN N\theta$ of Definition~\ref{def:GN}: every pair-free completion $P$ of $N$ in which no free label of $N$ lies in its home block and with $\unit H_6(P)>\theta$ belongs to $\Tsix$). Such a statement is proven by \emph{certificate trees}: by a tree with the root $N$ or, for a class node $N$ with free labels, by trees whose roots are the children of $N$ under rule (L) (Lemma~\ref{lem:ruleL}). A certificate tree is a finite tree of nodes in which the children of an inner node cover all pair-free completions of the node, and every leaf carries a certificate, in integers, of a bound for $\unit H_6$ on all completions of the leaf, or shows that every completion above the threshold is 2-blind with a top (an \emph{exempt} leaf). Appendix~\ref{app:G} defines the trees and their rules and proves what an accepted tree proves (Proposition~\ref{prop:tree}). A tree is produced by a search program, whose correctness plays no role, and is then read by a checker program, which recomputes every certificate in exact arithmetic.
+
+Two families of trees are used.
+\begin{itemize}[nosep]
+\item For $\GAPsix$: 1{,}306 trees, one for each root of Table~\ref{tab:pairs}, accepted at the thresholds of the table (Claim~\ref{C:ladder}). They have 217{,}660 inner nodes and 11{,}440{,}644 leaves in all (11{,}439{,}961 leaves with a certificate of rule (D), 681 leaves of rule (P) with a bound, and 2 exempt leaves). The trees of $N_A$ and $N_B$ have one exempt leaf each; the other 1{,}304 trees have none.
+\item For $\MAXsix$: trees at 4725 for the 19 class nodes of Theorems~\ref{thm:PP} and~\ref{thm:UV}, for the 1{,}013 children of the class nodes of Theorem~\ref{thm:D} and for the 104 roots of Theorem~\ref{thm:E}, and trees at $\frac{3515297}{744}$ for the 14 class nodes of Theorem~\ref{thm:PP} (Claim~\ref{C:trees4725}). None has an exempt leaf.
+\end{itemize}
+
+\subsection{The two statements}
+
+\emph{The bound.} $K_6(P)\le M_6=\frac{14058613}{2976}=4723.9963$ for every pair-free partition $P$ of level 6 (Corollary~\ref{cor:MAX6}). In short: two restrictions with a kind give $\unit H_6(P)\le4725$ by the pair theorems and the trees at 4725; $\omega_6(P)$ is at least the oscillation $\omega_5$ of each restriction; and either one restriction has $\omega_5\ge\frac{29}{16}$, or both pass the $\Qbar$ test with $\omega_5\ge\frac{25}{16}$ and the trees of the 14 pair class nodes at $4725-\frac{103}{744}$ apply.
+
+\emph{The gap.} Every pair-free partition $P$ of level 6 with $K_6(P)>f_6=\frac{49194601}{10416}=4722.9840$ is 2-blind with a top (Corollary~\ref{cor:GAP6}). In short: the two restrictions have names $X_0$, $X_1$, and $\omega_5\ge w_{X_i}$ with the weights $w_T=\frac{29}{16}$, $w_Q=\frac{25}{16}$, $w_D=\frac{17}8$, $w_E=\frac{39}{16}$, $w_F=\frac{331}{128}$; so $\unit H_6(P)=K_6(P)+\kappa_6\omega_6(P)>f_6+\kappa_6\max(w_{X_0},w_{X_1})$, which is the larger of the two thresholds $\theta_{X_i}=f_6+\kappa_6w_{X_i}$. The pair theorem of the two names and the tree of the class node at its threshold then say that $P$ is 2-blind with a top.
+
+The partitions of level 6 that are 2-blind with a top are not bounded below 4725 at level 6. They are dealt with one level up, in Section~\ref{sec:level7}.

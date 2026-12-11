@@ -1,0 +1,11 @@
+--- stage9/s1-intro.tex
++++ stage10/s1-intro.tex
+@@ -16,7 +16,7 @@
+ 
+ \subsection{Earlier bounds}
+ 
+-Table~\ref{tab:bounds} lists the upper bounds for $V_2$ that we know of on 10 December 2026; Section~\ref{sec:credit} gives the sources, the credits and the dates of the searches. The best bound in a peer-reviewed publication on that day is $\frac{81}{224}$ \cite{BFG}. The bounds $\frac{57}{160}$ and $\frac{17}{48}$ were claimed in November 2026 in an earlier public repository \cite{Y} that has not been reviewed; this paper uses the two statements behind them, $\max H_4=\frac{57}{160}$ and $\max H_5\le\frac{17}{48}$, as inputs, on the basis of computations of our own (Section~\ref{sec:status:inputs}). The bound of this paper was listed in the project on 12 November 2026. On 5 December 2026 a public repository \cite{LHP} announced a lower value, $\frac{449}{1280}$; the manuscript and the certificate files that it names were not public on 10 December 2026, so that we could not read the argument (Section~\ref{sec:credit}).
++Table~\ref{tab:bounds} lists the upper bounds for $V_2$ that we know of on 10 December 2026; Section~\ref{sec:credit} gives the sources, the credits and the dates of the searches. The best bound in a peer-reviewed publication on that day is $\frac{81}{224}$ \cite{BFG}. The bounds $\frac{57}{160}$ and $\frac{17}{48}$ were claimed in November 2026 in an earlier public repository of the author of this paper \cite{Y}, which has not been reviewed; this paper uses the two statements behind them, $\max H_4=\frac{57}{160}$ and $\max H_5\le\frac{17}{48}$, as inputs, on the basis of computations of our own (Section~\ref{sec:status:inputs}). The bound of this paper was listed in the project on 12 November 2026. On 5 December 2026 a public repository \cite{LHP} announced a lower value, $\frac{449}{1280}$; the manuscript and the certificate files that it names were not public on 10 December 2026, so that we could not read the argument (Section~\ref{sec:credit}).
+ 
+ \begin{table}[ht]\centering\small
+ \begin{tabular}{@{}lll@{}}\toprule

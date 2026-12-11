@@ -1,0 +1,9 @@
+# ./tree_check_fast bigW_stream.txt 3100
+pkg/bigW_stream.txt: OK; tau = 3100; entries in the file 1; inner nodes 0, leaves 1 (each with an exactly checked certificate), depth 0, largest number of blocks at a leaf 2, largest leaf bound 3040 = 3040.000000; leaves closed by rule (R): 0; by rule (S): 0
+exit 0
+# control: ./tree_check_fast w1_stream.txt 3100
+pkg/w1_stream.txt: FAIL: leaf without a valid certificate with bound <= tau (block string 011001101001011001011001100110011010101010011010010110011010101001100110100101011001100110010110101010101010100110101010100110); tau = 3100
+exit 1
+# control: ./tree_check_fast w1_stream.txt 4000
+pkg/w1_stream.txt: OK; tau = 4000; entries in the file 1; inner nodes 0, leaves 1 (each with an exactly checked certificate), depth 0, largest number of blocks at a leaf 2, largest leaf bound 11680/3 = 3893.333333; leaves closed by rule (R): 0; by rule (S): 0
+exit 0

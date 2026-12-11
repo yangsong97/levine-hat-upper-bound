@@ -1,0 +1,313 @@
+// Exact branch and bound for the d=4 matrix game (16x30 matrix of non-constant affine functions on F_2^4).
+//
+// Claim proved by a run with loss threshold L (integer, units of 1/896 summed over the 15 frames):
+//   every partition P of the 30 labels satisfies  H_4(P) <= max( (4860-L)/13440 , best exact leaf ).
+//
+// Method (frame averaging):  H_4(P) <= (1/15) sum_W F_W(P|W)  over the 15 three-dimensional subspaces W
+// ("frames") of the coefficient space; F_W is the d=3 objective, known exactly for all Bell(14) partitions.
+// In integers:  N_W = 2^14 * 14 * F_W  and  H_4(P) <= sum_W N_W / (256*13440).
+// By symmetry (AGL(4,2) x swap) the frame of largest score is {a<8} (labels 0..13) and the restriction of P
+// to it is a fixed orbit representative R.  The 16 labels with a>=8 are placed in increasing order; each
+// other frame is bounded by the maximum of the d=3 table over all completions of its current prefix,
+// clamped at N_R.  A node is pruned when the 15 bounds sum to at most 256*(4860-L).
+#include "rgs.h"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstring>
+#include <map>
+#include <mutex>
+#include <string>
+#include <thread>
+
+static const int NL4 = 30, NF = 15, ROOTN = 8;
+static Levels LV;
+static uint32_t *SCORE;                    // exact d=3 scores (level 14)
+static std::vector<uint32_t> PM[NL3 + 1];  // PM[j][id] = max score over completions of prefix id (j = 6..13)
+static inline uint32_t pm(int j, uint32_t id) { return j == NL3 ? SCORE[id] : PM[j][id]; }
+
+static int frameElems[NF + 1][8];          // frameElems[n][r], r=1..7: sorted nonzero elements of n^perp
+static int nFramesOf[NL4];                 // for outside labels: number of frames (7)
+static int framesOf[NL4][7], posOf[NL4][7];// frame normal and canonical position (6..13) of the label in it
+static uint64_t COV4[NL4];                 // packed covers: 16 lanes of 4 bits
+static uint8_t MAX16[65536];
+
+struct Root { uint32_t N; uint64_t orbit; uint8_t rgs[NL3]; int K; };
+static std::vector<Root> roots;
+
+static uint64_t PRUNE;                     // prune when sum of bounds <= PRUNE
+static bool KERNEL = false, NOCOMP = false;
+static uint64_t DUMP448 = ~0ULL;           // dump leaves with N30*448 >= DUMP448 (or > if DUMPSTRICT)
+static bool DUMPSTRICT = false;
+static int TDEPTH = 3;                     // outside labels fixed per task
+
+struct State {
+    uint32_t NR; int KR;
+    uint8_t blk[NL4]; int K;
+    uint32_t fid[NF + 1]; uint8_t fnloc[NF + 1]; int8_t lmap[NF + 1][NL4 + 1]; uint32_t fb[NF + 1];
+    uint64_t sumB;
+    int g0;                                 // block of label 14 (kernel symmetry)
+};
+struct Stats {
+    uint64_t nodes = 0, leaves = 0, best = 0, bestCount = 0, overRoot = 0;
+    std::map<uint64_t, uint64_t> hist;      // N30 -> number of leaves
+    std::map<uint64_t, uint64_t> env;       // frame-bound sum of the leaf -> largest N30 among such leaves
+    FILE *dump = nullptr;
+};
+
+static void initRoot(State &s, const Root &r) {
+    s.NR = r.N; s.KR = r.K; s.K = r.K; s.g0 = -1;
+    memcpy(s.blk, r.rgs, NL3);
+    memset(s.lmap, -1, sizeof s.lmap);
+    s.sumB = r.N;
+    for (int n = 1; n <= NF; n++) {
+        if (n == ROOTN) continue;
+        uint32_t id = 0; int nloc = 0;
+        for (int p = 0; p < 6; p++) {
+            int lab = 2 * (frameElems[n][p / 2 + 1] - 1) + (p & 1);
+            int g = s.blk[lab];
+            int loc = s.lmap[n][g];
+            if (loc < 0) { loc = nloc++; s.lmap[n][g] = loc; }
+            id = LV.fc[p][id] + loc;
+        }
+        s.fid[n] = id; s.fnloc[n] = nloc;
+        s.fb[n] = std::min(pm(6, id), s.NR);
+        s.sumB += s.fb[n];
+    }
+}
+
+struct Undo { uint32_t fid[7]; uint32_t fb[7]; uint8_t fnloc[7]; bool newloc[7]; uint64_t sumB; int K; };
+
+// place label t into block c; returns false if the node is pruned (state is restored in that case)
+static inline bool place(State &s, int t, int c, Undo &u) {
+    u.sumB = s.sumB; u.K = s.K;
+    bool over = false;
+    uint64_t sum = s.sumB;
+    for (int q = 0; q < 7; q++) {
+        int n = framesOf[t][q], p = posOf[t][q];
+        u.fid[q] = s.fid[n]; u.fb[q] = s.fb[n]; u.fnloc[q] = s.fnloc[n];
+        int loc = s.lmap[n][c];
+        u.newloc[q] = loc < 0;
+        if (loc < 0) { loc = s.fnloc[n]++; s.lmap[n][c] = loc; }
+        uint32_t id = LV.fc[p][s.fid[n]] + loc;
+        s.fid[n] = id;
+        uint32_t ub = pm(p + 1, id);
+        if (p + 1 == NL3 && ub > s.NR) over = true;      // a completed frame beats the root: other root covers it
+        uint32_t b = std::min(ub, s.NR);
+        sum += b; sum -= s.fb[n];
+        s.fb[n] = b;
+    }
+    s.sumB = sum; s.blk[t] = c; if (c == s.K) s.K++;
+    return !over && sum > PRUNE;
+}
+static inline void unplace(State &s, int t, int c, const Undo &u) {
+    for (int q = 0; q < 7; q++) {
+        int n = framesOf[t][q];
+        s.fid[n] = u.fid[q]; s.fb[n] = u.fb[q]; s.fnloc[n] = u.fnloc[q];
+        if (u.newloc[q]) s.lmap[n][c] = -1;
+    }
+    s.sumB = u.sumB; s.K = u.K;
+}
+
+static inline uint32_t max16(uint64_t v) {
+    uint8_t a = MAX16[v & 65535], b = MAX16[v >> 16 & 65535], c = MAX16[v >> 32 & 65535], d = MAX16[v >> 48];
+    uint8_t m = a > b ? a : b, m2 = c > d ? c : d; return m > m2 ? m : m2;
+}
+// exact N30 = 2^30 * E max_x (number of kept labels covering x)
+static uint64_t exactN30(const uint8_t *blk, int K) {
+    uint64_t bv[NL4]; memset(bv, 0, sizeof(uint64_t) * K);
+    for (int i = 0; i < NL4; i++) bv[blk[i]] += COV4[i];
+    uint64_t v = 0, total = 0; uint32_t gray = 0;
+    for (uint32_t x = 1; x < (1u << K); x++) {
+        int bit = __builtin_ctz(x); gray ^= 1u << bit;
+        if (gray >> bit & 1) v += bv[bit]; else v -= bv[bit];
+        total += max16(v);
+    }
+    return total << (NL4 - K);
+}
+
+static inline int lowBlock(const State &s, int t) {
+    if (!KERNEL || t == NL3) return 0;
+    return std::min(s.g0, s.KR);
+}
+
+static void dfs(State &s, int t, Stats &st) {
+    if (t == NL4) {
+        st.leaves++;
+        uint64_t N30 = exactN30(s.blk, s.K);
+        st.hist[N30]++;
+        if (N30 > st.best) { st.best = N30; st.bestCount = 1; } else if (N30 == st.best) st.bestCount++;
+        { uint64_t &e = st.env[s.sumB]; if (N30 > e) e = N30; }
+        if (st.dump && (DUMPSTRICT ? N30 * 448 > DUMP448 : N30 * 448 >= DUMP448)) {
+            fprintf(st.dump, "%llu %d %llu", (unsigned long long)N30, s.K, (unsigned long long)s.sumB);
+            for (int i = 0; i < NL4; i++) fprintf(st.dump, " %d", s.blk[i]);
+            fprintf(st.dump, "\n");
+        }
+        return;
+    }
+    Undo u;
+    int lo = lowBlock(s, t);
+    for (int c = lo; c <= s.K; c++) {
+        if (NOCOMP && (t & 1) && c == s.blk[t - 1]) continue;
+        st.nodes++;
+        if (t == NL3) s.g0 = c;
+        if (place(s, t, c, u)) dfs(s, t + 1, st);
+        unplace(s, t, c, u);
+    }
+}
+
+struct Task { int root; uint8_t c[8]; };
+static std::vector<Task> tasks;
+static void genTasks(State &s, int t, int root, uint8_t *c, Stats &st) {
+    if (t == NL3 + TDEPTH) { Task k; k.root = root; memcpy(k.c, c, 8); tasks.push_back(k); return; }
+    Undo u;
+    int lo = lowBlock(s, t);
+    for (int b = lo; b <= s.K; b++) {
+        if (NOCOMP && (t & 1) && b == s.blk[t - 1]) continue;
+        st.nodes++;
+        if (t == NL3) s.g0 = b;
+        c[t - NL3] = b;
+        if (place(s, t, b, u)) genTasks(s, t + 1, root, c, st);
+        unplace(s, t, b, u);
+    }
+}
+
+static std::atomic<size_t> nextTask(0);
+static std::mutex mtx;
+static void worker(int id, Stats *st, const std::string &dumpPrefix) {
+    if (!dumpPrefix.empty()) { std::string fn = dumpPrefix + "." + std::to_string(id); st->dump = fopen(fn.c_str(), "w"); }
+    State s;
+    for (;;) {
+        size_t i = nextTask.fetch_add(1);
+        if (i >= tasks.size()) break;
+        const Task &k = tasks[i];
+        initRoot(s, roots[k.root]);
+        Undo u; bool ok = true;
+        for (int d = 0; d < TDEPTH && ok; d++) { if (d == 0) s.g0 = k.c[0]; ok = place(s, NL3 + d, k.c[d], u); }
+        if (!ok) { fprintf(stderr, "task replay inconsistent\n"); exit(1); }
+        dfs(s, NL3 + TDEPTH, *st);
+        if ((i + 1) % 5000 == 0) { std::lock_guard<std::mutex> g(mtx); fprintf(stderr, "task %zu / %zu\n", i + 1, tasks.size()); }
+    }
+    if (st->dump) fclose(st->dump);
+}
+
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: d4bb scores.bin orbits.txt L [threads] [-kernel] [-nocomp] [-dump prefix t] [-eval file]\n"); return 1; }
+    int L = atoi(argv[3]); int nth = 4; std::string dumpPrefix, evalFile, envFile; long dumpT = -1;
+    for (int i = 4; i < argc; i++) {
+        std::string a = argv[i];
+        if (a == "-kernel") KERNEL = true; else if (a == "-nocomp") NOCOMP = true;
+        else if (a == "-dump") { dumpPrefix = argv[++i]; dumpT = atol(argv[++i]); }
+        else if (a == "-dumpgt") { dumpPrefix = argv[++i]; dumpT = atol(argv[++i]); DUMPSTRICT = true; }
+        else if (a == "-env") envFile = argv[++i];
+        else if (a == "-eval") evalFile = argv[++i];
+        else nth = atoi(argv[i]);
+    }
+    auto t0 = std::chrono::steady_clock::now();
+    // ---- geometry
+    for (int i = 0; i < NL4; i++) { int a = i / 2 + 1, b = i & 1; COV4[i] = 0; for (int x = 0; x < 16; x++) COV4[i] |= (uint64_t)((__builtin_popcount(a & x) & 1) ^ b) << (4 * x); }
+    { uint64_t sum = 0; for (int i = 0; i < NL4; i++) sum += COV4[i]; if (sum != 0xFFFFFFFFFFFFFFFFULL) { fprintf(stderr, "cover check failed\n"); return 1; } }
+    for (int v = 0; v < 65536; v++) { int m = 0; for (int l = 0; l < 4; l++) m = std::max(m, v >> (4 * l) & 15); MAX16[v] = m; }
+    memset(nFramesOf, 0, sizeof nFramesOf);
+    for (int n = 1; n <= NF; n++) {
+        int r = 0;
+        for (int a = 1; a < 16; a++) if ((__builtin_popcount(a & n) & 1) == 0) frameElems[n][++r] = a;
+        if (r != 7) { fprintf(stderr, "frame size\n"); return 1; }
+        for (int q = 1; q <= 7; q++) {       // Lemma: sorted subspace is linear in the rank
+            int e = ((q & 1) ? frameElems[n][1] : 0) ^ ((q & 2) ? frameElems[n][2] : 0) ^ ((q & 4) ? frameElems[n][4] : 0);
+            if (e != frameElems[n][q]) { fprintf(stderr, "sorted-subspace lemma fails\n"); return 1; }
+        }
+        if (n == ROOTN) { for (int q = 1; q <= 7; q++) if (frameElems[n][q] != q) { fprintf(stderr, "root frame\n"); return 1; } continue; }
+        for (int q = 1; q <= 7; q++) if ((frameElems[n][q] < 8) != (q <= 3)) { fprintf(stderr, "frame/root intersection\n"); return 1; }
+        for (int q = 4; q <= 7; q++) for (int b = 0; b < 2; b++) {
+            int lab = 2 * (frameElems[n][q] - 1) + b;
+            framesOf[lab][nFramesOf[lab]] = n; posOf[lab][nFramesOf[lab]] = 2 * (q - 1) + b; nFramesOf[lab]++;
+        }
+    }
+    for (int t = NL3; t < NL4; t++) if (nFramesOf[t] != 7) { fprintf(stderr, "label incidence\n"); return 1; }
+    { // each frame must receive its outside labels in canonical order when labels are placed in index order
+        for (int n = 1; n <= NF; n++) { if (n == ROOTN) continue; int next = 6;
+            for (int t = NL3; t < NL4; t++) for (int q = 0; q < 7; q++) if (framesOf[t][q] == n) { if (posOf[t][q] != next) { fprintf(stderr, "order\n"); return 1; } next++; }
+            if (next != 14) { fprintf(stderr, "frame count\n"); return 1; } }
+    }
+    // ---- tables
+    LV.build();
+    SCORE = (uint32_t *)malloc(4 * BELL[NL3]);
+    { FILE *f = fopen(argv[1], "rb"); if (!f || fread(SCORE, 4, BELL[NL3], f) != BELL[NL3]) { fprintf(stderr, "read scores failed\n"); return 1; } fclose(f); }
+    for (int j = NL3 - 1; j >= 6; j--) {
+        PM[j].resize(BELL[j]);
+        for (uint64_t id = 0; id < BELL[j]; id++) {
+            uint32_t f = LV.fc[j][id], m = 0; int k = LV.nb[j][id];
+            for (int c = 0; c <= k; c++) m = std::max(m, pm(j + 1, f + c));
+            PM[j][id] = m;
+        }
+    }
+    uint32_t NMAX = 0; for (uint64_t id = 0; id < BELL[6]; id++) NMAX = std::max(NMAX, PM[6][id]);
+    printf("d=3 maximum N14 = %u (= %g/896)\n", NMAX, NMAX / 256.0);
+    if (NMAX != 82944) { fprintf(stderr, "unexpected d=3 maximum\n"); return 1; }
+    PRUNE = 256ULL * (4860 - L);
+    // ---- roots
+    {
+        FILE *f = fopen(argv[2], "r"); if (!f) { fprintf(stderr, "orbits file\n"); return 1; }
+        unsigned N; unsigned long long sz; uint64_t partsBelow = 0, allParts = 0;
+        std::map<uint32_t, uint64_t> levelParts;
+        while (fscanf(f, "%u %llu", &N, &sz) == 2) {
+            Root r; r.N = N; r.orbit = sz; int k = 0;
+            for (int i = 0; i < NL3; i++) { int v; if (fscanf(f, "%d", &v) != 1) return 1; r.rgs[i] = v; k = std::max(k, v + 1); }
+            r.K = k; allParts += sz; levelParts[N] += sz;
+            bool comp = false; for (int a = 0; a < 7; a++) if (r.rgs[2 * a] == r.rgs[2 * a + 1]) comp = true;
+            if (15ULL * (NMAX - N) < 256ULL * L) { partsBelow += sz; if (!(NOCOMP && comp)) roots.push_back(r); }
+        }
+        fclose(f);
+        // completeness of the root list: the orbit file must contain every d=3 partition with 15*(NMAX-N) < 256*L
+        uint64_t need = 0; uint32_t lowestLevel = 0xFFFFFFFFu;
+        for (uint64_t i = 0; i < BELL[NL3]; i++) if (15ULL * (NMAX - SCORE[i]) < 256ULL * L) { need++; lowestLevel = std::min(lowestLevel, SCORE[i]); }
+        printf("L = %d: prune when sum of 15 frame bounds <= %llu; target (4860-L)/13440 = %d/13440\n", L, (unsigned long long)PRUNE, 4860 - L);
+        printf("d=3 partitions with 15*loss < L: %llu in table, %llu in orbit file (lowest root level N14 = %u); roots used: %zu%s\n",
+               (unsigned long long)need, (unsigned long long)partsBelow, lowestLevel, roots.size(), NOCOMP ? " (complement-free only)" : "");
+        if (need != partsBelow) { fprintf(stderr, "root list incomplete\n"); return 1; }
+    }
+    if (!evalFile.empty()) {   // exact evaluation of given partitions (30 block ids per line)
+        FILE *f = fopen(evalFile.c_str(), "r"); int v;
+        for (;;) { uint8_t blk[NL4]; int8_t m[64]; memset(m, -1, sizeof m); int k = 0, i;
+            for (i = 0; i < NL4 && fscanf(f, "%d", &v) == 1; i++) { if (m[v] < 0) m[v] = k++; blk[i] = m[v]; }
+            if (i < NL4) break;
+            uint64_t N30 = exactN30(blk, k);
+            printf("eval: blocks %d  N30 = %llu  H4 = N30/(30*2^30) = %.9f  = %.4f/13440\n", k, (unsigned long long)N30, N30 / (30.0 * (1 << 30)), N30 * 448.0 / (1 << 30)); }
+        fclose(f); return 0;
+    }
+    if (dumpT >= 0) DUMP448 = (uint64_t)dumpT << 30;
+    // ---- tasks
+    Stats st0; State s; uint8_t c[8];
+    for (size_t r = 0; r < roots.size(); r++) { initRoot(s, roots[r]); if (s.sumB > PRUNE) genTasks(s, NL3, (int)r, c, st0); }
+    printf("tasks: %zu (depth %d), threads %d, kernel symmetry %s\n", tasks.size(), TDEPTH, nth, KERNEL ? "on" : "off");
+    fflush(stdout);
+    std::vector<Stats> st(nth); std::vector<std::thread> th;
+    for (int i = 0; i < nth; i++) th.emplace_back(worker, i, &st[i], dumpPrefix);
+    for (auto &t : th) t.join();
+    Stats tot = st0;
+    for (auto &x : st) { tot.nodes += x.nodes; tot.leaves += x.leaves; for (auto &kv : x.hist) tot.hist[kv.first] += kv.second;
+        for (auto &kv : x.env) { uint64_t &e = tot.env[kv.first]; if (kv.second > e) e = kv.second; } }
+    if (!envFile.empty()) {   // envelope: for each exact frame loss (units 1/896, = (15*82944 - sum)/256) the largest exact H4
+        FILE *e = fopen(envFile.c_str(), "w");
+        fprintf(e, "# frame_bound_sum  frame_loss_x256  max_N30  max_H4_x13440\n");
+        for (auto it = tot.env.rbegin(); it != tot.env.rend(); ++it)
+            fprintf(e, "%llu %llu %llu %.6f\n", (unsigned long long)it->first, (unsigned long long)(15ULL * 82944 - it->first), (unsigned long long)it->second, it->second * 448.0 / (1 << 30));
+        fclose(e);
+    }
+    { FILE *h = fopen((envFile.empty() ? std::string("d4_values.txt") : envFile + ".values").c_str(), "w");
+      for (auto it = tot.hist.rbegin(); it != tot.hist.rend(); ++it) fprintf(h, "%llu %.6f %llu\n", (unsigned long long)it->first, it->first * 448.0 / (1 << 30), (unsigned long long)it->second);
+      fclose(h); }
+    printf("nodes (placements tried): %llu\nleaves (complete partitions with frame-bound sum > %llu): %llu\n", (unsigned long long)tot.nodes, (unsigned long long)PRUNE, (unsigned long long)tot.leaves);
+    printf("distinct exact values among leaves: %zu; top values (N30, H4*13440, count):\n", tot.hist.size());
+    int shown = 0;
+    for (auto it = tot.hist.rbegin(); it != tot.hist.rend() && shown < 25; ++it, ++shown)
+        printf("  %llu  %.6f  %llu\n", (unsigned long long)it->first, it->first * 448.0 / (1 << 30), (unsigned long long)it->second);
+    uint64_t best = tot.hist.empty() ? 0 : tot.hist.rbegin()->first;
+    // exact comparison of best leaf with the frame-bound target: best/(30*2^30) vs (4860-L)/13440
+    uint64_t lhs = best * 448, rhs = (uint64_t)(4860 - L) << 30;
+    printf("best leaf: N30 = %llu, i.e. H4 = %llu/(30*2^30); target T_L = %d/13440; best leaf %s T_L\n", (unsigned long long)best, (unsigned long long)best, 4860 - L, lhs < rhs ? "<" : lhs == rhs ? "==" : ">");
+    printf("RESULT: max H4 <= max(T_L, best leaf) = %s\n", lhs <= rhs ? "T_L" : "best leaf");
+    printf("elapsed %.1f s\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    return 0;
+}

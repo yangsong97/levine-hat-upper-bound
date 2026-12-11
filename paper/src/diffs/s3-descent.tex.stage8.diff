@@ -1,0 +1,11 @@
+--- stage8/s3-descent.tex
++++ stage9/s3-descent.tex
+@@ -18,7 +18,7 @@
+ \[
+ H_d(P)-c\,\omega_d(P)\ \le\ \avg_T\Big[H_{d-1}(\restr PT)-(c+\beta_d)\,\omega_{d-1}(\restr PT)\Big]
+ \]
+-(Theorem~\ref{thm:descent}), and by induction a bound for $\max H_D$ in terms of a corrected value at a lower level (Corollary~\ref{cor:descent}). Without the term $\beta_d\,\omega_d$ the first inequality is Lemma 2 of \cite{Y}; the term and its inheritance are new here, to our knowledge (Section~\ref{sec:credit}, with the dates of the searches). The group $G_d$ of Definition~\ref{def:group} is that of Lemma 3 of \cite{Y}.
++(Theorem~\ref{thm:descent}), and by induction a bound for $\max H_D$ in terms of a corrected value at a lower level (Corollary~\ref{cor:descent}). Without the term $\beta_d\,\omega_d$ the first inequality is Lemma 2 of \cite{Y}; the term and its inheritance are new here, to our knowledge on 10 December 2026 (Section~\ref{sec:credit}, with the dates of the searches). The group $G_d$ of Definition~\ref{def:group} is that of Lemma 3 of \cite{Y}.
+ 
+ \paragraph{The form used here.} With the corrected values $K_5$, $K_6$, $K_7$ of Definition~\ref{def:K}:
+ \begin{align}

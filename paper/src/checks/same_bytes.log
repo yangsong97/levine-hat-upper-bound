@@ -1,0 +1,5 @@
+roots in the runner files: 1306 ; records of the second checker: 1306 ; same set of root strings: True
+equal byte count: 1306 ; equal sha256 of the stream: 1306 ; equal threshold: 1306
+first checker VALID: 1306 ; second checker exit 0 and root closed: 1306
+sum of bytes (runner): 212122343009 ; (second checker): 212122343009
+distinct checker_source_sha256: ['10f72917409d85c053cd266da128fd1f017432635dd2a02cfdee3dddb72d3a9c'] ; distinct checker_binary_sha256: ['730e944c27073b95a97f245ce8f70c965ab3ddeb4c2ada9685aadd1459e87085']

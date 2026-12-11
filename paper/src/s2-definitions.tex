@@ -1,0 +1,107 @@
+\section{Definitions and notation}\label{sec:defs}
+
+This section fixes every object that the paper uses. The letters are those of the internal documents of the project, so that a statement can be found there.
+
+\subsection{The game}
+
+\begin{definition}[The game and $V_2$]\label{def:game}
+There are two players. Each player has an infinite stack of hats, indexed by the positive integers; each hat is black or white, independently and with probability $\frac12$ each. A player sees the whole stack of the other player and nothing of his own. Without communication each player names one position in his own stack. The players win if both named hats are black. A strategy of a player is a measurable map from the set $\{0,1\}^{\mathbb N}$ of stacks (of the other player) to the positions $\mathbb N$. The number $V_2$ is the supremum of the probability of winning over all pairs of strategies.
+\end{definition}
+
+It is known that $\frac7{20}\le V_2$; see Section~\ref{sec:credit}.
+
+\subsection{The affine instance of level $d$}
+
+\begin{definition}[Points, directions, labels]\label{def:instance}
+Let $d\ge1$. The \emph{points} of level $d$ are the elements $x$ of $\F^d$. The \emph{directions} are the elements $a$ of $\F^d\setminus\{0\}$. A \emph{label} is a pair $(a,b)$ of a direction $a$ and an element $b\in\F$. There are $n=2(2^d-1)$ labels (30, 62, 126 and 254 for $d=4,5,6,7$). The label $(a,b)$ \emph{covers} the point $x$ if $a\cdot x+b=1$, where $a\cdot x=\sum_ia_ix_i$ in $\F$. Every label covers exactly half of the points. As a function on the points, the label $(a,b)$ is $x\mapsto(-1)^{a\cdot x+b}$; it is a non-constant affine function with values $\pm1$, and every such function is exactly one label. The two labels $(a,0)$ and $(a,1)$ of a direction are negatives of each other as functions; each is called the \emph{partner} of the other.
+\end{definition}
+
+When labels are written in a list, a direction $a$ is read as the integer $\sum_ia_i2^{i-1}\in\{1,\dots,2^d-1\}$, and the label $(a,b)$ has the index $2(a-1)+b$.
+
+\begin{definition}[Partitions and the value $H_d$]\label{def:H}
+A \emph{partition} $P$ of level $d$ is a partition of the set of the $n$ labels into non-empty \emph{blocks}. Keep each block of $P$ independently with probability $\frac12$, and let $U$ be the union of the kept blocks (the \emph{kept set}). Then
+\[
+H_d(P)=\frac1n\,\E_U\,\max_{x\in\F^d}\ \#\{\,l\in U:\ l\text{ covers }x\,\}.
+\]
+The expectation is a finite average over the $2^{k}$ choices of kept blocks, $k$ the number of blocks; so $H_d(P)$ is a rational number.
+\end{definition}
+
+For a kept set $U$ and a direction $a$ put $f_U(a)=\mathbf 1[(a,1)\in U]-\mathbf 1[(a,0)\in U]$. For a linear subspace $S$ of $\F^d$ (a set of directions together with $0$) put
+\[
+g^U_S(x)=\sum_{a\in S\setminus\{0\}}f_U(a)\,(-1)^{a\cdot x}.
+\]
+Since $\mathbf 1[a\cdot x+b=1]=\frac12\big(1-(-1)^{b}(-1)^{a\cdot x}\big)$, the number of labels of $U$ with direction in $S$ that cover $x$ is $\frac12\#\{l\in U:\text{direction of }l\text{ in }S\}+\frac12g^U_S(x)$. With $S=\F^d$ and $\E|U|=\frac n2$ this gives
+\[
+H_d(P)=\frac14+\frac1{2n}\,\E_U\max_xg^U_{\F^d}(x).
+\]
+
+\begin{definition}[Hyperplanes and restrictions]\label{def:restriction}
+For $w\in\F^d\setminus\{0\}$ the \emph{hyperplane with normal $w$} is the set of directions $T_w=\{a\ne0:\ a\cdot w=0\}$; it has $2^{d-1}-1$ directions, and there are $2^d-1$ hyperplanes. The \emph{restriction} $\restr P{T_w}$ of a partition $P$ of level $d$ is the partition of the labels with direction in $T_w$ into the non-empty traces of the blocks of $P$. A label with direction in $T_w$ is constant on the cosets $x+\langle w\rangle$, so it is a function on the quotient $\F^d/\langle w\rangle$, and $(a,b)$ covers the coset of $x$ iff $a\cdot x+b=1$. A linear bijection $\lambda\colon\F^d/\langle w\rangle\to\F^{d-1}$ turns these $2(2^{d-1}-1)$ functions into the labels of level $d-1$ (the function $l$ becomes $l\circ\lambda^{-1}$) and $\restr P{T_w}$ into a partition of level $d-1$. We call $\lambda$ a \emph{transport}. Two transports differ by a linear bijection of $\F^{d-1}$, which acts on the labels of level $d-1$ as an element of the group $G_{d-1}$ of Definition~\ref{def:group}. The quantities $H_{d-1}$, $\omega_{d-1}$, $K_{d-1}$ and pair-freeness are invariant under $G_{d-1}$ (Lemma~\ref{lem:O}), so they do not depend on the transport, and we write $H_{d-1}(\restr PT)$, $\omega_{d-1}(\restr PT)$ and so on. Every other property of a restriction that this paper uses (top-blindness and the kinds of Section~\ref{sec:level5}) is invariant under $G_{d-1}$ as well; this is proven where the property is defined, and the places are collected in Definition~\ref{def:names}.
+\end{definition}
+
+\begin{definition}[Oscillation]\label{def:omega}
+For a kept set $U$ and a hyperplane $T=T_w$ (with $S=T\cup\{0\}$) put
+\[
+\osc_T(U)=\tfrac12\Big(\max_xg^U_S(x)-\min_xg^U_S(x)\Big),
+\]
+which is the difference between the largest and the smallest number of kept labels with direction in $T$ that cover a point. For a partition $P$ of level $d\ge2$ put
+\[
+\omega_d(P)=\E_U\Big[\min_T\osc_T(U)\Big],\qquad\beta_d=\frac1{2(2^d-1)(2^d-2)},
+\]
+the minimum over the $2^d-1$ hyperplanes of level $d$.
+\end{definition}
+
+\begin{definition}[The corrected values $K_5$, $K_6$, $K_7$]\label{def:K}
+All values of $H_d$ are written in the unit $\frac1{\unit}$. Put
+\[
+\kappa_5=\frac{141}{62},\qquad\kappa_6=\frac{103}{186},\qquad\kappa_7=\frac{3161}{23622},\qquad K_d(P)=\unit\,H_d(P)-\kappa_d\,\omega_d(P)\quad(d=5,6,7).
+\]
+The three coefficients are related by $\kappa_5-\unit\beta_6=\kappa_6$ and $\kappa_6-\unit\beta_7=\kappa_7$, where $\unit\beta_6=\frac{160}{93}$ and $\unit\beta_7=\frac{160}{381}$. Since $\omega_d\ge0$, $K_d(P)\le\unit H_d(P)$.
+\end{definition}
+
+\begin{definition}[The group $G_d$; pair-free partitions]\label{def:group}
+$G_d$ is the group of the permutations of the labels of level $d$ of the form
+\[
+g(a,b)=(La,\ b+u\cdot a+s),
+\]
+with $L$ a linear bijection of $\F^d$, $u\in\F^d$ and $s\in\F$. As a map of functions, $g(l)=(-1)^s\,l\circ\varphi$ with the affine bijection $\varphi(x)=L^{\mathsf T}x+u$ of the points; so $G_d$ consists of the affine changes of the points, combined with the exchange of the two labels of every direction ($s=1$). $G_d$ acts on the partitions of level $d$. Two partitions are \emph{$G_d$-equivalent} if one is the image of the other under an element of $G_d$; the classes are called \emph{orbits}. A partition is \emph{pair-free} if no block contains both labels of a direction. $H_d$, $\omega_d$, $K_d$ and pair-freeness are invariant under $G_d$, and a restriction of a pair-free partition is pair-free (Lemma~\ref{lem:O}, Lemma~\ref{lem:pairfree}).
+\end{definition}
+
+\subsection{Planes, classes and tops}
+
+\begin{definition}[Planes and classes]\label{def:plane}
+Let $d\ge4$. A \emph{plane} is a set $\pi=\{p,p+u,p+v,p+u+v\}$ of four points with $u,v\ne0$, $u\ne v$; its direction space is $\dirs(\pi)=\{0,u,v,u+v\}$. (There are 140 planes at level 4, 1{,}240 at level 5 and 10{,}416 at level 6.) A direction $a$ is a \emph{class direction} of $\pi$ if $(a\cdot u,a\cdot v)\ne(0,0)$ and a \emph{sub-direction} of $\pi$ otherwise; the labels of the class directions are the \emph{class labels} of $\pi$, the others its \emph{sub-labels}. At level 6 there are 48 class directions and 15 sub-directions, at level 5 there are 24 and 7, at level 4 there are 12 and 3. A class label covers exactly two of the four points of $\pi$; a sub-label covers all four or none. The \emph{class} of a class label $(a,b)$ is the triple $(a\cdot u,\ a\cdot v,\ a\cdot p+b)$; equivalently, it is the set of the two points of $\pi$ that the label covers, or the restriction of the label, as a function, to $\pi$. There are six classes, one for each set of two points of $\pi$; each consists of $2^{d-2}$ labels (16 at level 6, 8 at level 5). As sets of labels the classes depend on $\pi$ only, not on the choice of $p,u,v$. The \emph{type} of a class $(\alpha,\beta,\gamma)$ is $(\alpha,\beta)$. The two classes of one type consist of the two labels of each of $2^{d-2}$ directions; they are called \emph{complementary}; as functions on $\pi$ they are negatives of each other.
+\end{definition}
+
+\begin{definition}[Tops; top-blind; 2-blind with a top]\label{def:top}
+A \emph{top} of a plane $\pi$ is a partition of its six classes into three pairs such that the two classes of each pair have different types. A plane has exactly 8 tops. A partition $P$ of level $d\ge4$ is \emph{2-blind for $\pi$ with the top $t$} if
+\begin{itemize}[nosep]
+\item[(i)] for each of the six classes of $\pi$, all labels of the class lie in one block of $P$, and
+\item[(ii)] two classes lie in the same block of $P$ if and only if they form a pair of $t$.
+\end{itemize}
+So the class labels of $\pi$ lie in exactly three blocks of $P$, the labels of each pair of $t$ in one of them and the labels of different pairs in different blocks. Nothing is required of the sub-labels; they may lie in the three blocks as well. (The paper uses the definition at the levels 5 and 6.) A partition of level 5 is called \emph{top-blind} if it is 2-blind for some plane with some top. A partition of level 6 with the same property is called \emph{2-blind with a top}; the set of these partitions of level 6 is denoted by $\Tsix$. The two names are those of the internal documents and mean the same property at the two levels. Both properties are invariant under $G_5$, respectively $G_6$, and under transports, so they make sense for a restriction (Lemma~\ref{lem:I}).
+\end{definition}
+
+For a partition that is 2-blind for $\pi$ with the top $t$, the block that contains the two classes of a pair of $t$ is called the \emph{home block} of each class label of these two classes.
+
+\subsection{Nodes and completions}
+
+\begin{definition}[Nodes, completions, block strings]\label{def:node}
+A \emph{node} $N$ of level $d$ is a set of labels (the \emph{placed} labels of $N$) together with a partition of this set into blocks. The other labels are \emph{unplaced}. A \emph{completion} of $N$ is a partition $P$ of all $n$ labels of level $d$ such that two placed labels of $N$ lie in one block of $P$ if and only if they lie in one block of $N$. (Unplaced labels may lie in any block of $P$, old or new.) A direction is \emph{free} in $N$ if both of its labels are unplaced, and \emph{half placed} if exactly one of them is placed. A node is written as a \emph{block string} of $n$ characters: the character at the index $2(a-1)+b$ is the number of the block of the label $(a,b)$, or a dot if the label is unplaced. A partition is the special case of a node without dots. For $g\in G_d$ the node $g(N)$ has the placed labels $g(l)$, in the blocks $g(X)$; $P$ is a completion of $N$ if and only if $g(P)$ is a completion of $g(N)$.
+\end{definition}
+
+\begin{definition}[Nodes with free labels]\label{def:free}
+Some nodes of level 6 (the nodes of the cases of Theorems~\ref{thm:D}, \ref{thm:E} and~\ref{thm:F} that have a member of kind D, and among them the class nodes of these theorems) come with one or two distinguished unplaced labels, their \emph{free labels}, and with a block of the node for each free label, its \emph{home block}. In the class nodes the partner of a free label is placed, so the direction of a free label is half placed; in every other direction both labels are placed or both are unplaced (computed on the lists of class nodes: Appendices~\ref{app:F1} and~\ref{app:F2}). For such a node we consider only the completions in which no free label lies in its home block. The words ``free label'' are used in this sense only; a label that is not placed is called unplaced.
+\end{definition}
+
+\begin{definition}[The statements $\GN N\theta$ and $\GLN N\theta$]\label{def:GN}
+Let $N$ be a node of level 6 and $\theta$ a rational number.
+\begin{itemize}[nosep]
+\item $\GN N\theta$: every pair-free completion $P$ of $N$ with $\unit H_6(P)>\theta$ belongs to $\Tsix$.
+\item $\GLN N\theta$, for a node with free labels: every pair-free completion $P$ of $N$ in which no free label of $N$ lies in its home block and with $\unit H_6(P)>\theta$ belongs to $\Tsix$. For a node without free labels $\GLN N\theta$ is $\GN N\theta$.
+\end{itemize}
+\end{definition}
+
+\subsection{Conventions}
+
+A statement marked \emph{Computation} is a finite statement that was established by a program and not by a proof on paper; Section~\ref{sec:claims} lists all of them as the claims C1, C2, and so on, and says for each what would have to be trusted. The bounds of this paper are the fractions. A decimal after the sign $=$ is the fraction rounded to nearest and is for reading only; a decimal after $<$ or $\le$ is rounded so that the inequality is true.

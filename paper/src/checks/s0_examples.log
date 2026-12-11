@@ -1,0 +1,83 @@
+== level 4 (N_4): level 4, 30 labels, 9 blocks of the node (sizes [15, 7, 1, 1, 1, 1, 1, 1, 1]), unplaced label (1,1), partner (1,0) in block X
+   (1,1) in X (block of its partner)           pair-free: NO   13440 H_4 = 18137/4 = 4534.250000
+   (1,1) in Z                                  pair-free: yes  13440 H_4 = 4529 = 4529.000000
+   (1,1) in block 2 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 3 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 4 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 5 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 6 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 7 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in block 8 (1 placed labels)          pair-free: yes  13440 H_4 = 36127/8 = 4515.875000
+   (1,1) in a new block                        pair-free: yes  13440 H_4 = 36253/8 = 4531.625000
+   completion with the pair: 18137/4;  largest pair-free completion: 36253/8;  difference 21/8 = 2.625000
+   VERDICT: the completion with the pair is STRICTLY LARGER than every pair-free completion
+   control (partition form): both labels of direction 1 in two new blocks: 73199/16 = 4574.937500 >= 18137/4: True
+   node equals the node of the file design_A_4.txt (as a partition of the placed labels): True
+== level 5: level 5, 62 labels, 17 blocks of the node (sizes [31, 15, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), unplaced label (1,1), partner (1,0) in block X
+   (1,1) in X (block of its partner)           pair-free: NO   13440 H_5 = 71659035/15872 = 4514.808153
+   (1,1) in Z                                  pair-free: yes  13440 H_5 = 286397895/63488 = 4511.055554
+   (1,1) in block 2 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 3 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 4 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 5 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 6 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 7 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 8 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 9 (1 placed labels)          pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 10 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 11 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 12 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 13 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 14 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 15 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in block 16 (1 placed labels)         pair-free: yes  13440 H_5 = 284994045/63488 = 4488.943501
+   (1,1) in a new block                        pair-free: yes  13440 H_5 = 570198405/126976 = 4490.599838
+   completion with the pair: 71659035/15872;  largest pair-free completion: 286397895/63488;  difference 238245/63488 = 3.752599
+   VERDICT: the completion with the pair is STRICTLY LARGER than every pair-free completion
+   control (partition form): both labels of direction 1 in two new blocks: 1148631645/253952 = 4523.026576 >= 71659035/15872: True
+   node equals the node of the file design_A_5.txt (as a partition of the placed labels): True
+== level 6 (N_6): level 6, 126 labels, 10 blocks of the node (sizes [63, 31, 24, 1, 1, 1, 1, 1, 1, 1]), unplaced label (1,1), partner (1,0) in block X
+   (1,1) in X (block of its partner)           pair-free: NO   13440 H_6 = 4460 = 4460.000000
+   (1,1) in Z                                  pair-free: yes  13440 H_6 = 71255/16 = 4453.437500
+   (1,1) in block 2 (24 placed labels)         pair-free: yes  13440 H_6 = 13340/3 = 4446.666667
+   (1,1) in block 3 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 4 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 5 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 6 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 7 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 8 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in block 9 (1 placed labels)          pair-free: yes  13440 H_6 = 71155/16 = 4447.187500
+   (1,1) in a new block                        pair-free: yes  13440 H_6 = 427205/96 = 4450.052083
+   completion with the pair: 4460;  largest pair-free completion: 71255/16;  difference 105/16 = 6.562500
+   VERDICT: the completion with the pair is STRICTLY LARGER than every pair-free completion
+   control (partition form): both labels of direction 1 in two new blocks: 857285/192 = 4465.026042 >= 4460: True
+   node equals the node of the file design_B4_6.txt (as a partition of the placed labels): True
+== level 6, second node: level 6, 126 labels, 18 blocks of the node (sizes [63, 31, 16, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), unplaced label (1,1), partner (1,0) in block X
+   (1,1) in X (block of its partner)           pair-free: NO   13440 H_6 = 13540/3 = 4513.333333
+   (1,1) in Z                                  pair-free: yes  13440 H_6 = 27655205/6144 = 4501.172689
+   (1,1) in block 2 (16 placed labels)         pair-free: yes  13440 H_6 = 27648005/6144 = 4500.000814
+   (1,1) in block 3 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 4 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 5 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 6 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 7 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 8 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 9 (1 placed labels)          pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 10 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 11 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 12 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 13 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 14 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 15 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 16 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in block 17 (1 placed labels)         pair-free: yes  13440 H_6 = 55227025/12288 = 4494.386800
+   (1,1) in a new block                        pair-free: yes  13440 H_6 = 55235695/12288 = 4495.092367
+   completion with the pair: 13540/3;  largest pair-free completion: 27655205/6144;  difference 24905/2048 = 12.160645
+   VERDICT: the completion with the pair is STRICTLY LARGER than every pair-free completion
+   control (partition form): both labels of direction 1 in two new blocks: 110941295/24576 = 4514.212850 >= 13540/3: True
+   node equals the node of the file design_B5_6.txt (as a partition of the placed labels): True
+level 4 equal to the values of the report: True
+level 5 equal to the values of the report: True
+level 6 equal to the values of the report: True
+level 6, second node equal to the values of the report: True
+ALL EQUAL

@@ -1,0 +1,8 @@
+# ./treechk5 ROOT 3100 1 bigW_stream.txt
+1:stream: 159 bytes, 3 lines, 1 NODE entries, 1 distinct block strings, entries with BRANCH 0, with SYM 0, with W 1 (invalid 1, valid but above tau 0, further valid entries for a block string already 
+4:root closed: NO
+7:entries with R 0 (invalid 0, valid but above tau 0)
+exit 1
+# control: ./treechk5 ROOT 4000 1 w1_stream.txt
+root closed: YES
+largest leaf bound = 11680/3 ~ 3893.333333

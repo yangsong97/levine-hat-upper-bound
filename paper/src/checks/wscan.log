@@ -1,0 +1,25 @@
+designs/tests/d6-hard-nodes-certificates.zip               files     1  W-lines        13  max W 528
+designs/tests/kindD-ruleR.zip                              files     5  W-lines      1324  max W 1225
+designs/tests/kindD-sample-certificate.zip                 files     4  W-lines      1520  max W 21
+designs/tests/level7-plateau-NA-14061085_2976.zip          files     1  W-lines     49508  max W 8256
+designs/tests/level7-plateau-NA-393693857_83328.zip        files     1  W-lines     51196  max W 8128
+designs/tests/level7-plateau-trees.zip                     files     2  W-lines      3676  max W 300
+designs/tests/theoremE-trees-final.zip                     files    72  W-lines      2732  max W 5565
+designs/tests/theoremE-trees.zip                           files    72  W-lines      2732  max W 5565
+designs/tests/universal-node-trees-v1.zip                  files    15  W-lines    168161  max W 8256
+designs/tests/universal-node-trees-v2.zip                  files    20  W-lines    643464  max W 8256
+reductions/class-node-trees-4725.zip                       files    16  W-lines      5802  max W 8256
+reductions/d6-code-logs.zip                                files     5  W-lines        26  max W 8256
+reductions/kindD-closures.zip                              files   915  W-lines     40517  max W 8256
+reductions/kindE-closures.zip                              files    71  W-lines      2164  max W 8256
+reductions/level7-plateau-own.zip                          files     1  W-lines      2047  max W 8256
+reductions/level7-trees.zip                                files    16  W-lines      6092  max W 8256
+reductions/twisted-nodes-4725.zip                          files   128  W-lines      7232  max W 528
+reductions/typeB-split-tree-4725.zip                       files     1  W-lines     12925  max W 528
+solvers/solvers-code-v6.1.zip                              files     1  W-lines        11  max W 528
+solvers/solvers-code-v6.2.zip                              files     1  W-lines        11  max W 528
+solvers/solvers-code-v6.zip                                files     1  W-lines        11  max W 528
+solvers/solvers-code-v7.zip                                files     1  W-lines        11  max W 528
+verification2/e80-pipe-packet.zip                          files    72  W-lines      2732  max W 5565
+verification2/ladder-check-packet.zip                      files     8  W-lines        52  max W 8256
+TOTAL W lines 1003959 max W 8256 zips with W lines 24 time 78s

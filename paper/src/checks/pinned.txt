@@ -1,0 +1,7 @@
+# checks/pinned.txt : documents of the folder that have a later version there than the one that the paper names.
+# For these the generators of Appendix J (checks/gen_aJ.py, checks/gen_aJ_docs.py) keep the line of the version named:
+# sha256, two spaces, bytes, two spaces, path; the values are those of the manifest and of the table of documents
+# of 20 November 2026.
+6d118020ee00c478d53c85181226a6c383cdf3cf6a4e4ed83739fdf31d9ef619  50903  literature/summary.md
+4ce4947e0bef01bc0a424089f01f20780794bc1aedd21a33fe0fe6ca9ca77815  12443  literature/finite-game-values.md
+b76678362cd2e4f21d8d503364b73abbcef7735ce6a09f3143f63937f8e105c0  65223  literature/credit-and-review.md

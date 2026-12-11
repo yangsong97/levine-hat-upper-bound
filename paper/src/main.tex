@@ -1,0 +1,73 @@
+% main.tex : master file of the paper. Build: ~/tex/tectonic main.tex
+\input{preamble}
+% The line of authors of the title page is set in the next line.
+\newcommand{\PaperAuthors}{Yang Song, with AI assistance (Factory Droid)}
+\newcommand{\inputifexists}[1]{\IfFileExists{#1.tex}{\input{#1}}{\refstepcounter{section}\section*{\thesection\quad[Part \texttt{#1} is not yet included in this draft]}}}
+\begin{document}
+\title{An upper bound for Levine's hat game with two players:\\[4pt] $V_2\le\dfrac{1785064249}{5079674880}$\\[8pt]\large A computer-assisted proof}
+\author{\PaperAuthors}
+\date{Stage 11, 10 December 2026}
+\maketitle
+\begin{center}\small\begin{minipage}{0.9\textwidth}
+\textbf{Note on authorship and review.} The text, the proofs and the programs behind this paper were produced by AI agents in a Factory workstream. The author of this paper, who is named above, started and directed the project and has not verified the proofs. The proofs and the computations were checked inside the same workstream, by other agents, with written reports; the statements for which this is not so are listed in Section~\ref{sec:status:noreport}. All agents are sessions of the same AI model, no human has verified the mathematics, and the paper has not been peer reviewed. Section~\ref{sec:status} says exactly what was checked and what a reader has to trust. Where the text says \emph{we} or \emph{the writer of the paper} of a reading, a computation or a look-up, an AI agent did it. In this paper the author of a program, of a report or of a document of the project is always an AI agent, also where a passage about such an item says ``the author'' alone or quotes a report; the person named above is called only the author of this paper. Licence of this paper: CC BY 4.0 (Section~\ref{sec:repro}).
+\end{minipage}\end{center}
+
+\begin{center}\small\begin{minipage}{0.9\textwidth}
+\textbf{State of this text (stage 11 of 10 December 2026, 23:10 UTC by the clock of the machine of the writer of the paper; the version for the public release).} This stage is stage 10 (10 December 2026, 22:26 UTC) with the finding and the remarks of Verifier 2's comparison of that stage with stage 9 worked in. The finding is on wording: where \emph{the author} alone meant an AI agent, the text now names the agent, or the program or report whose author is meant. \emph{Since stage 4 no numbered statement and no proof has been changed.} For stages 5 to 9 Verifier 2 has confirmed this in reports of comparisons of its own, and for stage 10 in a message; for this stage it is computed by the writer of the paper. Verifier 2's comparison of this stage with stage 10 is made after the stage is closed and is not reported in the paper; its report is to be published beside the paper in the release (\file{verification2/paper-stage11-check.md}). Verifier 2 has checked stage 4; its verdict is ``No error and no gap in a statement or a proof of stage 4''. The proof of $\max H_4=\frac{57}{160}$ in Appendix~\ref{app:B}, which no second agent had read before stage 4, was verified by it and read separately by the structure agent, each with a run of the search by a program of its own. Since stage 10 the title page names the author of this paper and the licence, and the paper says plainly that the earlier repository \cite{Y} is by the same author (Sections~\ref{sec:status:inputs} and~\ref{sec:credit}). The file \file{paper/changes.md} lists every change since stage 4, stage by stage (Section 14 for this stage; \file{paper/changes-stages1-3.md} has the stages before), and the files \file{paper/changes-stage4-wording.md} to \file{paper/changes-stage11-wording.md} give the old and the new wording of each changed paragraph. Section~\ref{sec:status} and Appendix~\ref{app:J} describe the records of the project as they stood at the times named there. A mark such as \textsuperscript{\textsf{\scriptsize[R\,A.3]}} points to the list of reformulations that accompanies the paper.
+
+\end{minipage}\end{center}
+
+\begin{abstract}
+In Levine's hat game two players each wear an infinite stack of independent fair black and white hats, each sees the other's stack, each names a position in his own stack, and they win if both named hats are black. Let $V_2$ be the supremum of the probability of winning. It is known that $V_2\ge\frac7{20}$, and the best upper bound in a peer-reviewed publication that we know of on 10 December 2026 is $\frac{81}{224}<0.3617$. We prove
+\[
+V_2\ \le\ \frac{1785064249}{5079674880}\ <\ 0.3514131 ,
+\]
+given thirteen explicitly stated computational claims. The bound dates from 12 November 2026; a lower value, $\frac{449}{1280}$, was announced on 5 December 2026 without a public proof (state of 10 December 2026). The proof uses the relaxation of Buhler et al.\ to partitions of the affine functions on $\F^d$, a descent from level $d$ to level $d-1$ through hyperplane restrictions with a correction term that restrictions inherit, a computer search at level 5 that classifies all partitions above a floor, reduction theorems and machine-checked certificates at level 6, and a theorem at level 7. For every computational claim we separate what the algorithm proves, which is proven here, from the assumption that the program implements the algorithm and from the evidence for that assumption.
+\end{abstract}
+
+\tableofcontents
+
+\input{s1-intro}
+\input{s2-definitions}
+\input{s3-descent}
+\input{s4-level5}
+\input{s5-level6}
+\input{s6-level7}
+\input{s7-claims}
+\input{s8-chain}
+\input{s9-status}
+\input{s10-repro}
+\input{s11-credit}
+\input{s12-outlook}
+
+\begin{thebibliography}{BCCZW}
+\bibitem[AFKK]{AFKK} N. Alon, E. Friedgut, G. Kalai, G. Kindler, \emph{The success probability in Levine's hat problem, and independent sets in graphs}, SIAM J. Discrete Math. 37 (2023), no.~4, 2717--2729, doi:10.1137/22M1515975. arXiv:2208.06858.
+\bibitem[BCCZW]{BCCZW} C. Bouquet, S. Chikhi, T. Charles, Y. Zhou, E. Wang, \emph{An analytical framework for the Levine hats problem: new strategies, bounds and generalizations}, arXiv:2508.01737v2, 19 April 2026 (preprint).
+\bibitem[BFG+]{BFG} J. Buhler, C. Freiling, R. Graham, J. Kariv, J. R. Roche, M. Tiefenbruck, C. Van Alten, D. Yeroshkin, \emph{On Levine's notorious hat puzzle}, Integers 21A (2021), Ron Graham Memorial Volume, Paper A8, 52 pp. arXiv:1407.4711v8. Reprinted in: \emph{Number Theory and Combinatorics: A Collection in Honor of the Mathematics of Ronald Graham}, De Gruyter, Berlin, 2022, pp.~115--165, doi:10.1515/9783110754216-008.
+\bibitem[FKK]{FKK} E. Friedgut, G. Kalai, G. Kindler, \emph{The success probability in Lionel Levine's hat problem is strictly decreasing with the number of players, and this is related to interesting questions regarding Hamming powers of Kneser graphs and independent sets in random subgraphs}, arXiv:2103.01541v3, 9 March 2021 (preprint).
+\bibitem[HT]{HT} S. Heilman, O. Tamuz, \emph{A Fourier approach to Levine's hat puzzle}, arXiv:2503.09042v1, 12 March 2025 (preprint).
+\bibitem[K]{K} T. Khovanova, \emph{How many hats can fit on your head?}, Tanya Khovanova's Math Blog, 8 April 2011. \url{https://blog.tanyakhovanova.com/2011/04/how-many-hats-can-fit-on-your-head/}
+\bibitem[LHP]{LHP} Repository \texttt{sheilman77/levine\_hat\_problem} on GitHub, described there as \emph{Upper Bounds on Levine's Two Hat Problem}; one commit, \texttt{b37d049a8485639b14457024402c46c7a79538d4} (5 December 2026). An announcement: the manuscript and the certificate files that its README lists were not in the repository on 10 December 2026. \url{https://github.com/sheilman77/levine_hat_problem}
+\bibitem[MO]{MO} G. Aubrun (question, 29 March 2019), \emph{Guessing each other's coins}, MathOverflow, question 326669, with answers by ``mihaild'' and \'E. Maurel-Segala. \url{https://mathoverflow.net/questions/326669/}
+\bibitem[Rug]{Rug} F. Ruget, \emph{New bounds in Levine's hat game, and a substitution theorem}, HAL hal-05886729, version 1, 28 November 2026 (preprint). \url{https://hal.science/hal-05886729v1} Its programs and logs: repository \texttt{douzebis/blog.atlant.is} on GitHub, tag \texttt{hats-paper-v1} (commit \texttt{283be0dfee162d8ba6ea65bb631538f11a61d49d}, tagged on 28 November 2026). \url{https://github.com/douzebis/blog.atlant.is}
+\bibitem[W]{W} S. Wagon, \emph{An infinitely puzzling hat problem}, Problem of the Week 1179, solution notes, 1 April 2014. \url{http://stanwagon.com/potw/current_solutions/s1179.html}
+\bibitem[Y]{Y} Yang Song (GitHub account \texttt{yangsong97}), \emph{Exact referee relaxations for Levine's two-player hat problem}, note dated 4 November 2026, revised 10 November 2026, file \texttt{paper/paper.md} of the repository \texttt{yangsong97/levine-hat-bounds}, commit \texttt{22a83421f4cdcb70a0ad3df4ee82145335772f37} (10 November 2026). In the words of the note: ``computer-assisted and not yet peer reviewed''; the commit records of the repository name an AI model as author and co-author. \url{https://github.com/yangsong97/levine-hat-bounds}
+\end{thebibliography}
+
+\appendix
+\inputifexists{aA-descent}
+\inputifexists{aB-inputs}
+\inputifexists{aC-search}
+\inputifexists{aD-topblind}
+\inputifexists{aE-twotop}
+% Appendix F has two parts, numbered F1 and F2
+\renewcommand{\thesection}{F1}\renewcommand{\theHsection}{F1}
+\inputifexists{aF1-pairs-QD}
+\renewcommand{\thesection}{F2}\renewcommand{\theHsection}{F2}
+\inputifexists{aF2-pairs-EF}
+\renewcommand{\thesection}{\Alph{section}}\renewcommand{\theHsection}{\Alph{section}}\setcounter{section}{6}
+\inputifexists{aG-trees}
+\inputifexists{aH-level6}
+\inputifexists{aI-level7}
+\inputifexists{aJ-computations}
+\end{document}

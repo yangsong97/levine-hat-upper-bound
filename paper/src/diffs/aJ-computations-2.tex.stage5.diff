@@ -1,0 +1,32 @@
+--- stage5/aJ-computations-2.tex
++++ stage6/aJ-computations-2.tex
+@@ -113,6 +113,16 @@
+ \path{designs/tests/structure-theorem-data.zip}\newline programs and outputs of the designs agent's tests&675{,}004&\Jh{4e4a6b8f6b6624e0137cff161c721b0b}{b3eb7225fa644ee5f261a5a3127ecd07}\\
+ \Jm member \path{trichotomy.cpp}\newline\Jm Proposition T&5{,}930&\Jh{c827a3d50b29046d767b6da2077c6d5d}{47ccfa7a4b3ded844651fcab5af0c5ee}\\
+ \Jm member \path{typeB.cpp}\newline\Jm the 384 and the 128 nodes from the definition&17{,}077&\Jh{8991d7f16d06bd740cf26575509c6826}{3b620d86d832de70d8cbaf34a3d4fbf4}\\
++\multicolumn{3}{@{}l}{\emph{Two audits by the authors of programs (19 November 2026), and two second readings}}\\
++\path{structure/integer-ranges.md}\newline structure agent: audit of its own programs behind Claims~\ref{C:recK} to~\ref{C:lists} and behind the expected sets (integer ranges, floating point, degenerate inputs, the stored field of every run); an audit by the author&61{,}345&\Jh{fe012fed7afe3d62819ee92edf41434e}{5de0d37c00ef5df145b26bb0b0e9c8f2}\\
++\path{structure/integer-ranges.zip}\newline its tests and logs, and two programs that were in no archive before&91{,}056&\Jh{68f28857a841d72a986df9f59a00091d}{3d0b572d6cff6fc05dd81123cafc26a3}\\
++\path{solvers/structure-integer-ranges-reading.md}\newline solvers agent: second reading of the audit of the structure agent&26{,}060&\Jh{b75c063b9680f834e580f8a392fcf28e}{0239f5970fdfd6f7c25d60726edcded4}\\
++\path{solvers/structure-integer-ranges-reading-files.zip}\newline its scripts and outputs&99{,}642&\Jh{d805ff8a0f7f5669e26590341e423163}{2e3252c93d6cd028450700868e65c6d9}\\
++\path{verification2/integer-ranges.md}\newline Verifier 2: audit of its own programs behind Claims~\ref{C:d4} to~\ref{C:ladder} and, in its version 2, behind Claim~\ref{C:H4}; an audit by the author&55{,}336&\Jh{a2efdad6bb0266bb0e77ae9ea843a891}{2e98cbd5baf85663d414a3acddd8d292}\\
++\path{verification2/integer-ranges.zip}\newline its tests and logs (the archive of version 1)&87{,}872&\Jh{ab353b59bb8f63eb5988dbdcf6bae2d4}{6da7595321d8f4afba50e89578121de3}\\
++\path{verification2/integer-ranges-v2-add.zip}\newline the tests and logs added with version 2&39{,}978&\Jh{99cd8594350a8ecaa65e8f7b790acc79}{caedf3bff1482307ab65269be8dcc4be}\\
++\path{designs/verifier2-integer-ranges-reading.md}\newline designs agent: second reading of the audit of Verifier 2&39{,}968&\Jh{119c4854a2f7f49fc8352798ce59833a}{b257f2710d1b7a8c206e91b30aa2701b}\\
++\path{designs/tests/verifier2-integer-ranges-reading.zip}\newline its scripts and logs&68{,}946&\Jh{b0b41824186ab127ca35f626d2a38d59}{dd652fb15e8676041401b37f11d306c7}\\
+ \end{longtable}}
+ 
+ \paragraph{The Computations of this claim.} Table~\ref{tab:comp} assigns to Claim~\ref{C:lists} the Computations named in this paragraph. For each of them the producing program and the separately written checks are named here as the provenance paragraph of the Computation gives them; their files are in Table~\ref{tab:J:C9} or in Table~\ref{tab:J:C9b}, or in the table that is named.
+@@ -339,7 +349,11 @@
+ \path{reductions/tree-check-p.zip}\newline reductions agent: its checker with rule (P)&21{,}123&\Jh{25a0d9ecd61b858fbe5c2b15e1d4f730}{1442844215d7f3d8879578d20615e8bf}\\
+ \Jm member \path{tree-check-p/tree_check_p.cpp}\newline\Jm the source&33{,}146&\Jh{cddc92b8d654f24a6092a8b5fff7ec2a}{55e6143b9962ab71ff1df710b39f222e}\\
+ \path{verification2/checker-W-range.zip}\newline Verifier 2: programs and logs of \path{verification2/checker-W-range.md}&303{,}396&\Jh{866321230a425eebc1df66a60a17108b}{d85c28240d8ac8e4a422a4457417ae7e}\\
+-\path{structure/tree-checkers-reading.zip}\newline structure agent: programs and logs of \path{structure/tree-checkers-reading.md}&122{,}696&\Jh{66b281efbb9e291bfcc02b843fff4393}{8c03e7fb3f14402fa4932c8356d94c85}\\
++\path{structure/tree-checkers-reading.zip}\newline structure agent: programs and logs of \path{structure/tree-checkers-reading.md}, both parts (the archive of its version 2)&175{,}124&\Jh{69cda547c0a4581be53f5c7844880300}{d47c71a8562e1c1d7107900a55ea4ca4}\\
++\Jm member \path{tree-checkers-reading/part2/refwalk.py}\newline\Jm second part: its reference program for the statement that a root is closed&14{,}034&\Jh{94acd380eaf6a15cd4a6e6266ecddd15}{ffb683dadc0af44b3cccde50daff3fe9}\\
++\Jm member \path{tree-checkers-reading/part2/logs_roots_static.txt}\newline\Jm second part: the roots of the two lists of the build compared&672&\Jh{61f4b353629717a5669c8fee289c3f00}{8452169be855d4d589c532ceb6f847f3}\\
++\Jm member \path{tree-checkers-reading/part2/logs_tests_p2d.txt}\newline\Jm second part: the weight line that ends after the direction&1{,}661&\Jh{9ba4d2c75a11563224bbf31888045c39}{74db60e7705efba51eed00d9a94f8c19}\\
++\Jm member \path{tree-checkers-reading/part2/logs_tests_p2f.txt}\newline\Jm second part: the printed largest leaf bound near the limit of the range&2{,}991&\Jh{4f4ebe3e37a49648c5f2181cf3c877a8}{ad605a7972fec9bf31731d5082f760ae}\\
+ \path{reductions/integer-ranges-tests.zip}\newline reductions agent: tests and logs of the audit \path{reductions/integer-ranges.md}&210{,}477&\Jh{960fa47762caab7f0da0310dd3bd20b4}{d800408da0bb7791b43ccfa2a510f941}\\
+ \Jm member \path{integer-ranges-tests/A/tests.log}\newline\Jm the tests T1 to T15 and T18 to T22 of its Part A&38{,}683&\Jh{9c1316b6ef2e656f908bb066d91c7cf4}{ac228c9e9c19c2c23ff8e877d0907f31}\\
+ \Jm member \path{integer-ranges-tests/A/streamscan.log}\newline\Jm scan of the stored streams of the reductions agent&10{,}374&\Jh{32ed63fd8515bd2bc51c4621ab975e6d}{3e97cb7a183271dca5e62326192d8921}\\

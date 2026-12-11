@@ -1,0 +1,18 @@
+what	sha256	reason
+literature/yangsong97-levine-hat-bounds-22a8342.zip	1a8e76f52fc9e1b74569c48fa1ff26b4f1d3f9635ec6ee80342c729badce2be4 (Appendix J)	copy of the earlier repository (third party to this release; no licence file); linked by its pinned commit instead
+literature/credit-and-review.md	b76678362cd2e4f21d8d503364b73abbcef7735ce6a09f3143f63937f8e105c0 (Appendix J)	it holds a table of named researchers (the credit is in Section 11 of the paper); the folder also holds a later version than the one of the manifest
+STATUS-log-continued.md	0373aa1f2cb253d0cba52706af6798ae05339319cac48ab25b063c92dfcba1ae (Appendix J)	log of the status board (not released; the board itself is released as an extract, status/STATUS.md)
+verification2/paper-stage8-check.md	bcc8ef8c74322564016c7c057ee8f045af7d0d842fd5a43b15708b33185ace93 (Appendix J)	parts of it are not written for a public reader (decision of the orchestrator of 10 December 2026)
+verification2/paper-stage8-check.zip	c5c4458a9f505faa3f2065f7176841802af6c3b4c8c81ace2385588cad2fbc2b (Appendix J)	parts of it are not written for a public reader (decision of the orchestrator of 10 December 2026)
+literature/baseline-code-logs.zip::data/d3_hist.txt	1c268825a3460bd46ac74b2f5c361e9871428e4e2388bd206ce7b93a335619f9	byte-identical to a file of the earlier repository
+literature/baseline-code-logs.zip::data/d3_orbits_317plus.txt	00225140b6ac51f5e071176e0dc4655a8280b3de4632eca9f1a2e7078bebb4a1	byte-identical to a file of the earlier repository
+reductions/integer-ranges-tests.zip::integer-ranges-tests/A/streamscan	487c3c89549faf75bfe5b0fe2d8e950cd5a0ce7e0ff57a33d12aaf59ccac1262	compiled binary
+reductions/kindD-closures.zip::kindD-closures/__pycache__/dnodes_run.cpython-312.pyc	fd6ace6acffc9b426c59c59608006df53aeb42c28b0eefe4d7092bdb7596aa73	compiled Python file
+runners/T178-runner61-package.zip::T178-runner61-package/kindD-closures.zip::kindD-closures/__pycache__/dnodes_run.cpython-312.pyc	dbdcb6ee8856f32a7cc5aadbb193f41313c99eccd31986668b8f399a3723b18b	compiled Python file
+runners/T178-runner66-package.zip::T178-runner66-package/kindD-closures.zip::kindD-closures/__pycache__/dnodes_run.cpython-312.pyc	dbdcb6ee8856f32a7cc5aadbb193f41313c99eccd31986668b8f399a3723b18b	compiled Python file
+structure/code-and-data.zip::inputs/orb_S104.txt	07b00d335d7a0b815755a730ee3500db187f31c7b754bac07f0a1b326e40148a	byte-identical to a file of the earlier repository
+structure/code-and-data.zip::inputs/anneal5.out	4780437d4c6ea14396082b55ae515536fdebe172e92e33de2d83745806ecb58f	byte-identical to a file of the earlier repository
+structure/code-and-data.zip::inputs/d3_orbits_317plus.txt	00225140b6ac51f5e071176e0dc4655a8280b3de4632eca9f1a2e7078bebb4a1	byte-identical to a file of the earlier repository
+structure/code-and-data.zip::inputs/best5.txt	b3e7b9a87cefd3230d62f9929ccaf8e7e9c278ef6e45318b7e1fe123ef9d2113	byte-identical to a file of the earlier repository
+structure/code-and-data.zip::inputs/anneal6.out	eaab64a94a4c567772c50b544a0573eaeeb0813cbcecb56bc68a97f25ca88e10	byte-identical to a file of the earlier repository
+structure/code-and-data.zip::inputs/orb_57_160.txt	db52f5589a593c0f8e0ad5563e870a820696c035b97634d9df8366edf755ba54	byte-identical to a file of the earlier repository

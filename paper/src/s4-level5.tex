@@ -1,0 +1,46 @@
+\section{Level 5: what the search certifies}\label{sec:level5}
+
+At level 5 there are 62 labels. The bound rests on a computer search over the pair-free partitions of level 5 whose corrected value $K_5$ lies above a floor. This section says what the search proves and what is read off its output. The search itself is described and its rules are proven in Appendix~\ref{app:C}.
+
+\subsection{Top-blind partitions}
+
+A partition of level 5 is top-blind if, for some plane and some top, the 48 class labels of the plane lie in three blocks as the top says (Definition~\ref{def:top}); the 14 sub-labels are arbitrary. Top-blind partitions are numerous above every floor of interest, and the search does not list them: when the 48 class labels of a plane are placed in three blocks according to a top, every completion is top-blind, and the search stops there (rule (TB), Lemma~\ref{lem:TB}). What is needed about them is proven on paper, with one exhaustive enumeration:
+
+\begin{quote}
+\emph{Corollary~\ref{cor:O3}.} Every pair-free top-blind partition $Q$ of level 5 with $K_5(Q)>\frac{4673313}{992}=4711.0010$ has $\omega_5(Q)\ge\frac{29}{16}$.
+\end{quote}
+
+\subsection{The partitions that are recorded, and their kinds}
+
+A partition that the search finds above the floor and that is not top-blind is recorded. The recorded partitions that the proof can use are of four kinds. The exact definitions are in Appendix~\ref{app:F1} and Appendix~\ref{app:F2}; each is a finite test on the block string of a partition and is invariant under $G_5$.
+\begin{itemize}[nosep]
+\item \emph{The $\Qbar$ test} (Definition~\ref{def:Qbar}). For a point, three linearly independent vectors of the point space and a sign, 48 of the labels lie in four blocks according to a fixed pattern, 12 in each, and each of 8 further labels lies in one of two prescribed blocks of the four.
+\item \emph{Kind D} (Definition~\ref{def:kindD}). Top-blind up to one label: for a plane and a top, 47 of the 48 class labels lie in three blocks as the top says, and the last one does not lie in its home block.
+\item \emph{Kind E} (Definition~\ref{def:kindE}). For an affine hyperplane of the point space, any two labels with the same non-constant restriction to it lie in one block, and the induced partition of level 4 is an image of one fixed partition with six blocks.
+\item \emph{Kind F} (Definition~\ref{def:kindF}). The partition is an image under $G_5$ of one of two fixed partitions $F_1$, $F_2$.
+\end{itemize}
+A pair-free partition of level 5 gets the \emph{name} T, Q, D, E or F by the first of the five properties (top-blind, $\Qbar$ test, kind D, kind E, kind F) that it has, in this order, and no name if it has none (Definition~\ref{def:names}).
+
+\subsection{The statement of the search}
+
+For a rational number $f$ and a finite set $\mathcal R$ of pair-free partitions of level 5, each with $K_5(R)>f$, $\CERT f$ with $\mathcal R$ is the statement (Definition~\ref{def:CERT}):
+\begin{quote}
+every pair-free partition $Q$ of level 5 with $K_5(Q)>f$ is top-blind or $G_5$-equivalent to an element of $\mathcal R$.
+\end{quote}
+If it holds for $f$ and $\mathcal R$, it holds for every $f'\ge f$ with the elements of $\mathcal R$ above $f'$ (Lemma~\ref{lem:F}). The proof uses two searches.
+
+\emph{Run K} (Claim~\ref{C:runK}) gives $\CERT f$ at $f=\frac{18739679}{3968}=4722.7014$ with a set $\mathcal R_K$ of 1{,}107{,}063 partitions, one from each recorded orbit. For every one of them the exact values $K_5$ and $\omega_5$ and the name were computed (Claim~\ref{C:recK}): 20{,}163 pass the $\Qbar$ test, 1{,}086{,}879 are of kind D, 15 of kind E, 2 of kind F (the orbits of $F_1$ and $F_2$), and 4 have no name. The four without a name all have $K_5=\frac{585615}{124}$ exactly. So with
+\[
+f'=\frac{585615}{124}=4722.7016
+\]
+every recorded partition with $K_5>f'$ has a name; there are 1{,}028{,}383 of them ($\Qbar$ 20{,}163, D 1{,}008{,}205, E 13, F 2). The smallest values of $\omega_5$ among them are: $\frac{25}{16}$ in all (10 orbits, which pass the $\Qbar$ test); $\frac{17}8$ among those that do not pass the $\Qbar$ test (372 orbits of kind D); $\frac{39}{16}$ among those that in addition are not of kind D (2 orbits of kind E); $\frac{331}{128}$ for $F_1$ and $F_2$. These are the record statements (J1) to (J5) of Corollary~\ref{cor:GAP6}. The 78{,}680 recorded orbits with $K_5\le f'$ are not used.
+
+\emph{Run J} (Claim~\ref{C:runJ}) is an earlier search with the same program in an earlier version, at the higher floor $\frac{2342783}{496}=4723.3528$. It gives $\CERT f$ at that floor with a set $\mathcal R_J$ of 165{,}811 partitions: 20{,}163 pass the $\Qbar$ test, 145{,}635 are of kind D, 11 of kind E, and 2 have none of these three kinds (they are $F_1$ and $F_2$, with $K_5=\frac{37484529}{7936}$). The record of run J has 1{,}177 partitions with $\omega_5<\frac{29}{16}$; all of them have $K_5>\frac{290528307}{61504}=4723.7303$, pass the $\Qbar$ test and have $\omega_5\ge\frac{25}{16}$. The number $\frac{290528307}{61504}$ is the level of the statements (K$_b$) and (Q$_b$) of Corollary~\ref{cor:MAX6}; it lies above $\frac{37484529}{7936}$, so that every recorded partition above it passes the $\Qbar$ test or is of kind D or E. This gives (K$_b$) and (Q$_b$). Run J is used only for the bound $M_6$ on $K_6$, because that bound was derived and verified with it; see Remark~\ref{rem:runJ}.
+
+\subsection{The largest value at level 5}
+
+$\MAXfive$ is the statement that $K_5(Q)\le M=\frac{2351283}{496}=4740.4899$ for every pair-free partition $Q$ of level 5. It comes from a third search, without rule (TB), which lists all pair-free partitions with $K_5>4740$ (962 orbits; the largest value is $M$, attained by 58 orbits), and from a search at the threshold $M$ itself (Claim~\ref{C:MAX}).
+
+\begin{remark}\label{rem:runJ}
+The record of run J is equal to the part of the record of run K above the floor of run J (a comparison of the two files, part of Claim~\ref{C:runJ}). By Lemma~\ref{lem:F}, run K alone therefore gives $\CERT f$ at the floor of run J with the same set. A proof of $\MAXsix$ from run K alone, with the trees of Claim~\ref{C:ladder} in the place of those of Claim~\ref{C:trees4725}, looks possible along these lines. It has not been checked and is not used.
+\end{remark}

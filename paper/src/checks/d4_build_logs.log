@@ -1,0 +1,15 @@
+solvers/solvers-code.zip :: src/d4search.cpp sha256 6337561d31f63dd1937b857fbdd8d892a13623b814c8e9694417ef67d5f9656f
+lines of the source with the text "coupled=": [220, 276]
+line 276 is an fprintf of the header with coupled=: True
+floor 4750: archive sha256 a817ae339f12019120214dcda494ef5c5fa88a19b478fd614cf3a03a74214248; shard logs 16 (indices 0..15 each once: True); first line with "coupled=": 0; logs with "coupled=" in any line: 0
+   first line (16 logs): floor 4750/1, 3806 roots, pairfree=1 kernel=1 rank2=1 direct>=20 lpb=21..23 jlo=4
+   orbits.txt: 1972 lines, 106076 bytes, sha256 f7e39288054d1e5809979ad219ec603e344f6bcd87a438b57d7a39b541c97227
+floor 4740: archive sha256 f62edcf8950e8e585939a5af2e4c8c6853f985e7285493c51f11dfe586c63f95; shard logs 64 (indices 0..63 each once: True); first line with "coupled=": 64; logs with "coupled=" in any line: 64
+   first line (64 logs): floor 4740/1, 4604 roots, pairfree=1 kernel=1 rank2=1 coupled=22,26,28, direct>=20 lpb=21..23 jlo=4
+   orbits.txt: 4185 lines, 225230 bytes, sha256 1e793e743c32f005d77e4bd34bed8509b242d0285fbcbe72572c914025c4de40
+floor 4720: archive sha256 5d88e31d6dea37a8343b25315a476cf367b94c42caa1f88cfdcc3df7b0fd7ba3; shard logs 512 (indices 0..511 each once: True); first line with "coupled=": 512; logs with "coupled=" in any line: 512
+   first line (512 logs): floor 4720/1, 23394 roots, pairfree=1 kernel=1 rank2=1 coupled=22,26,28, direct>=20 lpb=21..23 jlo=4
+   orbits.txt: 34810 lines, 1877702 bytes, sha256 e7129bac077d0028fa8d22015242281508c54fc699a33236adcd743e5db9e209
+list of the build at 4750 == first 1,972 lines of the list of the build at 4740: True
+list of the build at 4750 == first 1,972 lines of the list of the build at 4720: True
+list of the build at 4740 == first 4,185 lines of the list of the build at 4720: True

@@ -1,0 +1,12 @@
+document	sha256 quoted there	kind	what it is the sha256 of (file: a file of the tree; member: a member of an archive; xzmember: the uncompressed content of an .xz member; stated: an output of a program, the value is stated in the named member and produced again by checks/small_checks.sh; infile: the sha256 of a file that is not in the tree, stated in the named file of the tree)
+README.md	675f941fca5d7456510847e1dfadd8c830a9ac3e8a2c3845db385ec26d4c684f	infile	status/STATUS.md
+README.md	9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411	file	LICENSE-CC-BY-4.0
+README.md	ea6743ebb8495df939bfbc734a2951168d6b1512f408dba1217489657384570a	file	paper/hat-game-bound.pdf
+REPRODUCING.md	10f72917409d85c053cd266da128fd1f017432635dd2a02cfdee3dddb72d3a9c	member	artifacts/verification2/ladder-check-packet.zip::ladder-check-packet/treechk6.cpp
+REPRODUCING.md	374f617f3049467e2fd76075a1f79c9fe1eb76b4921000877e161139348ed4f8	stated	artifacts/structure/paper-appendixB-H4-reading.zip::h4-reading/README.txt
+REPRODUCING.md	44abee9af643d203dc3aca2d004d54f69f2d65e9cffd9936d8f4249c0512a9f2	member	artifacts/solvers/runs/runK_recorded_1107063.zip::exceptions5.txt
+REPRODUCING.md	65ce017f105bf1d9c79680fa7dd8b00fbc06c30a673347cd448ec1b48b931140	xzmember	artifacts/reductions/runK-dryrun.zip::runK-dryrun/logs/kinds_all.verdicts.xz
+REPRODUCING.md	c898590e9d29c76a9350a16d580b18ada5211d6ae3ca64dbefba1f1d88ea7a8d	stated	artifacts/reductions/runK-record-check.zip::runK-record-check/final_checks.log
+REPRODUCING.md	d1a7110efbd447d4e4692b1427445aa7f6e875d3d8533e471db51d73c11d7339	stated	artifacts/reductions/runK-record-check.zip::runK-record-check/final_checks.log
+REPRODUCING.md	e1d3e761d3c3c9f1c38753003fc8dc6294fcbfe74adf25368d976de4ac4eb439	file	artifacts/solvers/RUNBOOK-v7.3-K.md
+REPRODUCING.md	ea6743ebb8495df939bfbc734a2951168d6b1512f408dba1217489657384570a	file	paper/hat-game-bound.pdf

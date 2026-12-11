@@ -1,0 +1,36 @@
+--- stage4/s8-chain.tex
++++ stage5/s8-chain.tex
+@@ -13,18 +13,18 @@
+ Theorem~\ref{thm:hint}, Lemmas~\ref{lem:pairfree}, \ref{lem:L5}, \ref{lem:O}, Theorems~\ref{thm:inherit}, \ref{thm:descent}, Corollary~\ref{cor:descent}, Lemma~\ref{lem:count6}&App.~\ref{app:A}&nothing outside the appendix&none\\
+ Theorem~\ref{thm:W27} (W2$_7$)&App.~\ref{app:I}&Theorem~\ref{thm:R}, Lemmas~\ref{lem:R2}, \ref{lem:I}, \ref{lem:E:pf}, Propositions~\ref{prop:R3}, \ref{prop:R3p}, \ref{prop:R4p}&\ref{C:H4}, \ref{C:H5}, \ref{C:lists}, \ref{C:R34}\\
+ Corollary~\ref{cor:GAP6} ($\GAPsix$)&App.~\ref{app:H}&Proposition~\ref{prop:S9aF}&\ref{C:MAX}, \ref{C:runK}, \ref{C:recK}, \ref{C:ladder}\\
+-Proposition~\ref{prop:S9aF} (S9a-F), Proposition~\ref{prop:S9a} (S9a)&App.~\ref{app:H}&Lemmas~\ref{lem:H:two}, \ref{lem:I}, Corollary~\ref{cor:O3}, Theorem~\ref{thm:inherit}, Proposition~\ref{prop:TT}, Theorems~\ref{thm:UV}, \ref{thm:PP}, \ref{thm:D}, \ref{thm:E}, \ref{thm:F}&none\\
++Proposition~\ref{prop:S9aF} (S9a-F), Proposition~\ref{prop:S9a} (S9a)&App.~\ref{app:H}&Lemmas~\ref{lem:H:two}, \ref{lem:I}, \ref{lem:O}, Corollary~\ref{cor:O3}, Theorem~\ref{thm:inherit}, Proposition~\ref{prop:TT}, Theorems~\ref{thm:UV}, \ref{thm:PP}, \ref{thm:D}, \ref{thm:E}, \ref{thm:F}&none\\
+ Lemma~\ref{lem:H:two}&App.~\ref{app:H}&Lemmas~\ref{lem:count6}, \ref{lem:pairfree}, \ref{lem:F}, \ref{lem:O}&none\\
+-Proposition~\ref{prop:TT} (TT)&App.~\ref{app:H}&Propositions~\ref{prop:T}, \ref{prop:R3}, \ref{prop:R3p}, \ref{prop:R4p}, Theorem~\ref{thm:W}, Lemmas~\ref{lem:N}, \ref{lem:NB}&none\\
++Proposition~\ref{prop:TT} (TT)&App.~\ref{app:H}&Propositions~\ref{prop:T}, \ref{prop:R3}, \ref{prop:R3p}, \ref{prop:R4p}, Theorem~\ref{thm:W}, Lemmas~\ref{lem:N}, \ref{lem:NB}&\ref{C:lists}, \ref{C:R34}\\
+ Corollary~\ref{cor:MAX6} ($\MAXsix$)&App.~\ref{app:H}&Proposition~\ref{prop:S8Eb}&\ref{C:MAX}, \ref{C:runJ}, \ref{C:trees4725}\\
+ Proposition~\ref{prop:S8Eb} (S8E-b)&App.~\ref{app:H}&Lemmas~\ref{lem:H:two}, \ref{lem:H:4725}, Theorem~\ref{thm:inherit}, Corollary~\ref{cor:O3}, Theorem~\ref{thm:PP}&none\\
+-Lemma~\ref{lem:H:4725}&App.~\ref{app:H}&Theorems~\ref{thm:W2}, \ref{thm:UV}, \ref{thm:PP}, \ref{thm:D}, \ref{thm:E}&none\\
++Lemma~\ref{lem:H:4725}&App.~\ref{app:H}&Theorems~\ref{thm:W2}, \ref{thm:UV}, \ref{thm:PP}, \ref{thm:D}, \ref{thm:E}, Lemma~\ref{lem:O}&none\\
+ Corollary~\ref{cor:O3} (O3)&App.~\ref{app:D}&Theorem~\ref{thm:O}, Proposition~\ref{prop:O2}&\ref{C:O3}\\
+ Theorem~\ref{thm:W2} (W2)&App.~\ref{app:E}&Theorems~\ref{thm:R}, \ref{thm:W}, Lemma~\ref{lem:R2}, Propositions~\ref{prop:T}, \ref{prop:R3}, \ref{prop:R4}&\ref{C:H4}, \ref{C:lists}, \ref{C:R34}\\
+ Theorems~\ref{thm:PP}, \ref{thm:UV}, \ref{thm:D}, Lemma~\ref{lem:ruleL}&App.~\ref{app:F1}&the reductions proven there&\ref{C:lists}\\
+ Theorems~\ref{thm:E}, \ref{thm:F}, Lemma~\ref{lem:Einv}&App.~\ref{app:F2}&the reductions proven there&\ref{C:lists}\\
+ Proposition~\ref{prop:tree} (what an accepted tree proves)&App.~\ref{app:G}&Theorems~\ref{thm:five}, \ref{thm:R}, \ref{thm:P}, Propositions~\ref{prop:ruleR}, \ref{prop:Pleaf}&\ref{C:H4}\\
+-Proposition~\ref{prop:TB1} (what the search proves)&App.~\ref{app:C}&Lemma~\ref{lem:TB} and the rules of the search&\ref{C:d4}, \ref{C:lists}\\
++Proposition~\ref{prop:TB1} (what the search proves)&App.~\ref{app:C}&Lemmas~\ref{lem:TB}, \ref{lem:I}, Proposition~\ref{prop:C:LM} and the rules of the search&\ref{C:d4}, \ref{C:lists}\\
+ \end{longtable}
+ 
+ \paragraph{The same as a diagram.}
+@@ -37,8 +37,8 @@
+ \fbox{$\MAXsix$: $K_6\le M_6$}\qquad\fbox{$\GAPsix$ at $f_6$}\qquad\fbox{Theorem W2$_7$: $\unit H_7\le B$}\\
+ $\uparrow$\hspace{11em}$\uparrow$\hspace{11em}$\uparrow$\\
+ \begin{tabular}{@{}p{0.29\textwidth}@{\quad}p{0.29\textwidth}@{\quad}p{0.29\textwidth}@{}}
+-run J and its record (C7); trees at 4725 (C11); $\MAXfive$ (C4); pair theorems (C9, C10); Corollary O3 (C8)&
+-run K and its record (C5, C6); the 1{,}306 trees (C12); $\MAXfive$ (C4); pair theorems (C9, C10); Corollary O3 (C8)&
++run J and its record (C7); trees at 4725 (C11); $\MAXfive$ (C4); pair theorems (C9, C10); Corollary O3 (C8); $\max H_4$ (C1), through Theorem W2 and the rules (R) and (P) of the trees; the lists of level 4 (C3), an input of C4 and C7&
++run K and its record (C5, C6); the 1{,}306 trees (C12); $\MAXfive$ (C4); pair theorems (C9, C10); Corollary O3 (C8); $\max H_4$ (C1), through the rules (R) and (P) of the trees; the lists of level 4 (C3), an input of C4 and C5&
+ $\max H_4$ (C1), $\max H_5$ (C2); Propositions R3$'$, R4$'$ (C10); the classes of type B and the hypothesis (R2) (C9)
+ \end{tabular}
+ \end{tabular}

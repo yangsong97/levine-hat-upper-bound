@@ -1,0 +1,9 @@
+--- stage9/aJ-docs.tex
++++ stage10/aJ-docs.tex
+@@ -166,4 +166,6 @@
+ \path{verification2/paper-stage7-check.zip}&122{,}607&\texttt{6365124f178e9dc8b6c13ce23fa24524\allowbreak 3fca36f111384e94ba7b7317235eda86}\\
+ \path{verification2/paper-stage8-check.md}&41{,}087&\texttt{bcc8ef8c74322564016c7c057ee8f045\allowbreak af7d0d842fd5a43b15708b33185ace93}\\
+ \path{verification2/paper-stage8-check.zip}&295{,}753&\texttt{c5c4458a9f505faa3f2065f717684180\allowbreak 2af6c3b4c8c81ace2385588cad2fbc2b}\\
++\path{verification2/paper-stage9-check.md}&33{,}817&\texttt{848a8c5e66b96c7b9658107babb83359\allowbreak 2f84e283cb1e46851e10db6e123bc986}\\
++\path{verification2/paper-stage9-check.zip}&144{,}283&\texttt{30fa12886da1fb30c4a3c91c2d675d60\allowbreak 856311fd06870fd521e63d7060d8ff42}\\
+ \end{longtable}}

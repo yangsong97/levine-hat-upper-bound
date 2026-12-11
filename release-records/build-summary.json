@@ -1,0 +1,35 @@
+{
+ "manifest_rows": 797,
+ "j16_rows": 164,
+ "j16_rows_in_manifest_with_equal_values": 116,
+ "released_from_manifest": 794,
+ "added_documents": 47,
+ "cited_and_left_out": [
+  "STATUS-log-continued.md",
+  "literature/credit-and-review.md",
+  "verification2/paper-stage8-check.md",
+  "verification2/paper-stage8-check.zip"
+ ],
+ "held_back": [],
+ "screen_rules": 6,
+ "screen_cleared": [
+  "verification2/paper-stage11-check.md",
+  "verification2/paper-stage11-check.zip"
+ ],
+ "screen_hits_in_other_files": [],
+ "screen_allowed_phrases": 3,
+ "absent_in_folder": [],
+ "changed_files": 379,
+ "changed_bytes": 139541447,
+ "identical_files": 479,
+ "host_replacements": 423,
+ "uuid_replacements": 278,
+ "dropped_members": 12,
+ "paper_src_changed": [],
+ "programs": {
+  "identical": 175,
+  "support file (not listed in Appendix J)": 18,
+  "CHANGED": 5
+ },
+ "bytes_artifacts": 243597037
+}

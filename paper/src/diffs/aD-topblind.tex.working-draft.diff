@@ -1,0 +1,531 @@
+--- /tmp/wd/aD-topblind.tex	2026-11-18 21:10:16.000000000 +0000
++++ ../paper-stage3/aD-topblind.tex	2026-11-18 22:34:31.206347373 +0000
+@@ -1,14 +1,15 @@
+ % aD-topblind.tex : Appendix D of the paper. No preamble; compile alone with standalone-D.tex.
+ % Macros: only those of preamble.tex. Own labels: kind:D:name. Prescribed labels: app:D, thm:O, prop:O2, cor:O3.
++% Revised after the review reviews/aD-review.md (see aD-notes.md, "Changes after the review").
+ \section{Top-blind partitions of level 5 and their oscillation}\label{app:D}
+ 
+-A top-blind partition of level 5 (Definition~\ref{def:top}) is not listed by the level-5 search: the search stops at a node as soon as every completion of the node is top-blind (Lemma~\ref{lem:TB}, Proposition~\ref{prop:TB1}). The oscillation $\omega_5$ of such a partition can therefore not be read from the record of a run. A statement about all of them is needed, and this appendix proves it:
++A top-blind partition of level 5 (Definition~\ref{def:top}) need not be listed by the level-5 search: the search stops at a node as soon as every completion of the node is top-blind (Lemma~\ref{lem:TB}, Proposition~\ref{prop:TB1}), and the search of Appendix~\ref{app:C} records no top-blind partition (Corollary~\ref{cor:C:cert}\,(a)). The oscillation $\omega_5$ of such a partition can therefore not be read from the record of a run. A statement about all of them is needed, and this appendix proves it:
+ \begin{quote}
+ for every pair-free top-blind partition $Q$ of level 5 with $K_5(Q)>\frac{4673313}{992}$ one has $\omega_5(Q)\ge\frac{29}{16}$ \quad(Corollary~\ref{cor:O3}).
+ \end{quote}
+ The argument has three parts, and the text keeps them apart.
+ \begin{enumerate}[nosep]
+-\item Theorem~\ref{thm:O} expresses $H_5(Q)$ and $\omega_5(Q)$ of a top-blind partition $Q$ by two partitions of the 14 sub-labels of its plane. This is a proof on paper (Sections~\ref{sec:D:sub} and~\ref{sec:D:thm}).
++\item Theorem~\ref{thm:O} expresses $H_5(Q)$ and $\omega_5(Q)$ of a top-blind partition $Q$ by two partitions of the 14 sub-labels of a plane for which $Q$ is 2-blind with a top. This is a proof on paper (Sections~\ref{sec:D:sub} and~\ref{sec:D:thm}).
+ \item Lemma~\ref{lem:D:reduction} turns the statement about all pair-free top-blind partitions of level 5 into a finite statement about pairs of partitions of level 3, called configurations. This is a proof on paper (Section~\ref{sec:D:finite}).
+ \item Computation~\ref{prop:O2} is that finite statement. It is the output of an exhaustive enumeration in exact integer arithmetic (Section~\ref{sec:D:enum}). Section~\ref{sec:D:trust} says what has to be trusted for it and what evidence there is. In the list of Section~\ref{sec:claims} it is Claim~\ref{C:O3}.
+ \end{enumerate}
+@@ -16,25 +17,27 @@
+ 
+ \subsection{Notation}\label{sec:D:notation}
+ 
+-The level is 5, except where level 3 is named. The notation is that of Section~\ref{sec:defs}. For a kept set $U$ of a partition $Q$ of level 5 we write $\hat f_U=g^U_{\F^5}$. By the formula that follows Definition~\ref{def:H}, with $n=62$,
++The level is 5, except where level 3 is named. The notation is that of Section~\ref{sec:defs}. For a kept set $U$ of a partition $Q$ of level 5 we write $\hat f_U=g^U_{\F^5}$. By the formula that follows Definition~\ref{def:H}, with 62 labels,
+ \begin{equation}\label{eq:D:H5}
+ \hat f_U(x)=\sum_{a\ne0}f_U(a)\,(-1)^{a\cdot x},\qquad
+ \unit\,H_5(Q)=3360+\frac{3360}{31}\,\E_U\max_{x}\hat f_U(x).
+ \end{equation}
+-For a real function $\varphi$ on a finite set put $\osc(\varphi)=\frac12(\max\varphi-\min\varphi)$. Then $\osc_T(U)=\osc\big(g^U_{T\cup\{0\}}\big)$ in Definition~\ref{def:omega}, and $\osc(-\varphi)=\osc(\varphi)$, $\osc(\varphi+c)=\osc(\varphi)$ for a constant $c$.
++For a real function $\varphi$ on a finite set put $\osc(\varphi)=\frac12(\max\varphi-\min\varphi)$. Then $\osc_T(U)=\osc\big(g^U_{T\cup\{0\}}\big)$ in Definition~\ref{def:omega}, $\osc(-\varphi)=\osc(\varphi)$, and $\osc$ does not change if a constant is added to $\varphi$.
+ 
+-For a linear subspace $W$ of $\F^5$ let $W^\perp=\{a\in\F^5:\ a\cdot w=0\text{ for all }w\in W\}$. Then $\dim W^\perp=5-\dim W$ and $(W^\perp)^\perp=W$. For every $y\in\F^5$,
++For a linear subspace $W$ of $\F^5$ let $W^\perp=\{a\in\F^5:\ a\cdot y=0\text{ for all }y\in W\}$. Then $\dim W^\perp=5-\dim W$ and $(W^\perp)^\perp=W$. For every $y\in\F^5$,
+ \begin{equation}\label{eq:D:char}
+-\sum_{n\in W^\perp}(-1)^{n\cdot y}=\begin{cases}|W^\perp|&\text{if }y\in W,\\0&\text{if }y\notin W.\end{cases}
++\sum_{\nu\in W^\perp}(-1)^{\nu\cdot y}=\begin{cases}|W^\perp|&\text{if }y\in W,\\0&\text{if }y\notin W.\end{cases}
+ \end{equation}
+-Indeed, if $y\in W$ every term is $1$. If $y\notin W=(W^\perp)^\perp$, there is $n_0\in W^\perp$ with $n_0\cdot y=1$; the substitution $n\mapsto n+n_0$ permutes $W^\perp$ and changes the sign of every term, so the sum is $0$.
++Indeed, if $y\in W$ every term is $1$. If $y\notin W=(W^\perp)^\perp$, there is $\nu_0\in W^\perp$ with $\nu_0\cdot y=1$; the substitution $\nu\mapsto\nu+\nu_0$ permutes $W^\perp$ and changes the sign of every term, so the sum is $0$.
++
++Some letters have one meaning throughout this appendix: $u$, $v$, $p$ belong to the plane, $w$ is the normal of a hyperplane (as in Section~\ref{sec:defs}), $t$ is a top, $\theta$ is a threshold for $K_5$, and $N$ is the set of the sub-directions of the plane (nodes do not occur in this appendix). The weight $w_T$ of the paper occurs in Remark~\ref{rem:D:use} only.
+ 
+ \begin{definition}[The two quantities of level 3]\label{def:D:level3}
+ Let $\Pi$ be a partition of level 3 (14 labels, 8 points, 7 hyperplanes with 3 directions each) and $V$ its kept set. Put
+ \[
+-e_3(\Pi)=\E_V\max_{y\in\F^3}g^V_{\F^3}(y)=28\big(H_3(\Pi)-\tfrac14\big),
++e_3(\Pi)=\E_V\max_{x\in\F^3}g^V_{\F^3}(x)=28\big(H_3(\Pi)-\tfrac14\big),
+ \]
+-where the second equality is the formula that follows Definition~\ref{def:H} with $n=14$. The number $\omega_3(\Pi)$ is that of Definition~\ref{def:omega} with $d=3$.\reform{2}
++where the second equality is the formula that follows Definition~\ref{def:H} with 14 labels. The number $\omega_3(\Pi)$ is that of Definition~\ref{def:omega} with $d=3$.\reform{2}
+ \end{definition}
+ 
+ \begin{lemma}[Complement symmetry]\label{lem:D:compl}
+@@ -63,29 +66,31 @@
+ \begin{equation}\label{eq:D:avg}
+ h^w_V(x)=\tfrac12\big(h_V(x)+h_V(x+w)\big),\qquad\text{hence}\qquad\osc(h^w_V)\le\osc(h_V).
+ \end{equation}
++The inequality holds because the average of two values of $h_V$ is at most $\max h_V$ and at least $\min h_V$.
+ 
+ \begin{definition}[The values of a partition of the sub-labels]\label{def:D:sub}
+ Let $\Pi$ be a partition of the set of the 14 sub-labels of $\pi$. Keep each block independently with probability $\frac12$ and let $V$ be the union of the kept blocks. Put
+ \[
+ e_3(\Pi)=\E_V\max_{x\in\F^5}h_V(x),\qquad\omega_3(\Pi)=\E_V\min_{w\in\F^5\setminus D}\osc\big(h^w_V\big).
+ \]
++The letters $e_3$ and $\omega_3$ are those of Definition~\ref{def:D:level3}; Lemma~\ref{lem:D:level3} justifies this.
+ \end{definition}
+ 
+ \begin{lemma}[The sub-labels as an instance of level 3]\label{lem:D:level3}
+-Let $B\colon\F^3\to N_0$ be a linear bijection. The map $\beta_B(c,b)=(Bc,b)$ is a bijection from the labels of level 3 onto the sub-labels of $\pi$; it maps the two labels of a direction to the two labels of a direction. For a partition $\Pi$ of the sub-labels let $\Pi^B$ be the partition of level 3 whose blocks are the preimages under $\beta_B$ of the blocks of $\Pi$. Then
++Let $\Lambda\colon\F^3\to N_0$ be a linear bijection. The map $\iota_\Lambda(a',b)=(\Lambda a',b)$ is a bijection from the labels $(a',b)$ of level 3 onto the sub-labels of $\pi$; it maps the two labels of a direction to the two labels of a direction. For a partition $\Pi$ of the sub-labels let $\Pi^\Lambda$ be the partition of level 3 whose blocks are the preimages under $\iota_\Lambda$ of the blocks of $\Pi$. Then
+ \[
+-e_3(\Pi)=e_3(\Pi^B),\qquad\omega_3(\Pi)=\omega_3(\Pi^B),\qquad\E_V\osc(h_V)=e_3(\Pi),
++e_3(\Pi)=e_3(\Pi^\Lambda),\qquad\omega_3(\Pi)=\omega_3(\Pi^\Lambda),\qquad\E_V\osc(h_V)=e_3(\Pi),
+ \]
+ where the left sides are those of Definition~\ref{def:D:sub} and the right sides of the first two equations are those of Definition~\ref{def:D:level3}.\reform{1}
+ \end{lemma}
+ \begin{proof}
+-Let $B^{\mathsf T}\colon\F^5\to\F^3$ be the transposed map, so that $(Bc)\cdot x=c\cdot B^{\mathsf T}x$ for $c\in\F^3$, $x\in\F^5$. Its kernel is $\{x:(Bc)\cdot x=0\text{ for all }c\}=N_0^\perp=D$. So $B^{\mathsf T}$ is onto $\F^3$, and $B^{\mathsf T}w\ne0$ exactly for $w\notin D$.
++Let $\Lambda^{\mathsf T}\colon\F^5\to\F^3$ be the transposed map, so that $(\Lambda a')\cdot x=a'\cdot\Lambda^{\mathsf T}x$ for $a'\in\F^3$, $x\in\F^5$. Its kernel is $\{x:(\Lambda a')\cdot x=0\text{ for all }a'\}=N_0^\perp=D$. So $\Lambda^{\mathsf T}$ is onto $\F^3$, and $\Lambda^{\mathsf T}w\ne0$ exactly for $w\notin D$.
+ 
+-Let $V'$ be a kept set of $\Pi^B$. Then $V=\beta_B(V')$ is a kept set of $\Pi$, and this is a bijection between the kept sets that respects the probabilities. We have $f_V(Bc)=f_{V'}(c)$, hence
++Let $V'$ be a kept set of $\Pi^\Lambda$. Then $V=\iota_\Lambda(V')$ is a kept set of $\Pi$, and this is a bijection between the kept sets that respects the probabilities. We have $f_V(\Lambda a')=f_{V'}(a')$, hence
+ \[
+-h_V(x)=\sum_{c\ne0}f_{V'}(c)\,(-1)^{c\cdot B^{\mathsf T}x}=g^{V'}_{\F^3}(B^{\mathsf T}x).
++h_V(x)=\sum_{a'\ne0}f_{V'}(a')\,(-1)^{a'\cdot\Lambda^{\mathsf T}x}=g^{V'}_{\F^3}(\Lambda^{\mathsf T}x).
+ \]
+-For $w\notin D$ the condition $(Bc)\cdot w=0$ is $c\cdot B^{\mathsf T}w=0$, so in the same way $h^w_V(x)=g^{V'}_{T'\cup\{0\}}(B^{\mathsf T}x)$ with the hyperplane $T'=T_{B^{\mathsf T}w}$ of level 3. As $x$ runs through $\F^5$, $B^{\mathsf T}x$ runs through $\F^3$; so $\max_xh_V(x)=\max_yg^{V'}_{\F^3}(y)$, $\osc(h_V)=\osc(g^{V'}_{\F^3})$ and $\osc(h^w_V)=\osc_{T'}(V')$. As $w$ runs through $\F^5\setminus D$, $B^{\mathsf T}w$ runs through all non-zero vectors of $\F^3$, so $T'$ runs through all 7 hyperplanes of level 3. Taking expectations gives the first two equations. The third follows from the first and Lemma~\ref{lem:D:compl}.
++For $w\notin D$ the condition $(\Lambda a')\cdot w=0$ is $a'\cdot\Lambda^{\mathsf T}w=0$, so in the same way $h^w_V(x)=g^{V'}_{T'\cup\{0\}}(\Lambda^{\mathsf T}x)$ with the hyperplane $T'=T_{\Lambda^{\mathsf T}w}$ of level 3. As $x$ runs through $\F^5$, $\Lambda^{\mathsf T}x$ runs through $\F^3$; so $\max_xh_V(x)=\max_{x'\in\F^3}g^{V'}_{\F^3}(x')$, $\osc(h_V)=\osc(g^{V'}_{\F^3})$ and $\osc(h^w_V)=\osc_{T'}(V')$. As $w$ runs through $\F^5\setminus D$, $\Lambda^{\mathsf T}w$ runs through all non-zero vectors of $\F^3$, so $T'$ runs through all 7 hyperplanes of level 3. Taking expectations gives the first two equations. The third follows from the first and Lemma~\ref{lem:D:compl}.
+ \end{proof}
+ 
+ Now let $Q$ be a partition of level 5 that is 2-blind for $\pi$ with a top $t$ (Definition~\ref{def:top}). Let $X_0,X_1,X_2$ be the three different blocks of $Q$ of that definition, which we call the \emph{top blocks}: each of them contains the 16 labels of the two classes of one pair of $t$. They are the blocks of $Q$ that contain class labels of $\pi$, so they are determined by $Q$ and $\pi$. A class is written $(\tau,\gamma)$ with its type $\tau$ and $\gamma\in\F$; the class of the label $(a,b)$ of a class direction $a$ is $(\tau(a),a\cdot p+b)$. For a class $C$ let $t(C)\in\{0,1,2\}$ be the index with $C\subseteq X_{t(C)}$.\reform{5}
+@@ -124,7 +129,7 @@
+ \textup{(a)}\quad&\E_U\max_x\hat f_U(x)=12+\tfrac14\,e_3(R),\qquad\unit\,H_5(Q)=\frac{144480+840\,e_3(R)}{31};\\[2pt]
+ \textup{(b)}\quad&\omega_5(Q)=e_3(P)-\tfrac14\,e_3(R)+\tfrac14\,\omega_3(R).
+ \end{align*}
+-With a linear bijection $B\colon\F^3\to N_0$ as in Lemma~\ref{lem:D:level3}, the second formula of \textup{(a)} reads $\unit H_5(Q)=\frac{138600+23520\,H_3(R^B)}{31}$.
++With a linear bijection $\Lambda\colon\F^3\to N_0$ as in Lemma~\ref{lem:D:level3}, the second formula of \textup{(a)} reads $\unit H_5(Q)=\frac{138600+23520\,H_3(R^\Lambda)}{31}$.
+ \end{theorem}
+ 
+ \begin{proof}
+@@ -141,9 +146,9 @@
+ f_U(a)=z_{t(\tau,a\cdot p+1)}-z_{t(\tau,a\cdot p)}=(-1)^{a\cdot p}\,\sigma_\tau.
+ \end{equation}
+ 
+-\emph{Step 3: the decomposition of $\hat f_U$.} For a type $\tau=(\tau_1,\tau_2)$ and $y=\lambda u+\mu v\in D$ ($\lambda,\mu\in\F$) put $\chi_\tau(y)=(-1)^{\lambda\tau_1+\mu\tau_2}$. For every class direction $a$ of type $\tau$ and every $y\in D$ we have $(-1)^{a\cdot y}=\chi_\tau(y)$, because $a\cdot y=\lambda(a\cdot u)+\mu(a\cdot v)$. Fix a class direction $a_\tau$ of type $\tau$; the class directions of type $\tau$ are the 8 elements $a_\tau+n$, $n\in N_0=D^\perp$. By \eqref{eq:D:fclass} and \eqref{eq:D:char} with $W=D$,
++\emph{Step 3: the decomposition of $\hat f_U$.} For a type $\tau=(\tau_1,\tau_2)$ and $y=\lambda u+\mu v\in D$ ($\lambda,\mu\in\F$) put $\chi_\tau(y)=(-1)^{\lambda\tau_1+\mu\tau_2}$. For every class direction $a$ of type $\tau$ and every $y\in D$ we have $(-1)^{a\cdot y}=\chi_\tau(y)$, because $a\cdot y=\lambda(a\cdot u)+\mu(a\cdot v)$. Fix a class direction $a_\tau$ of type $\tau$; the class directions of type $\tau$ are the 8 elements $a_\tau+\nu$, $\nu\in N_0=D^\perp$. By \eqref{eq:D:fclass} and \eqref{eq:D:char} with $W=D$,
+ \begin{align*}
+-\sum_{a:\ \tau(a)=\tau}f_U(a)(-1)^{a\cdot x}&=\sigma_\tau\sum_{n\in N_0}(-1)^{(a_\tau+n)\cdot(x+p)}=8\,\sigma_\tau\,\mathbf 1[x+p\in D]\,(-1)^{a_\tau\cdot(x+p)}\\
++\sum_{a:\ \tau(a)=\tau}f_U(a)(-1)^{a\cdot x}&=\sigma_\tau\sum_{\nu\in N_0}(-1)^{(a_\tau+\nu)\cdot(x+p)}=8\,\sigma_\tau\,\mathbf 1[x+p\in D]\,(-1)^{a_\tau\cdot(x+p)}\\
+ &=8\,\sigma_\tau\,\mathbf 1[x\in\pi]\,\chi_\tau(x+p).
+ \end{align*}
+ Summing over the three types and adding the sub-directions gives
+@@ -162,15 +167,15 @@
+ \[
+ \unit\,H_5(Q)=3360+\frac{3360}{31}\Big(12+\frac14e_3(R)\Big)=\frac{104160+40320+840\,e_3(R)}{31}=\frac{144480+840\,e_3(R)}{31}.
+ \]
+-By Lemma~\ref{lem:D:level3} and Definition~\ref{def:D:level3}, $e_3(R)=e_3(R^B)=28H_3(R^B)-7$, which gives the last formula of the theorem: $144480-840\cdot7=138600$ and $840\cdot28=23520$.
++By Lemma~\ref{lem:D:level3} and Definition~\ref{def:D:level3}, $e_3(R)=e_3(R^\Lambda)=28H_3(R^\Lambda)-7$, which gives the last formula of the theorem: $144480-840\cdot7=138600$ and $840\cdot28=23520$.
+ 
+ \emph{Step 5: the hyperplanes when $z$ is not constant.} Let $w\ne0$, $T_w$ the hyperplane with normal $w$, and $\psi_w=g^U_{T_w\cup\{0\}}$, so that $\psi_w(x)=\sum_{a\in T_w}f_U(a)(-1)^{a\cdot x}$ and $\osc_{T_w}(U)=\osc(\psi_w)$.
+ 
+-\emph{Case $w\notin D$.} Let $W=D+\langle w\rangle$, a subspace of dimension 3; $W^\perp$ has 4 elements. For a type $\tau$ the class directions of type $\tau$ in $T_w$ are the solutions $a$ of $a\cdot u=\tau_1$, $a\cdot v=\tau_2$, $a\cdot w=0$. As $u,v,w$ are linearly independent, they form a coset $a'_\tau+W^\perp$. By \eqref{eq:D:fclass} and \eqref{eq:D:char}, their contribution to $\psi_w(x)$ is
++\emph{Case $w\notin D$.} Let $W=D+\langle w\rangle$, a subspace of dimension 3; $W^\perp$ has 4 elements. For a type $\tau$ the class directions of type $\tau$ in $T_w$ are the solutions $a$ of $a\cdot u=\tau_1$, $a\cdot v=\tau_2$, $a\cdot w=0$. As $u,v,w$ are linearly independent, they form a coset $\hat a_\tau+W^\perp$. By \eqref{eq:D:fclass} and \eqref{eq:D:char}, their contribution to $\psi_w(x)$ is
+ \[
+-\sigma_\tau\sum_{n\in W^\perp}(-1)^{(a'_\tau+n)\cdot(x+p)}=4\,\sigma_\tau\,\mathbf 1[x+p\in W]\,(-1)^{a'_\tau\cdot(x+p)}.
++\sigma_\tau\sum_{\nu\in W^\perp}(-1)^{(\hat a_\tau+\nu)\cdot(x+p)}=4\,\sigma_\tau\,\mathbf 1[x+p\in W]\,(-1)^{\hat a_\tau\cdot(x+p)}.
+ \]
+-For $x\in\pi$ we have $x+p\in D\subseteq W$ and $(-1)^{a'_\tau\cdot(x+p)}=\chi_\tau(x+p)$. The sub-directions in $T_w$ contribute $h^w_U(x)$, which is constant on $\pi$. So on $\pi$
++For $x\in\pi$ we have $x+p\in D\subseteq W$ and $(-1)^{\hat a_\tau\cdot(x+p)}=\chi_\tau(x+p)$. The sub-directions in $T_w$ contribute $h^w_U(x)$, which is constant on $\pi$. So on $\pi$
+ \[
+ \psi_w(x)=4\sum_\tau\sigma_\tau\chi_\tau(x+p)+h^w_U(p),
+ \]
+@@ -180,9 +185,9 @@
+ \[
+ \psi_w(x)=8\,\sigma_{\tau_w}\,\mathbf 1[x\in\pi]\,\chi_{\tau_w}(x+p)+h_U(x).
+ \]
+-If $\tau_w$ is active, $\chi_{\tau_w}$ takes both signs on $D$, so the values $8+h_U(p)$ and $-8+h_U(p)$ both occur on $\pi$, and $\osc_{T_w}(U)\ge8$. If $\tau_w$ is the inactive type, $\psi_w=h_U$ and $\osc_{T_w}(U)=\osc(h_U)\le7$.
++If $\tau_w$ is active, $\chi_{\tau_w}$ takes both signs on $D$ (because $\tau_w\ne(0,0)$), so the values $8+h_U(p)$ and $-8+h_U(p)$ both occur on $\pi$, and $\osc_{T_w}(U)\ge8$. If $\tau_w$ is the inactive type, $\psi_w=h_U$ and $\osc_{T_w}(U)=\osc(h_U)\le7$.
+ 
+-Together: if $z$ is not constant, then
++Together, if $z$ is not constant, then
+ \begin{equation}\label{eq:D:minnc}
+ \min_{w\ne0}\osc_{T_w}(U)=\osc(h_U).
+ \end{equation}
+@@ -209,48 +214,50 @@
+ 
+ \subsection{The finite problem}\label{sec:D:finite}
+ 
+-From here on $P$, $R$ and $\Pi$ are partitions of level 3. The 14 labels of level 3 are taken in the order of their indices $2(a-1)+b$, $a=1,\dots,7$ (Section~\ref{sec:defs}). The group $G_3$ has $168\cdot8\cdot2=2688$ elements ($168$ linear bijections $L$ of $\F^3$, $8$ vectors $u$, $2$ values of $s$; Definition~\ref{def:group}).
++From here on to the end of Section~\ref{sec:D:cor}, $P$, $R$ and $\Pi$ are partitions of level 3. The 14 labels of level 3 are taken in the order of their indices $2(a-1)+b$, $a=1,\dots,7$ (Section~\ref{sec:defs}). The group $G_3$ has $168\cdot8\cdot2=2688$ elements: in Definition~\ref{def:group} there are $168$ linear bijections $L$ of $\F^3$, $8$ translation vectors and $2$ values of $s$, and different triples give different maps. (The map determines $L$ through the directions. If two triples with the same $L$, with the translation vectors $q,q'$ and the values $s,s'$, give the same map, then $(q+q')\cdot a=s+s'$ for all $a\ne0$, which forces $q=q'$ and $s=s'$.)
+ 
+ \begin{definition}[Configurations and their values]\label{def:D:config}
+ A \emph{configuration} is a pair $(P,S)$, where $P$ is a pair-free partition of level 3 and $S$ is a set of $0$, $2$ or $3$ blocks of $P$. The partition $P/S$ is $P$ if $S=\varnothing$, and otherwise $P$ with the blocks of $S$ united into one block. The \emph{values} of the configuration are the rational numbers\reform{6}
+ \begin{gather*}
+ \eta(P,S)=\frac{144480+840\,e_3(P/S)}{31},\qquad
+-\mathrm w(P,S)=e_3(P)-\tfrac14e_3(P/S)+\tfrac14\omega_3(P/S),\\
+-\varkappa(P,S)=\eta(P,S)-\tfrac{141}{62}\,\mathrm w(P,S).
++\varpi(P,S)=e_3(P)-\tfrac14e_3(P/S)+\tfrac14\omega_3(P/S),\\
++\zeta(P,S)=\eta(P,S)-\tfrac{141}{62}\,\varpi(P,S).
+ \end{gather*}
+ For $g\in G_3$ put $g(P,S)=(g(P),g(S))$, where $g(S)$ is the set of the images of the blocks of $S$.
+ \end{definition}
+ 
++By Lemma~\ref{lem:D:reduction} below, $\eta$, $\varpi$ and $\zeta$ are the values $\unit H_5$, $\omega_5$ and $K_5$ of the top-blind partitions that belong to the configuration.
++
+ \begin{lemma}[Reduction to configurations]\label{lem:D:reduction}
+ \begin{enumerate}[nosep,label=\textup{(\roman*)}]
+-\item Let $Q$ be a pair-free partition of level 5 that is 2-blind for a plane $\pi$ with a top, and let $B\colon\F^3\to N_0$ be a linear bijection as in Lemma~\ref{lem:D:level3}. Let $P=P_\pi(Q)^B$. Let $S$ be the set of those blocks of $P$ that come from the top blocks of $Q$ if at least two of the three top blocks contain a sub-label of $\pi$, and $S=\varnothing$ otherwise. Then $(P,S)$ is a configuration, $P/S=R_\pi(Q)^B$, and
++\item Let $Q$ be a pair-free partition of level 5 that is 2-blind for a plane $\pi$ with a top, and let $\Lambda\colon\F^3\to N_0$ be a linear bijection as in Lemma~\ref{lem:D:level3}. Let $P=P_\pi(Q)^\Lambda$. Let $S$ be the set of those blocks of $P$ that come from the top blocks of $Q$ if at least two of the three top blocks contain a sub-label of $\pi$, and $S=\varnothing$ otherwise. Then $(P,S)$ is a configuration, $P/S=R_\pi(Q)^\Lambda$, and
+ \[
+-\unit\,H_5(Q)=\eta(P,S),\qquad\omega_5(Q)=\mathrm w(P,S),\qquad K_5(Q)=\varkappa(P,S).
++\unit\,H_5(Q)=\eta(P,S),\qquad\omega_5(Q)=\varpi(P,S),\qquad K_5(Q)=\zeta(P,S).
+ \]
+-\item For every configuration $(P,S)$ there is a pair-free top-blind partition $Q$ of level 5 with $\unit H_5(Q)=\eta(P,S)$, $\omega_5(Q)=\mathrm w(P,S)$ and $K_5(Q)=\varkappa(P,S)$.
+-\item For every configuration $(P,S)$ and every $g\in G_3$, $g(P,S)$ is a configuration with the same values $\eta$, $\mathrm w$, $\varkappa$.
++\item For every configuration $(P,S)$ there is a pair-free top-blind partition $Q$ of level 5 with $\unit H_5(Q)=\eta(P,S)$, $\omega_5(Q)=\varpi(P,S)$ and $K_5(Q)=\zeta(P,S)$.
++\item For every configuration $(P,S)$ and every $g\in G_3$, $g(P,S)$ is a configuration with the same values $\eta$, $\varpi$, $\zeta$.
+ \item Let $\mathcal P$ be a set of pair-free partitions of level 3 that contains at least one element of every $G_3$-orbit of pair-free partitions of level 3. Then
+ \begin{multline*}
+ \big\{\big(\unit H_5(Q),\,\omega_5(Q)\big):\ Q\text{ pair-free and top-blind of level 5}\big\}\\
+-=\big\{\big(\eta(P,S),\,\mathrm w(P,S)\big):\ (P,S)\text{ a configuration with }P\in\mathcal P\big\}.
++=\big\{\big(\eta(P,S),\,\varpi(P,S)\big):\ (P,S)\text{ a configuration with }P\in\mathcal P\big\}.
+ \end{multline*}
+ \end{enumerate}
+ \end{lemma}
+ \begin{proof}
+-(i) If a block of $P_\pi(Q)$ contained both labels of a sub-direction, so would a block of $Q$. As $\beta_B$ maps the two labels of a direction to the two labels of a direction, $P$ is pair-free. $S$ has $0$, $2$ or $3$ elements. If at most one top block contains a sub-label, $R_\pi(Q)=P_\pi(Q)$ and $P/S=P$; otherwise both $R_\pi(Q)^B$ and $P/S$ are $P$ with the blocks that come from the top blocks united. The three equations are Theorem~\ref{thm:O} with Lemma~\ref{lem:D:level3} and the definition of $K_5$ (Definition~\ref{def:K}).
++(i) If a block of $P_\pi(Q)$ contained both labels of a sub-direction, so would a block of $Q$. As $\iota_\Lambda$ maps the two labels of a direction to the two labels of a direction, $P$ is pair-free. $S$ has $0$, $2$ or $3$ elements. If at most one top block contains a sub-label, $R_\pi(Q)=P_\pi(Q)$ and $P/S=P$; otherwise both $R_\pi(Q)^\Lambda$ and $P/S$ are $P$ with the blocks that come from the top blocks united. The three equations are Theorem~\ref{thm:O} with Lemma~\ref{lem:D:level3} and the definition of $K_5$ (Definition~\ref{def:K}).
+ 
+-(ii) Take the plane $\pi_0$ with $p=0$, $u=(0,0,0,1,0)$, $v=(0,0,0,0,1)$. Then $N_0=\{(c,0,0):c\in\F^3\}$; let $B(c)=(c,0,0)$. Take the top $t_0$ of $\pi_0$ with the pairs of classes
++(ii) Take the plane $\pi_0$ with $p=0$, $u=(0,0,0,1,0)$, $v=(0,0,0,0,1)$. Then $N_0=\{(a',0,0):a'\in\F^3\}$; let $\Lambda(a')=(a',0,0)$. Take the top $t_0$ of $\pi_0$ with the pairs of classes
+ \[
+ \{(1,0,0),(0,1,0)\},\qquad\{(1,0,1),(1,1,0)\},\qquad\{(0,1,1),(1,1,1)\}
+ \]
+-(classes written as $(a\cdot u,a\cdot v,a\cdot p+b)$; the two classes of each pair have different types). Let $Y_0,\dots,Y_{s-1}$ be the blocks of $S$, $s\in\{0,2,3\}$, and $Y_i=\varnothing$ for $s\le i\le2$. Let $Q$ be the partition of level 5 with the following blocks: for $i=0,1,2$ the block $X_i$ that consists of the 16 labels of the $i$-th pair of $t_0$ and of the sub-labels $\beta_B(Y_i)$; and the sets $\beta_B(Y)$ for the blocks $Y$ of $P$ that are not in $S$. By construction $Q$ is 2-blind for $\pi_0$ with the top $t_0$, so it is top-blind. It is pair-free: the two labels of a class direction lie in the two classes of one type, which lie in different pairs of $t_0$ and so in different blocks $X_i$; the two labels of a sub-direction lie in different blocks because $P$ is pair-free. The trace of $Q$ is $\beta_B(P)$, so $P_{\pi_0}(Q)^B=P$, and the set that (i) attaches to $Q$ is $S$. Now (i) gives the values.
++(classes written as $(a\cdot u,a\cdot v,a\cdot p+b)$; the two classes of each pair have different types). Let $Y_0,\dots,Y_{s-1}$ be the blocks of $S$, $s\in\{0,2,3\}$, and $Y_i=\varnothing$ for $s\le i\le2$. Let $Q$ be the partition of level 5 with the following blocks: for $i=0,1,2$ the block $X_i$ that consists of the 16 labels of the $i$-th pair of $t_0$ and of the sub-labels $\iota_\Lambda(Y_i)$; and the sets $\iota_\Lambda(Y)$ for the blocks $Y$ of $P$ that are not in $S$. By construction $Q$ is 2-blind for $\pi_0$ with the top $t_0$, so it is top-blind. It is pair-free: the two labels of a class direction lie in the two classes of one type, which lie in different pairs of $t_0$ and so in different blocks $X_i$; the two labels of a sub-direction lie in different blocks because $P$ is pair-free. The trace of $Q$ is $\iota_\Lambda(P)$, so $P_{\pi_0}(Q)^\Lambda=P$, and the set that (i) attaches to $Q$ is $S$. Now (i) gives the values.
+ 
+ (iii) An element of $G_3$ maps the two labels of a direction to the two labels of a direction, so $g(P)$ is pair-free; $g(S)$ is a set of $|S|$ blocks of $g(P)$, and $g(P)/g(S)=g(P/S)$. $H_3$ and $\omega_3$ are invariant under $G_3$ (Lemma~\ref{lem:O}), hence so is $e_3=28(H_3-\frac14)$. So $e_3(g(P))=e_3(P)$, $e_3(g(P/S))=e_3(P/S)$ and $\omega_3(g(P/S))=\omega_3(P/S)$.
+ 
+ (iv) Let $Q$ be pair-free and top-blind. By (i) there is a configuration $(P,S)$ with the values of $Q$. Choose $g\in G_3$ with $g(P)\in\mathcal P$; by (iii) $g(P,S)$ is a configuration with the same values and with its first member in $\mathcal P$. The other inclusion is (ii).
+ \end{proof}
+ 
+-In part (i) a top-blind partition may be 2-blind with a top for several planes, and $B$ may be chosen in several ways. Each choice gives a configuration with the values of $Q$.
++In part (i) a top-blind partition may be 2-blind with a top for several planes, and $\Lambda$ may be chosen in several ways. Each choice gives a configuration with the values of $Q$.
+ 
+ \begin{provenance}
+ Definition~\ref{def:D:config} and Lemma~\ref{lem:D:reduction}: the structure agent, \file{structure/omega-lower-bound.md}, version 1, Section 3, paragraph ``The finite problem''. The source states the content of parts (i), (ii) and (iii) in one sentence each (for (ii): ``put the blocks of $S$ into different top blocks''; for (iii): the values ``are invariant under the group $G_3$ of level 3'', without a reference); the proofs are written out here, and (iii) is referred to Lemma~\ref{lem:O}. Verifier 2 restates (i) and (ii) in \file{verification2/omega-check.md}, Section 5, first sentences.
+@@ -261,61 +268,90 @@
+ \paragraph{What is computed for one configuration.}
+ 
+ \begin{lemma}[Evaluation by keep patterns]\label{lem:D:eval}
+-Let $P$ be a partition of level 3 with the blocks $Y_1,\dots,Y_k$. For $y\subseteq\{1,\dots,k\}$ let $V_y=\bigcup_{i\in y}Y_i$ and $\varphi_y=g^{V_y}_{\F^3}$, a function with 8 integer values, and put
++Let $P$ be a partition of level 3 with the blocks $Y_1,\dots,Y_k$. For a set $J\subseteq\{1,\dots,k\}$ let $V_J=\bigcup_{i\in J}Y_i$ and $\varphi_J=g^{V_J}_{\F^3}$, a function with 8 integer values, and put
+ \[
+-m(y)=\max_{c\in\F^3}\varphi_y(c),\qquad
+-o(y)=\min_{t\in\F^3\setminus\{0\}}\Big(\max_{c}\big(\varphi_y(c)+\varphi_y(c+t)\big)-\min_{c}\big(\varphi_y(c)+\varphi_y(c+t)\big)\Big).
++m(J)=\max_{x\in\F^3}\varphi_J(x),\qquad
++o(J)=\min_{w\in\F^3\setminus\{0\}}\Big(\max_{x}\big(\varphi_J(x)+\varphi_J(x+w)\big)-\min_{x}\big(\varphi_J(x)+\varphi_J(x+w)\big)\Big).
+ \]
+-Then $e_3(P)=2^{-k}\sum_ym(y)$ and $\omega_3(P)=2^{-k}\sum_y\frac14o(y)$, the sums over all $2^k$ subsets $y$. If $S$ is a set of $s\ge2$ blocks of $P$ and $\mathcal Y_S$ is the set of the $2^{k-s+1}$ subsets $y$ that contain all blocks of $S$ or none, then\reform{7}
++Then $e_3(P)=2^{-k}\sum_Jm(J)$ and $\omega_3(P)=2^{-k}\sum_J\frac14o(J)$, the sums over all $2^k$ sets $J$. If $S$ is a set of $s\ge2$ blocks of $P$ and $\mathcal J_S$ is the set of the $2^{k-s+1}$ sets $J$ that contain the numbers of all blocks of $S$ or of none, then\reform{7}
+ \[
+-e_3(P/S)=2^{-(k-s+1)}\sum_{y\in\mathcal Y_S}m(y),\qquad\omega_3(P/S)=2^{-(k-s+1)}\sum_{y\in\mathcal Y_S}\tfrac14\,o(y).
++e_3(P/S)=2^{-(k-s+1)}\sum_{J\in\mathcal J_S}m(J),\qquad\omega_3(P/S)=2^{-(k-s+1)}\sum_{J\in\mathcal J_S}\tfrac14\,o(J).
+ \]
+ \end{lemma}
+ \begin{proof}
+-The kept sets of $P$ are the sets $V_y$, each with probability $2^{-k}$. The partition $P/S$ has $k-s+1$ blocks, and its kept sets are the sets $V_y$ with $y\in\mathcal Y_S$, each with probability $2^{-(k-s+1)}$. For a hyperplane $T_t$ of level 3 with normal $t$ and a kept set $V$ with $\varphi=g^V_{\F^3}$,
++The kept sets of $P$ are the sets $V_J$, each with probability $2^{-k}$. The partition $P/S$ has $k-s+1$ blocks, and its kept sets are the sets $V_J$ with $J\in\mathcal J_S$, each with probability $2^{-(k-s+1)}$. For a hyperplane $T_w$ of level 3 with normal $w$ and a kept set $V$ with $\varphi=g^V_{\F^3}$,
+ \[
+-g^V_{T_t\cup\{0\}}(c)=\sum_{a\ne0}f_V(a)(-1)^{a\cdot c}\,\tfrac12\big(1+(-1)^{a\cdot t}\big)=\tfrac12\big(\varphi(c)+\varphi(c+t)\big),
++g^V_{T_w\cup\{0\}}(x)=\sum_{a\ne0}f_V(a)(-1)^{a\cdot x}\,\tfrac12\big(1+(-1)^{a\cdot w}\big)=\tfrac12\big(\varphi(x)+\varphi(x+w)\big),
+ \]
+-so $\osc_{T_t}(V)=\frac14\big(\max_c(\varphi(c)+\varphi(c+t))-\min_c(\varphi(c)+\varphi(c+t))\big)$, and the minimum over the 7 hyperplanes is $\frac14o(y)$ for $V=V_y$. The formulas now are Definitions~\ref{def:D:level3} and~\ref{def:omega}.
++so $\osc_{T_w}(V)=\frac14\big(\max_x(\varphi(x)+\varphi(x+w))-\min_x(\varphi(x)+\varphi(x+w))\big)$, and the minimum over the 7 hyperplanes is $\frac14o(J)$ for $V=V_J$. The formulas now are Definitions~\ref{def:D:level3} and~\ref{def:omega}.
+ \end{proof}
+ 
+-All numbers $m(y)$ and $o(y)$ are integers, and $k\le14$. So for every configuration $(P,S)$ the three numbers
++All numbers $m(J)$ and $o(J)$ are integers, and $k\le14$. So for every configuration $(P,S)$ the three numbers
+ \begin{equation}\label{eq:D:ints}
+-E_P=2^{14}e_3(P),\qquad E=2^{14}e_3(P/S),\qquad\Omega_3=2^{16}\omega_3(P/S)
++I_1=2^{14}e_3(P),\qquad I_2=2^{14}e_3(P/S),\qquad I_3=2^{16}\omega_3(P/S)
+ \end{equation}
+-are integers, and with $\mathsf W=16E_P-4E+\Omega_3$ the values of Definition~\ref{def:D:config} are
++are integers, and with the integer $I_4=16I_1-4I_2+I_3$ the values of Definition~\ref{def:D:config} are
+ \begin{equation}\label{eq:D:vals}
+-\mathrm w(P,S)=\frac{\mathsf W}{2^{18}},\qquad\eta(P,S)=\frac{144480}{31}+\frac{840}{31}\cdot\frac{E}{2^{14}},\qquad\varkappa(P,S)=\frac{144480}{31}+\frac{26880\,E-141\,\mathsf W}{62\cdot2^{18}}.
++\varpi(P,S)=\frac{I_4}{2^{18}},\qquad\eta(P,S)=\frac{144480}{31}+\frac{840}{31}\cdot\frac{I_2}{2^{14}},\qquad\zeta(P,S)=\frac{144480}{31}+\frac{26880\,I_2-141\,I_4}{62\cdot2^{18}}.
+ \end{equation}
+-The pair $(E,\mathsf W)$ determines the pair $(\eta,\mathrm w)$ and conversely.
++The pair $(I_2,I_4)$ determines the pair $(\eta,\varpi)$ and conversely.
+ 
+ \paragraph{Which configurations are enumerated.}
+ 
+-A partition of level 3 is written as the string $c_0c_1\dots c_{13}$ of the block numbers of the 14 labels in the order of their indices, with the blocks numbered $0,1,2,\dots$ in the order of their first label (so $c_0=0$ and $c_i\le1+\max_{j<i}c_j$). This is the block string of Definition~\ref{def:node} in a normal form; every partition has exactly one such string. The partition is pair-free if and only if $c_{2j}\ne c_{2j+1}$ for $j=0,\dots,6$.
++A partition of level 3 is written as the string $c_0c_1\dots c_{13}$ of the block numbers of the 14 labels in the order of their indices, with the blocks numbered $0,1,2,\dots$ in the order of their first label (so $c_0=0$ and $c_i\le1+\max_{i'<i}c_{i'}$). This is the block string of Definition~\ref{def:node} in a normal form; every partition has exactly one such string, and different partitions have different strings. The partition is pair-free if and only if $c_{2i}\ne c_{2i+1}$ for $i=0,\dots,6$. In this paragraph a label of level 3 is named by its index in $\{0,\dots,13\}$, and $g(r)$ is the index of the image of the label with the index $r$.
+ 
+ \begin{definition}[Canonical partitions]\label{def:D:canon}
+ A pair-free partition $P$ of level 3 is \emph{canonical} if its string is the lexicographically smallest among the strings of the 2688 partitions $g(P)$, $g\in G_3$. Let $\mathcal P_{\mathrm{can}}$ be the set of the canonical pair-free partitions of level 3, and $\mathcal C$ the set of the configurations $(P,S)$ with $P\in\mathcal P_{\mathrm{can}}$.
+ \end{definition}
+ 
+-Every $G_3$-orbit of pair-free partitions of level 3 contains exactly one canonical partition. So Lemma~\ref{lem:D:reduction}\,(iv) applies with $\mathcal P=\mathcal P_{\mathrm{can}}$. A canonical partition with $k$ blocks belongs to $1+\binom k2+\binom k3$ configurations.
++Every $G_3$-orbit of pair-free partitions of level 3 contains exactly one canonical partition, because the 2688 partitions $g(P)$ are the orbit of $P$ and different partitions have different strings. So Lemma~\ref{lem:D:reduction}\,(iv) applies with $\mathcal P=\mathcal P_{\mathrm{can}}$. A canonical partition with $k$ blocks belongs to $1+\binom k2+\binom k3$ configurations.
+ 
+ \emph{The enumeration} consists of the following four steps.
+ \begin{enumerate}[nosep,label=\textup{(E\arabic*)}]
+-\item List $\mathcal P_{\mathrm{can}}$: generate the strings $c_0\dots c_{13}$ with $c_0=0$, $c_i\le1+\max_{j<i}c_j$ and $c_{2j}\ne c_{2j+1}$, and keep those that are not larger than the string of any of their 2688 images.
++\item List $\mathcal P_{\mathrm{can}}$ by a search over prefixes.\reform{11} A \emph{prefix} of length $j$, $1\le j\le14$, is a string $c_0\dots c_{j-1}$ with $c_0=0$, $c_i\le1+\max_{i'<i}c_{i'}$, and $c_{2i}\ne c_{2i+1}$ whenever $2i+1<j$; it says in which blocks the labels $0,\dots,j-1$ lie. The search starts with the prefix $0$ of length 1. A prefix of length $j<14$ is extended by each character $c_j$ that gives a prefix of length $j+1$. Every prefix of length $j\ge2$, the complete strings ($j=14$) included, is first submitted to the following test; if the test abandons it, it is not extended and not listed. The complete strings that are not abandoned are listed.
++
++\emph{The test.} For $g\in G_3$ let $L$ be the largest number such that the labels $g^{-1}(0),\dots,g^{-1}(L-1)$ all have an index below $j$. (Then $L\le j$, because these are $L$ different labels.) For $r<L$ let $d_r$ be the number, in the order of first occurrence along $r'=0,1,\dots,r$, of the block of the prefix that contains $g^{-1}(r)$: so $d_0=0$; $d_r=d_{r'}$ if $g^{-1}(r)$ lies in the block of $g^{-1}(r')$ for some $r'<r$; and $d_r=1+\max_{r'<r}d_{r'}$ otherwise. The prefix is \emph{abandoned} if for some $g\in G_3$ the string $d_0\dots d_{L-1}$ is lexicographically smaller than $c_0\dots c_{L-1}$.
+ \item For every $P\in\mathcal P_{\mathrm{can}}$ form all sets $S$ of $0$, $2$ or $3$ blocks.
+-\item For every configuration $(P,S)\in\mathcal C$ compute the integers $E$ and $\mathsf W$ of \eqref{eq:D:ints}, \eqref{eq:D:vals} by Lemma~\ref{lem:D:eval} (for $S=\varnothing$: $E=E_P$ and the sums over all $y$).
+-\item Collect the different pairs $(E,\mathsf W)$, each with the number of configurations of $\mathcal C$ that have it, and with one of these configurations as an example.
++\item For every configuration $(P,S)\in\mathcal C$ compute the integers $I_2$ and $I_4$ of \eqref{eq:D:ints}, \eqref{eq:D:vals} by Lemma~\ref{lem:D:eval} (for $S=\varnothing$: $I_2=I_1$ and the sums over all $J$).
++\item Collect the different pairs $(I_2,I_4)$, each with the number of configurations of $\mathcal C$ that have it, and with one of these configurations as an example.
++\end{enumerate}
++
++\begin{lemma}[The search of \textup{(E1)} lists exactly the canonical partitions]\label{lem:D:cut}
++\begin{enumerate}[nosep,label=\textup{(\roman*)}]
++\item Let $c_0\dots c_{j-1}$ be a prefix, $g\in G_3$, and $L$, $d_0,\dots,d_{L-1}$ as in the test of \textup{(E1)}. For every partition $P'$ of level 3 whose string begins with the prefix, the string of $g(P')$ begins with $d_0\dots d_{L-1}$.
++\item If a prefix is abandoned, no partition whose string begins with it is canonical.
++\item A complete string is abandoned if and only if its partition is not canonical.
+ \end{enumerate}
+-The statements of Computation~\ref{prop:O2} are then read from the table of (E4) by exact rational arithmetic with \eqref{eq:D:vals}.
++Hence the strings listed by \textup{(E1)} are exactly the strings of the elements of $\mathcal P_{\mathrm{can}}$.
++\end{lemma}
++\begin{proof}
++(i) The blocks of $g(P')$ are the images of the blocks of $P'$. So two labels $r,r'$ lie in one block of $g(P')$ if and only if $g^{-1}(r)$ and $g^{-1}(r')$ lie in one block of $P'$. By the definition of the string, the character of the string of $g(P')$ at the position $0$ is $0$; the character at a position $r\ge1$ is the character at a position $r'<r$ if the labels $r$ and $r'$ lie in one block of $g(P')$, and it is $1$ plus the largest earlier character if there is no such $r'$. For $r<L$ the labels $g^{-1}(0),\dots,g^{-1}(r)$ have indices below $j$, so the prefix says which of them lie in one block of $P'$. Hence the characters at the positions $0,\dots,L-1$ are $d_0,\dots,d_{L-1}$.
++
++(ii) Let the prefix be abandoned because of $g$, and let the string of $P'$ begin with the prefix. As $L\le j$, the string of $P'$ begins with $c_0\dots c_{L-1}$, and by (i) the string of $g(P')$ begins with $d_0\dots d_{L-1}$, which is lexicographically smaller. So the string of $g(P')$ is smaller than the string of $P'$, and $P'$ is not canonical.
++
++(iii) For $j=14$ we have $L=14$ for every $g$, and by (i) $d_0\dots d_{13}$ is the string of $g(P')$, where $P'$ is the partition of the complete string. So the string is abandoned if and only if some $g(P')$ has a smaller string.
++
++Now let $P'$ be canonical. Every beginning of its string is a prefix. None of them is abandoned, by (ii), and the complete string is not abandoned, by (iii). So the search reaches the string of $P'$ and lists it. Conversely a listed string is a complete string that is not abandoned; its partition is pair-free by the condition $c_{2i}\ne c_{2i+1}$ and canonical by (iii).
++\end{proof}
++
++The four steps give the statements of Computation~\ref{prop:O2} as follows. The first sentence of statement (1) is not an output of the enumeration; it is proven in Remark~\ref{rem:D:bell}. The second sentence of statement (1) is the length of the list of (E1). Statement (2) is the number of the sets formed in (E2). Statements (3), (4) and (5) are read from the table of (E4) by exact rational arithmetic with \eqref{eq:D:vals}.
++
++\begin{remark}[The number of the pair-free partitions of level 3, without a program]\label{rem:D:bell}
++The number of the partitions of a set of 14 elements in which none of 7 given disjoint pairs lies in one block is $\sum_{j=0}^7(-1)^j\binom7jB_{14-j}$ by inclusion and exclusion, where $B_m$ is the number of the partitions of a set of $m$ elements: the partitions in which $j$ given pairs lie in one block each correspond to the partitions of the set of $14-j$ elements in which each of these pairs is one element. The numbers $B_m$ follow from $B_0=1$ and $B_{m+1}=\sum_{i=0}^m\binom miB_i$; this gives $B_7,\dots,B_{14}=877$, $4140$, $21147$, $115975$, $678570$, $4213597$, $27644437$, $190899322$. The sum is
++\begin{multline*}
++190899322-7\cdot27644437+21\cdot4213597-35\cdot678570\\
+++35\cdot115975-21\cdot21147+7\cdot4140-877=65{,}766{,}991.
++\end{multline*}
++\end{remark}
+ 
+ \begin{computation}[Proposition O2]\label{prop:O2}
+-Let $\mathcal P_{\mathrm{can}}$ and $\mathcal C$ be as in Definition~\ref{def:D:canon}, and $\eta$, $\mathrm w$, $\varkappa$ as in Definition~\ref{def:D:config}.\reform{8}
++Let $\mathcal P_{\mathrm{can}}$ and $\mathcal C$ be as in Definition~\ref{def:D:canon}, and $\eta$, $\varpi$, $\zeta$ as in Definition~\ref{def:D:config}.\reform{8}
+ \begin{enumerate}[nosep,label=\textup{(\arabic*)}]
+-\item There are $65{,}766{,}991$ pair-free partitions of level 3. They form $27{,}329$ orbits under $G_3$, that is $|\mathcal P_{\mathrm{can}}|=27{,}329$.
++\item There are $65{,}766{,}991$ pair-free partitions of level 3 (Remark~\ref{rem:D:bell}; this number needs no program). They form $27{,}329$ orbits under $G_3$, that is $|\mathcal P_{\mathrm{can}}|=27{,}329$.
+ \item $|\mathcal C|=1{,}456{,}597$.
+-\item The pairs $\big(\eta(P,S),\mathrm w(P,S)\big)$, $(P,S)\in\mathcal C$, take exactly $1{,}940$ different values.
+-\item The largest value of $\varkappa$ on $\mathcal C$ is $M=\frac{2351283}{496}$; it is taken with $\mathrm w=\frac{17}8$ and $\eta=\frac{147105}{31}$.
+-\item For a rational number $t<M$ put $\mathrm w_{\min}(t)=\min\{\mathrm w(P,S):\ (P,S)\in\mathcal C,\ \varkappa(P,S)>t\}$. Then $\mathrm w_{\min}(t)$ is the number in Table~\ref{tab:D:frontier}, and in each of its seven ranges the minimum is taken by a configuration with the values $\varkappa$ and $\eta$ of the last two columns.
++\item The pairs $\big(\eta(P,S),\varpi(P,S)\big)$, $(P,S)\in\mathcal C$, take exactly $1{,}940$ different values.
++\item The largest value of $\zeta$ on $\mathcal C$ is $M=\frac{2351283}{496}$; it is taken with $\varpi=\frac{17}8$ and $\eta=\frac{147105}{31}$.
++\item For a real number $\theta<M$ put $\varpi_{\min}(\theta)=\min\{\varpi(P,S):\ (P,S)\in\mathcal C,\ \zeta(P,S)>\theta\}$. Then $\varpi_{\min}(\theta)$ is the number in Table~\ref{tab:D:frontier}, and in each of its seven ranges the minimum is taken by a configuration with the values $\zeta$ and $\eta$ of the last two columns.
+ \end{enumerate}
+ \end{computation}
+ 
+@@ -324,22 +360,22 @@
+ \renewcommand{\arraystretch}{1.25}
+ \begin{tabular}{@{}lccc@{}}
+ \toprule
+-range of $t$&$\mathrm w_{\min}(t)$&taken at $\varkappa=$&with $\eta=$\\
++range of $\theta$&$\varpi_{\min}(\theta)$&taken at $\zeta=$&with $\eta=$\\
+ \midrule
+-$\frac{18803685}{3968}\le t<\frac{2351283}{496}$&$\frac{17}8$&$\frac{2351283}{496}=4740.4899$&$\frac{147105}{31}=4745.3226$\\
+-$\frac{146859}{31}\le t<\frac{18803685}{3968}$&$\frac{135}{64}$&$\frac{18803685}{3968}=4738.8319$&$\frac{294105}{62}=4743.6290$\\
+-$\frac{4692909}{992}\le t<\frac{146859}{31}$&$2$&$\frac{146859}{31}=4737.3871$&$\frac{147000}{31}=4741.9355$\\
+-$\frac{18758619}{3968}\le t<\frac{4692909}{992}$&$\frac{31}{16}$&$\frac{4692909}{992}=4730.7550$&$\frac{146790}{31}=4735.1613$\\
+-$\frac{4686471}{992}\le t<\frac{18758619}{3968}$&$\frac{121}{64}$&$\frac{18758619}{3968}=4727.4745$&$\frac{146685}{31}=4731.7742$\\
+-$\frac{4673313}{992}\le t<\frac{4686471}{992}$&$\frac{29}{16}$&$\frac{4686471}{992}=4724.2651$&$\frac{146580}{31}=4728.3871$\\
+-$t<\frac{4673313}{992}$&$\frac{27}{16}$&$\frac{4673313}{992}=4711.0010$&$\frac{146160}{31}=4714.8387$\\
++$\frac{18803685}{3968}\le\theta<\frac{2351283}{496}$&$\frac{17}8$&$\frac{2351283}{496}=4740.4899$&$\frac{147105}{31}=4745.3226$\\
++$\frac{146859}{31}\le\theta<\frac{18803685}{3968}$&$\frac{135}{64}$&$\frac{18803685}{3968}=4738.8319$&$\frac{294105}{62}=4743.6290$\\
++$\frac{4692909}{992}\le\theta<\frac{146859}{31}$&$2$&$\frac{146859}{31}=4737.3871$&$\frac{147000}{31}=4741.9355$\\
++$\frac{18758619}{3968}\le\theta<\frac{4692909}{992}$&$\frac{31}{16}$&$\frac{4692909}{992}=4730.7550$&$\frac{146790}{31}=4735.1613$\\
++$\frac{4686471}{992}\le\theta<\frac{18758619}{3968}$&$\frac{121}{64}$&$\frac{18758619}{3968}=4727.4745$&$\frac{146685}{31}=4731.7742$\\
++$\frac{4673313}{992}\le\theta<\frac{4686471}{992}$&$\frac{29}{16}$&$\frac{4686471}{992}=4724.2651$&$\frac{146580}{31}=4728.3871$\\
++$\theta<\frac{4673313}{992}$&$\frac{27}{16}$&$\frac{4673313}{992}=4711.0010$&$\frac{146160}{31}=4714.8387$\\
+ \bottomrule
+ \end{tabular}
+-\caption{The smallest value of $\mathrm w$ among the configurations of $\mathcal C$ with $\varkappa>t$ (Computation~\ref{prop:O2}\,(5)). The decimals are the fractions rounded to nearest and are for reading only.}\label{tab:D:frontier}
++\caption{The smallest value of $\varpi$ among the configurations of $\mathcal C$ with $\zeta>\theta$ (Computation~\ref{prop:O2}\,(5)). The decimals are the fractions rounded to nearest and are for reading only.}\label{tab:D:frontier}
+ \end{table}
+ 
+ \begin{example}[One configuration for each row of Table~\ref{tab:D:frontier}]\label{ex:D:seven}
+-Table~\ref{tab:D:examples} gives a configuration $(P,S)\in\mathcal C$ for each row of Table~\ref{tab:D:frontier}: the string of $P$ and the numbers of the blocks of $S$. The last three columns are the numbers that enter $\mathrm w=e_3(P)-\frac14e_3(P/S)+\frac14\omega_3(P/S)$ and $\eta=\frac{144480+840e_3(P/S)}{31}$. For instance, in the sixth line $\mathrm w=\frac{19}8-\frac58+\frac1{16}=\frac{29}{16}$, $\eta=\frac{144480+2100}{31}=\frac{146580}{31}$ and $\varkappa=\frac{146580}{31}-\frac{141}{62}\cdot\frac{29}{16}=\frac{4690560-4089}{992}=\frac{4686471}{992}$. In the last line $\eta=\frac{144480+1680}{31}=\frac{146160}{31}$ and $\varkappa=\frac{4677120-3807}{992}=\frac{4673313}{992}$. In six of the seven lines $e_3(P)<e_3(P/S)$ (Remark~\ref{rem:D:monotone}).
++Table~\ref{tab:D:examples} gives a configuration $(P,S)\in\mathcal C$ for each row of Table~\ref{tab:D:frontier}: the string of $P$ and the numbers of the blocks of $S$. The last three columns are the numbers that enter $\varpi=e_3(P)-\frac14e_3(P/S)+\frac14\omega_3(P/S)$ and $\eta=\frac{144480+840e_3(P/S)}{31}$. For instance, in the sixth line $\varpi=\frac{19}8-\frac58+\frac1{16}=\frac{29}{16}$, $\eta=\frac{144480+2100}{31}=\frac{146580}{31}$ and $\zeta=\frac{146580}{31}-\frac{141}{62}\cdot\frac{29}{16}=\frac{4690560-4089}{992}=\frac{4686471}{992}$. In the last line $\eta=\frac{144480+1680}{31}=\frac{146160}{31}$ and $\zeta=\frac{4677120-3807}{992}=\frac{4673313}{992}$. In six of the seven lines $e_3(P)<e_3(P/S)$ (Remark~\ref{rem:D:monotone}).
+ \end{example}
+ 
+ \begin{table}[ht]
+@@ -347,7 +383,7 @@
+ \renewcommand{\arraystretch}{1.2}
+ \begin{tabular}{@{}cllccc@{}}
+ \toprule
+-$\mathrm w$&string of $P$&$S$&$e_3(P)$&$e_3(P/S)$&$\omega_3(P/S)$\\
++$\varpi$&string of $P$&$S$&$e_3(P)$&$e_3(P/S)$&$\omega_3(P/S)$\\
+ \midrule
+ $\frac{17}8$&\texttt{01010203141403}&$\{3,4\}$&$\frac{45}{16}$&$\frac{25}8$&$\frac38$\\
+ $\frac{135}{64}$&\texttt{01021304536405}&$\{2,3,4\}$&$\frac{177}{64}$&$\frac{49}{16}$&$\frac7{16}$\\
+@@ -361,38 +397,36 @@
+ \caption{Example configurations for the seven rows of Table~\ref{tab:D:frontier}, in the same order. The character at the index $2(a-1)+b$ of the string is the number of the block of the label $(a,b)$ of level 3.}\label{tab:D:examples}
+ \end{table}
+ 
+-\begin{remark}[The first number of Computation~\ref{prop:O2}\,(1) without a program]\label{rem:D:bell}
+-The number of the partitions of a set of 14 elements in which none of 7 given disjoint pairs lies in one block is $\sum_{j=0}^7(-1)^j\binom7jB_{14-j}$ by inclusion and exclusion, where $B_m$ is the number of partitions of a set of $m$ elements: the partitions in which $j$ given pairs lie in one block each correspond to the partitions of the set of $14-j$ elements in which each of these pairs is one element. With $B_7,\dots,B_{14}=877,\ 4140,\ 21147,\ 115975,\ 678570,\ 4213597,\ 27644437,\ 190899322$ the sum is $65{,}766{,}991$.
+-\end{remark}
+-
+ \begin{provenance}
+-Computation~\ref{prop:O2}: the structure agent, \file{structure/omega-lower-bound.md}, version 1 (2026-11-12), Section 3 (``Proposition O2 [computed, exact, exhaustive]''), with the checks of its Section 4 and the files of its Section 6. Producing program: \file{omres.cpp}, mode \texttt{enum}, in \file{structure/omega-lower-bound.zip} (compiled with \texttt{g++ -O2 -fopenmp}; the source states a running time of about 1 second). Its output: \file{pairs.txt}, 1{,}940 lines with the five columns $E$, $\mathsf W$, number of configurations of $\mathcal C$ with this pair, the set $S$ of the example as a bit mask of block numbers, the string of the example $P$ (numbers separated by commas); log \file{logs_enum.txt}. Table~\ref{tab:D:frontier} is computed from \file{pairs.txt} by the script \file{frontier.py} of the same archive with exact fractions (log \file{logs_frontier.txt}); the source prints the last column as decimals, the fractions are those of \eqref{eq:D:vals}. The examples of Table~\ref{tab:D:examples} are the seven examples of \file{logs_frontier.txt} (the source prints three of them in its text); the last three columns of Table~\ref{tab:D:examples} are not in the source and were computed for this appendix (notes of this appendix, list (e)). Checking program, written separately: \file{tbomega.cpp} of Verifier 2 in \file{verification2/omega-check-code.zip}, output \file{tb_pairs.txt}, report \file{verification2/omega-check.md}, version 2 (2026-11-12), Sections 5 and 6, verdict ``VERIFIED (computed (exact), own program; all counts and all 1,940 value pairs agree)''. Remark~\ref{rem:D:bell}: check 1 of Section 4 of the source. Details of both programs and of their checks: Section~\ref{sec:D:trust}; sha256: Table~\ref{tab:D:files}. The source contains further computed statements that this paper does not use and that are not repeated here (the list of the nine value pairs with $K_5>4724$ and $\omega_5<2$; the minimum of $\omega_5$ on single levels of $H_5$).
++Computation~\ref{prop:O2}: the structure agent, \file{structure/omega-lower-bound.md}, version 1 (2026-11-12), Section 3 (``Proposition O2 [computed, exact, exhaustive]''), with the checks of its Section 4 and the files of its Section 6. Producing program: \file{omres.cpp}, mode \texttt{enum}, in \file{structure/omega-lower-bound.zip} (compiled with \texttt{g++ -O2 -fopenmp}; the source states a running time of about 1 second). Its output: \file{pairs.txt}, 1{,}940 lines with the five columns $I_2$, $I_4$, number of configurations of $\mathcal C$ with this pair, the set $S$ of the example as a bit mask of block numbers, the string of the example $P$ (numbers separated by commas); log \file{logs_enum.txt}. Table~\ref{tab:D:frontier} is computed from \file{pairs.txt} by the script \file{frontier.py} of the same archive with exact fractions (log \file{logs_frontier.txt}); the source prints the last column as decimals, the fractions are those of \eqref{eq:D:vals}. The source writes $t$ for the threshold $\theta$ and $w(t)$ for $\varpi_{\min}(\theta)$. The examples of Table~\ref{tab:D:examples} are the seven examples of \file{logs_frontier.txt} (the source prints three of them in its text); the last three columns of Table~\ref{tab:D:examples} are not in the source and were computed for this appendix (notes of this appendix, list (e)). Checking program, written separately: \file{tbomega.cpp} of Verifier 2 in \file{verification2/omega-check-code.zip}, output \file{tb_pairs.txt}, report \file{verification2/omega-check.md}, version 2 (2026-11-12), Sections 5 and 6, verdict ``VERIFIED (computed (exact), own program; all counts and all 1,940 value pairs agree)''.
++
++Lemma~\ref{lem:D:eval} and the formulas \eqref{eq:D:ints}, \eqref{eq:D:vals}: step (6) of Section 2 of the source (the hyperplane function as the average of two translates); its Section 4, last paragraph (all kept sets, integers only); the head comment of \file{omres.cpp}, where the four integers are called \texttt{eP}, \texttt{eR}, \texttt{wR4} and \texttt{W18}; the report, Section 5. The proof of Lemma~\ref{lem:D:eval} is written for this paper. Definition~\ref{def:D:canon} and the steps (E1) to (E4): Section 3 and check 1 of Section 4 of the source. The source describes the cut of (E1) in one sentence (``a prefix is cut only when some image has a smaller determined prefix''); the exact form of the test is taken from the function \texttt{check} of \file{omres.cpp}, and the statement and the proof of Lemma~\ref{lem:D:cut} are written for this paper. Remark~\ref{rem:D:bell}: check 1 of Section 4 of the source; the Bell numbers and the sum are written out here. Details of both programs and of their checks: Section~\ref{sec:D:trust}; sha256: Table~\ref{tab:D:files}. The source contains further computed statements that this paper does not use and that are not repeated here (the list of the nine value pairs with $K_5>4724$ and $\omega_5<2$; the minimum of $\omega_5$ on single levels of $H_5$).
+ \end{provenance}
+ 
+ \subsection{What the enumeration proves, what is assumed, and the evidence}\label{sec:D:trust}
+ 
+ \paragraph{(a) What the enumeration proves if it is complete and correct.}
+-Theorem~\ref{thm:O} and Lemma~\ref{lem:D:reduction} are proven above without any computation. By Lemma~\ref{lem:D:reduction}\,(iv) with $\mathcal P=\mathcal P_{\mathrm{can}}$, the pairs $(\unit H_5(Q),\omega_5(Q))$ of the pair-free top-blind partitions $Q$ of level 5 are exactly the pairs $(\eta,\mathrm w)$ of the configurations in the finite set $\mathcal C$. The steps (E1) to (E4) are a finite computation in integers. By Lemma~\ref{lem:D:eval} and the formulas \eqref{eq:D:ints}, \eqref{eq:D:vals}, an execution of these steps without error gives the exact set of the pairs $(\eta,\mathrm w)$ over $\mathcal C$ and the counts. The five statements of Computation~\ref{prop:O2} are statements about this set and these counts, so such an execution decides them. If they hold, Corollary~\ref{cor:O3} follows by the proof given in Section~\ref{sec:D:cor}, which uses Theorem~\ref{thm:O}, Lemma~\ref{lem:D:reduction} and nothing else. The part of Corollary~\ref{cor:O3} that this paper uses needs only one consequence of Computation~\ref{prop:O2}\,(5), the sixth row of Table~\ref{tab:D:frontier}:
++Theorem~\ref{thm:O} and Lemma~\ref{lem:D:reduction} are proven above without any computation. By Lemma~\ref{lem:D:reduction}\,(iv) with $\mathcal P=\mathcal P_{\mathrm{can}}$, the pairs $(\unit H_5(Q),\omega_5(Q))$ of the pair-free top-blind partitions $Q$ of level 5 are exactly the pairs $(\eta,\varpi)$ of the configurations in the finite set $\mathcal C$. The steps (E1) to (E4) are a finite computation in integers. By Lemma~\ref{lem:D:cut} the list of (E1) is $\mathcal P_{\mathrm{can}}$. By Lemma~\ref{lem:D:eval} and the formulas \eqref{eq:D:ints}, \eqref{eq:D:vals}, an execution of the four steps without error gives the exact set of the pairs $(\eta,\varpi)$ over $\mathcal C$ and the counts. So such an execution decides the second sentence of statement (1) and the statements (2) to (5) of Computation~\ref{prop:O2}; the first sentence of statement (1) is Remark~\ref{rem:D:bell}. If the statements hold, Corollary~\ref{cor:O3} follows by the proof given in Section~\ref{sec:D:cor}, which uses Theorem~\ref{thm:O}, Lemma~\ref{lem:D:reduction} and nothing else. The part of Corollary~\ref{cor:O3} that this paper uses needs only one consequence of Computation~\ref{prop:O2}\,(5), the sixth row of Table~\ref{tab:D:frontier}:
+ \begin{equation}\label{eq:D:star}
+-\text{every configuration }(P,S)\in\mathcal C\text{ with }\varkappa(P,S)>\tfrac{4673313}{992}\text{ has }\mathrm w(P,S)\ge\tfrac{29}{16}.
++\text{every configuration }(P,S)\in\mathcal C\text{ with }\zeta(P,S)>\tfrac{4673313}{992}\text{ has }\varpi(P,S)\ge\tfrac{29}{16}.
+ \end{equation}
+ 
+ \paragraph{(b) The assumption.}
+-Computation~\ref{prop:O2} is the output of a program and is not proven on paper. It is used under this assumption: \emph{the program \file{omres.cpp} in its mode \texttt{enum} is an implementation of the enumeration \textup{(E1)} to \textup{(E4)}, and the machine ran it without error.} In detail: its list of canonical partitions is $\mathcal P_{\mathrm{can}}$; for each of them it forms every set $S$ of $0$, $2$ or $3$ blocks; the two integers that it computes for $(P,S)$ are $E$ and $\mathsf W$; its table contains every pair that occurs; and the script \file{frontier.py} reads Table~\ref{tab:D:frontier} from that table correctly.
++Computation~\ref{prop:O2} is the output of a program and is not proven on paper. It is used under this assumption: \emph{the program \file{omres.cpp} in its mode \texttt{enum} is an implementation of the enumeration \textup{(E1)} to \textup{(E4)}, and the machine ran it without error.} In detail: its search over prefixes uses the test of (E1) and no other cut; for each listed partition it forms every set $S$ of $0$, $2$ or $3$ blocks; the two integers that it computes for $(P,S)$ are $I_2$ and $I_4$; its table contains every pair that occurs, with the right count; and the script \file{frontier.py} reads Table~\ref{tab:D:frontier} from that table correctly. That the test of (E1) loses no canonical partition is not part of the assumption; it is Lemma~\ref{lem:D:cut}. What remains part of the assumption on this point is that the function \texttt{check} of the program carries out the test as it is stated in (E1).
+ 
+ \paragraph{(c) The evidence for (b).}
+-This part reports what two internal documents say; it is provenance, and it names their files (Table~\ref{tab:D:files}). Here ``the source'' is the note of the structure agent and ``the report'' is the report of Verifier 2.
++This part reports what two internal documents say; it is provenance, and it names their files (Table~\ref{tab:D:files}). Here ``the source'' is the note of the structure agent and ``the report'' is the report of Verifier 2. Sentences that are not taken from these two documents are marked as remarks of this paper.
+ 
+ \emph{The producing agent's checks} (Section 4 of the source; all with the structure agent's own programs).
+ \begin{enumerate}[nosep]
+-\item Completeness of the list of orbits. For each canonical partition the program counts the group elements that fix it. The sum of the orbit sizes $2688/|\mathrm{Stab}(P)|$ over the $27{,}329$ canonical partitions is $65{,}766{,}991$. This is the number of all pair-free partitions as counted by the same program without symmetry (mode \texttt{count}), and it is the value of Remark~\ref{rem:D:bell}. (Different canonical partitions lie in different orbits. So if the canonical test and the stabiliser counts are right, the orbits of the listed partitions are disjoint and fill the set of all pair-free partitions.) The search for the canonical strings cuts a prefix only when some image has a smaller prefix that is already determined.
++\item Completeness of the list of orbits. The sum of the orbit sizes $2688/|\mathrm{Stab}(P)|$ over the $27{,}329$ canonical partitions is $65{,}766{,}991$. This is the number of all pair-free partitions as counted by the same program without symmetry (mode \texttt{count}), and it is the value of Remark~\ref{rem:D:bell}. The source adds that a prefix is cut only when some image has a smaller prefix that is already determined. (Remarks of this paper. The program text counts, in the test of a complete string, the group elements whose image has the same string; this is $|\mathrm{Stab}(P)|$. Different canonical partitions lie in different orbits. So if the canonical test and the stabiliser counts are right, the orbits of the listed partitions are disjoint and fill the set of all pair-free partitions. The cut that the source describes is the test of (E1).)
+ \item Invariance. $e_3(P)$ and $\omega_3(P)$ of 200 images under random group elements equal those of the originals.
+-\item Theorem~\ref{thm:O} against the definition, line by line. The structure agent had earlier evaluated $H_5$ and $\omega_5$ from the definition at level 5 (all kept sets, 32 points, 31 hyperplanes; program \file{komega.cpp}) for $7{,}311{,}732+2{,}130{,}372=9{,}442{,}104$ orbit representatives of top-blind partitions, pair-free or not, on 40 levels of the value $H_5$. For all of them the program recomputes $H_5$ and $\omega_5$ from the sub-labels by Theorem~\ref{thm:O} (mode \texttt{check}): 0 differences in $H_5$, 0 differences in $\omega_5$ (log \file{logs_check_familyA.txt}). The representatives are not in the archive (1.2 GB).
+-\item Every value of the table against the definition. For each of the $1{,}940$ value pairs the example configuration is turned into a partition of level 5 and evaluated from the definition with \file{komega.cpp}: $1{,}940$ of $1{,}940$ agree in $H_5$ and in $\omega_5$, and all are pair-free (script \file{verify_examples.py}, log \file{logs_verify_examples.txt}).
+-\item Consistency. The largest $\varkappa$ of the enumeration is $M$; the smallest and largest $\omega_5$ on single levels of $H_5$ agree with earlier tables of the same agent on all levels that they share.
++\item Theorem~\ref{thm:O} against the definition, line by line. The structure agent had earlier evaluated $H_5$ and $\omega_5$ from the definition at level 5 (all kept sets, 32 points, 31 hyperplanes; program \file{komega.cpp}) for $7{,}311{,}732+2{,}130{,}372=9{,}442{,}104$ orbit representatives of top-blind partitions, pair-free or not, on 40 levels of the value $H_5$. For all of them the program recomputes $H_5$ and $\omega_5$ from the sub-labels by Theorem~\ref{thm:O} (mode \texttt{check}): 0 differences in $H_5$, 0 differences in $\omega_5$ (log \file{logs_check_familyA.txt}). The representatives are not in the archive (1.2 GB). \emph{Limit.} According to the source these 40 levels do not contain the levels of the rows $\frac{121}{64}$, $\frac{29}{16}$ and $\frac{27}{16}$ of Table~\ref{tab:D:frontier}: the source says of its check 4 that it ``covers the levels below the 40 of check 3, in particular the rows $\frac{121}{64}$, $\frac{29}{16}$, $\frac{27}{16}$''. So on the levels of these three rows, which include the row $\frac{29}{16}$ that this paper uses, the producing agent's comparison of Theorem~\ref{thm:O} with the definition is check 4 only.
++\item Every value of the table against the definition. For each of the $1{,}940$ value pairs the example configuration is turned into a partition of level 5 and evaluated from the definition with \file{komega.cpp}: $1{,}940$ of $1{,}940$ agree in $H_5$ and in $\omega_5$, and all are pair-free (script \file{verify_examples.py}, log \file{logs_verify_examples.txt}). This is one example for each value pair.
++\item Consistency. The largest $\zeta$ of the enumeration is $M$; the smallest and largest $\omega_5$ on single levels of $H_5$ agree with earlier tables of the same agent on all levels that they share.
+ \end{enumerate}
+ 
+-\emph{The second program} (Verifier 2, report Section 5). The program \file{tbomega.cpp} was written by Verifier 2. It differs from the producing program in the way it enumerates: it generates \emph{all} pair-free partitions $P$ of level 3 as strings, without any use of the symmetry, and all $S$ with $0$, $2$ or $3$ blocks. For each $P$ it takes the kept label set of each of the $2^k$ keep patterns, looks up two tables over the $16{,}384$ sets of labels (the maximum minus the minimum of $g^V_{\F^3}$, and the minimum over the 7 hyperplanes), and sums over the patterns that contain $S$; the patterns that are constant on $S$ are these and their complements. It uses integers only and ran for 50 seconds. Its counts, next to those of the source:
++\emph{The second program} (Verifier 2, report Section 5). The program \file{tbomega.cpp} was written by Verifier 2. It repeats the whole enumeration, not a part of it, and it differs from the producing program in the way it enumerates: it generates \emph{all} pair-free partitions $P$ of level 3 as strings, without any use of the symmetry and without any cut, and all $S$ with $0$, $2$ or $3$ blocks. For each $P$ it takes the kept label set of each of the $2^k$ keep patterns, looks up two tables over the $16{,}384$ sets of labels (the maximum minus the minimum of $g^V_{\F^3}$, and the minimum over the 7 hyperplanes), and sums over the patterns that contain $S$; the report notes that the patterns that are constant on $S$ are these and their complements. (Remark of this paper: this suffices, because the two table entries are the same for a set of labels and for its complement, as in Lemma~\ref{lem:D:compl}; so the sum over the patterns that are constant on $S$ is twice the sum over the patterns that contain $S$.) The program uses integers only and ran for 50 seconds. Separately it counts the canonical partitions, which the report calls orbit minima: it tests each of the $65{,}766{,}991$ partitions against all of its 2688 images. Its counts, next to those of the source:
+ 
+ \begin{center}
+ \begin{tabular}{@{}lrr@{}}
+@@ -402,31 +436,38 @@
+ pair-free partitions of level 3&$65{,}766{,}991$&$65{,}766{,}991$\\
+ pairs $(P,S)$ over all of them&$3{,}474{,}808{,}418$&not stated\\
+ different value pairs over all of them&$1{,}940$&$1{,}940$\\
+-partitions that are the smallest of their 2688 images&$27{,}329$&$27{,}329$\\
++canonical partitions (in the report: orbit minima)&$27{,}329$&$27{,}329$\\
+ pairs $(P,S)$ over these&$1{,}456{,}597$&$1{,}456{,}597$\\
+ different value pairs over these&$1{,}940$&$1{,}940$\\
+ \bottomrule
+ \end{tabular}
+ \end{center}
+ 
+-The report states: the table \file{tb_pairs.txt} of Verifier 2 equals \file{pairs.txt} as a set of pairs; the number of configurations over the orbit minima agrees on all $1{,}940$ lines; two runs of the program give identical tables; the largest $K_5$ is exactly $M$, with $\unit H_5=\frac{147105}{31}$; and the seven rows of Table~\ref{tab:D:frontier} are reproduced row by row from \file{tb_pairs.txt} (script \file{tb_analyze.py}). Since this program does not reduce by symmetry, its table of value pairs does not depend on step (E1) or on Lemma~\ref{lem:D:reduction}\,(iii).
++The report states: the table \file{tb_pairs.txt} of Verifier 2 equals \file{pairs.txt} as a set of pairs; the number of configurations over the canonical partitions agrees on all $1{,}940$ lines; two runs of the program give identical tables; the largest $K_5$ is exactly $M$, with $\unit H_5=\frac{147105}{31}$; and the first three columns of the seven rows of Table~\ref{tab:D:frontier} are reproduced row by row from \file{tb_pairs.txt} (script \file{tb_analyze.py}; the table of the report has no column for $\unit H_5$). Since this program does not reduce by symmetry, its table of value pairs does not depend on step (E1), on Lemma~\ref{lem:D:cut} or on Lemma~\ref{lem:D:reduction}\,(iii). Its count of the canonical partitions uses no cut, so the agreement of the two numbers $27{,}329$ and of the counts on all $1{,}940$ lines is the evidence of the two documents that the search of the producing program lost no canonical partition.
+ 
+ \emph{The second program against the definition} (report Section 6). Verifier 2 has an evaluator \file{ev.cpp} that computes $H_5$ and $\omega_5$ from the definition (all kept sets, 32 points, 31 hyperplanes) and, in the words of the report, knows nothing of planes.
+ \begin{enumerate}[nosep]
+ \item 700 random configurations (450 pair-free, 250 not; $|S|=0,1,2,3$; a random top among the 8; a random assignment of $S$ to the top blocks; then a random map of $G_5$) against a separate implementation of the formulas of Theorem~\ref{thm:O} in Python with fractions: 0 differences. The 360 pair-free cases with $|S|\ne1$ all have their pair in \file{tb_pairs.txt}.
+ \item The program writes one example configuration for each of the $1{,}940$ value pairs and every $150{,}000$-th configuration of each thread ($23{,}164$ configurations). For all $25{,}104$ the partition $Q$ of level 5 is built and evaluated by \file{ev.cpp}: 0 differences with the values of \file{tbomega.cpp}; all $25{,}104$ are pair-free.
+-\item A comparison with a list from the level-5 search: the $49{,}365$ orbits above $\frac{9395193}{1984}$ of an earlier list run (in the words of the report: ``the list behind the bound 0.352348; complete, all top-blind'') have 112 different pairs $(\unit H_5,\omega_5)$ by \file{ev.cpp}; the table has exactly these 112 pairs above that number, none missing on either side, and the smallest $\omega_5$ is $2$ in both.
++\item A comparison with a list from the level-5 search: the $49{,}365$ orbits above $\frac{9395193}{1984}=4735.4803$ of an earlier run of the level-5 search in list mode (Appendix~\ref{app:C}; in the words of the report: ``the list behind the bound 0.352348; complete, all top-blind'') have 112 different pairs $(\unit H_5,\omega_5)$ by \file{ev.cpp}; the table has exactly these 112 pairs above that number, none missing on either side, and the smallest $\omega_5$ is $2$ in both.
+ \end{enumerate}
++The report adds that the test of top-blindness of Verifier 2, a separate program written from the definition, finds all $25{,}804$ partitions built in the tests 1 and 2 top-blind.
++
++\emph{The evidence for the row $\frac{29}{16}$.} The paper uses the sixth row of Table~\ref{tab:D:frontier} only, in the form \eqref{eq:D:star}. According to the two documents the evidence for \eqref{eq:D:star} is the following, and no more. First, the complete table of the $1{,}940$ value pairs was computed by two separately written programs: by the producing program over the $27{,}329$ canonical partitions ($1{,}456{,}597$ configurations), and by the program of Verifier 2 over all $65{,}766{,}991$ pair-free partitions of level 3 without use of the symmetry ($3{,}474{,}808{,}418$ pairs $(P,S)$). The two tables are equal as sets of value pairs, and in them the $1{,}723$ value pairs with $\zeta>\frac{4673313}{992}$ all have $\varpi\ge\frac{29}{16}$; the value $\frac{29}{16}$ is taken at $\zeta=\frac{4679751}{992}$ and at $\zeta=\frac{4686471}{992}$ (log \file{tb_analyze.log} of Verifier 2). Second, by the source the level $\unit H_5=\frac{146580}{31}$ of this row lies below the 40 levels of check 3. On the levels below those 40 the two formulas of Theorem~\ref{thm:O} were compared with the definition at level 5 on samples only: by the producing agent on one example for each of the $1{,}940$ value pairs (check 4), and by Verifier 2 on its 700 random configurations and on its $25{,}104$ built partitions, which contain one example for each value pair. Check 3 of the producing agent (the $9{,}442{,}104$ representatives) and test 3 of Verifier 2 (value pairs with $K_5>\frac{9395193}{1984}$ only) do not reach this row.
+ 
+ \emph{What this does not cover.}
+ \begin{itemize}[nosep]
+ \item Verifier 2 did not check the structure agent's programs \file{omres.cpp}, \file{komega.cpp} and \file{frontier.py}; their outputs were used as data (report Section 9). Check 3 of the producing agent (the $9{,}442{,}104$ representatives) was not repeated by Verifier 2; the report says that its Section 6 replaces it for its purposes.
++\item Check 3 of the producing agent does not cover the levels of the last three rows of Table~\ref{tab:D:frontier}, in particular not the row $\frac{29}{16}$. On those levels the formulas of Theorem~\ref{thm:O} were compared with the definition on one example for each value pair by each of the two agents, on the random and sampled configurations of Verifier 2 that fall on these levels, and on nothing else.
+ \item Neither document names an agent other than the author who read the program text of \file{omres.cpp} or of \file{tbomega.cpp}. The support of Computation~\ref{prop:O2} is the agreement of two separately written programs in all counts and in all $1{,}940$ value pairs, not a reading of the code.
+ \item Both programs evaluate the formulas of Theorem~\ref{thm:O} on partitions of level 3. Their agreement therefore says nothing about Theorem~\ref{thm:O} and Lemma~\ref{lem:D:reduction}; these are proofs. The tests of the formulas against the definition at level 5 are tests on samples (the numbers are given above), not an enumeration of the top-blind partitions of level 5.
+ \item The test 3 of Verifier 2 uses a list of another computation of the project as its input; that list is not checked here.
+ \item Both programs and all checks were made inside this project (Section~\ref{sec:status}).
+ \end{itemize}
+ 
++\paragraph{(d) Checks made for this paper.}
++The following checks are not part of the two documents. They were made while this appendix was written and read, by agents of the same project, and they have not been verified by a further agent. The reader of this appendix ran the steps (E1) to (E4) again with a program of its own, written from the text of this appendix (Python, integers only, 164 seconds; \file{reviews/aD/check2_enum.py}): $27{,}329$ canonical partitions, found with $71{,}700$ prefixes visited, which is the number in the log of the producing program; sum of the orbit sizes $65{,}766{,}991$; $1{,}456{,}597$ configurations; a table of $1{,}940$ pairs that is equal to \file{pairs.txt} on every line, the counts included. The reader also compared the formulas of Theorem~\ref{thm:O} with the definition at level 5 on the seven partitions of Example~\ref{ex:D:seven} and on 120 random partitions, 95 of them not pair-free: 0 differences. The writer of this appendix compared the test of (E1), programmed literally from the text, with the function \texttt{check} of \file{omres.cpp} on all $55{,}113$ pair-free prefixes of the lengths 2 to 10 and on $300{,}000$ random pair-free prefixes of the lengths 11 to 14: no difference; the search with the literal test visits $71{,}700$ prefixes and lists $27{,}329$ strings (\file{aD-cuttest.cpp}). The writer ran both programs again; the outputs are equal to \file{pairs.txt} in the first three columns and to \file{tb_pairs.txt} byte by byte.
++
+ \subsection{Corollary O3}\label{sec:D:cor}
+ 
+ \begin{corollary}[Corollary O3]\label{cor:O3}
+@@ -441,37 +482,49 @@
+ \end{corollary}
+ 
+ \begin{proof}
+-The proof uses Computation~\ref{prop:O2}. By Lemma~\ref{lem:D:reduction}\,(iv) with $\mathcal P=\mathcal P_{\mathrm{can}}$ there is a configuration $(P,S)\in\mathcal C$ with $\eta(P,S)=\unit H_5(Q)$ and $\mathrm w(P,S)=\omega_5(Q)$, hence $\varkappa(P,S)=K_5(Q)$.
++The proof uses Computation~\ref{prop:O2}. By Lemma~\ref{lem:D:reduction}\,(iv) with $\mathcal P=\mathcal P_{\mathrm{can}}$ there is a configuration $(P,S)\in\mathcal C$ with $\eta(P,S)=\unit H_5(Q)$ and $\varpi(P,S)=\omega_5(Q)$, hence $\zeta(P,S)=K_5(Q)$.
+ 
+-If $K_5(Q)>t$ for a rational number $t$, then $(P,S)$ is one of the configurations in the minimum that defines $\mathrm w_{\min}(t)$ (in particular $t<M$, by Computation~\ref{prop:O2}\,(4)), so $\omega_5(Q)\ge\mathrm w_{\min}(t)$. For $t=\frac{4673313}{992}$ the sixth row of Table~\ref{tab:D:frontier} gives $\mathrm w_{\min}(t)=\frac{29}{16}$; for $t=\frac{4686471}{992}$ the fifth row gives $\frac{121}{64}$. For the third statement take a rational $t$ below $K_5(Q)$ and below $\frac{4673313}{992}$; the last row gives $\mathrm w_{\min}(t)=\frac{27}{16}$.
++If $K_5(Q)>\theta$ for a real number $\theta$, then $(P,S)$ is one of the configurations in the minimum that defines $\varpi_{\min}(\theta)$ (in particular $\theta<M$, by Computation~\ref{prop:O2}\,(4)), so $\omega_5(Q)\ge\varpi_{\min}(\theta)$. For $\theta=\frac{4673313}{992}$ the sixth row of Table~\ref{tab:D:frontier} gives $\varpi_{\min}(\theta)=\frac{29}{16}$; for $\theta=\frac{4686471}{992}$ the fifth row gives $\frac{121}{64}$. For the third statement take a number $\theta$ below $K_5(Q)$ and below $\frac{4673313}{992}$; the last row gives $\varpi_{\min}(\theta)=\frac{27}{16}$.
+ 
+-Attained: by Computation~\ref{prop:O2}\,(5) there are configurations in $\mathcal C$ with $(\varkappa,\mathrm w)$ equal to each of the three pairs (rows six, five and seven of Table~\ref{tab:D:frontier}; examples in Table~\ref{tab:D:examples}), and by Lemma~\ref{lem:D:reduction}\,(ii) each of them is the pair $(K_5,\omega_5)$ of a pair-free top-blind partition of level 5.
++The three pairs are attained. By Computation~\ref{prop:O2}\,(5) there are configurations in $\mathcal C$ with $(\zeta,\varpi)$ equal to each of the three pairs (rows six, five and seven of Table~\ref{tab:D:frontier}; examples in Table~\ref{tab:D:examples}), and by Lemma~\ref{lem:D:reduction}\,(ii) each of them is the pair $(K_5,\omega_5)$ of a pair-free top-blind partition of level 5.
+ \end{proof}
+ 
+ \begin{provenance}
+ Corollary~\ref{cor:O3}: the structure agent, \file{structure/omega-lower-bound.md}, version 1 (2026-11-12), Section 3 (``Corollary O3 [proven, given O2]'') and the summary in its Section 0, which adds that all three bounds are attained. Verified by Verifier 2, \file{verification2/omega-check.md}, version 2, verdict table and Section 5: ``VERIFIED: for pair-free top-blind $Q$ of level 5, $\omega_5(Q)\ge\frac{29}{16}$ if $K_5(Q)>\frac{4673313}{992}$ [\dots]; $\omega_5(Q)\ge\frac{27}{16}$ always''; the row $\frac{121}{64}$ is in the table of Section 5 of the report. The corollary rests on Computation~\ref{prop:O2}; for what that rests on see Section~\ref{sec:D:trust}.
+ \end{provenance}
+ 
++\begin{remark}[The hypothesis ``pair-free'' is needed]\label{rem:D:pairfree}
++Corollary~\ref{cor:O3} does not hold for top-blind partitions that are not pair-free. Let $P$ be the partition of level 3 with the string \texttt{00000102323223}. It is not pair-free: both labels of the direction 1 and both labels of the direction 2 lie in the block 0. Let $S$ consist of the blocks 1 and 2, and let $Q$ be the partition of level 5 that the construction in the proof of Lemma~\ref{lem:D:reduction}\,(ii) makes of $P$ and $S$. Then $Q$ is 2-blind for the plane $\pi_0$ with the top $t_0$, and it is not pair-free. Its values are
++\[
++\unit H_5(Q)=\tfrac{146160}{31},\qquad\omega_5(Q)=\tfrac{23}{16},\qquad K_5(Q)=\tfrac{4673877}{992}=4711.5696 .
++\]
++So $K_5(Q)>\frac{4673313}{992}$ and $\omega_5(Q)<\frac{27}{16}<\frac{29}{16}$: the first and the third statement of the corollary fail for $Q$. The three values agree with Theorem~\ref{thm:O}, which holds for partitions that are not pair-free: here $e_3(P)=\frac{15}8$, $e_3(P/S)=2$ and $\omega_3(P/S)=\frac14$, so $\omega_5=\frac{15}8-\frac12+\frac1{16}=\frac{23}{16}$, $\unit H_5=\frac{144480+1680}{31}$ and $K_5=\frac{4677120-3243}{992}$.
++
++This example is not a statement of a source and it is not used in any proof. It was found by the reader of this appendix, and its three values were computed for this paper from the definition at level 5, in exact fractions, by the reader and by the writer of this appendix with two separately written scripts.
++\end{remark}
++
+ \subsection{How the corollary is used}\label{sec:D:use}
+ 
+ \begin{remark}[The statement $(\Omega2)$]\label{rem:D:use}
+-In the source documents the following statement is called $(\Omega2)$, for a floor $f$ and a number $\omega_*$: \emph{$\omega_5(Q)\ge\omega_*$ for every pair-free top-blind partition $Q$ of level 5 with $K_5(Q)>f$.} The first implication of Corollary~\ref{cor:O3} is $(\Omega2)$ with $\omega_*=\frac{29}{16}$ for every floor $f\ge\frac{4673313}{992}$. The weight $w_T=\frac{29}{16}$ of this paper is this constant. In Appendix~\ref{app:H} the corollary is applied to partitions with $K_5>f'$, where $f'=\frac{585615}{124}$ for run K and $f'=\frac{290528307}{61504}$ for run J. Both numbers are larger than $\frac{4673313}{992}$: $\frac{585615}{124}=\frac{4684920}{992}$, and $\frac{4673313}{992}=\frac{289745406}{61504}$.
++In the source documents the following statement is called $(\Omega2)$, for a floor $f$ and a number $\omega_*$: \emph{$\omega_5(Q)\ge\omega_*$ for every pair-free top-blind partition $Q$ of level 5 with $K_5(Q)>f$.} The first implication of Corollary~\ref{cor:O3} is $(\Omega2)$ with $\omega_*=\frac{29}{16}$ for every floor $f\ge\frac{4673313}{992}$. The weight $w_T=\frac{29}{16}$ of this paper is this constant. In Appendix~\ref{app:H} the corollary is applied to partitions with $K_5>f'$, where $f'=\frac{585615}{124}$ for run K and $f'=\frac{290528307}{61504}$ for run J. Both numbers are larger than $\frac{4673313}{992}$: $\frac{585615}{124}=\frac{4684920}{992}$, and $\frac{4673313}{992}=\frac{289745406}{61504}$.\reform{10}
+ 
+-The statement is applied to restrictions. Let $P$ be a pair-free partition of level 6 and $T$ a hyperplane such that $\restr PT$ is top-blind with $K_5(\restr PT)>\frac{4673313}{992}$. The restriction is pair-free (Lemma~\ref{lem:pairfree}), and $\omega_5$, $K_5$ and top-blindness of a restriction do not depend on the transport (Lemmas~\ref{lem:O} and~\ref{lem:I}). By Theorem~\ref{thm:inherit} and Corollary~\ref{cor:O3},
++The statement is applied to restrictions. Let $P_6$ be a pair-free partition of level 6 and $T$ a hyperplane such that $\restr{P_6}T$ is top-blind with $K_5(\restr{P_6}T)>\frac{4673313}{992}$. The restriction is pair-free (Lemma~\ref{lem:pairfree}), and $\omega_5$, $K_5$ and top-blindness of a restriction do not depend on the transport (Lemmas~\ref{lem:O} and~\ref{lem:I}). By Theorem~\ref{thm:inherit} and Corollary~\ref{cor:O3},
+ \begin{gather*}
+-\omega_6(P)\ \ge\ \omega_5(\restr PT)\ \ge\ \tfrac{29}{16},\qquad\text{so}\\
+-K_6(P)=\unit H_6(P)-\tfrac{103}{186}\,\omega_6(P)\ \le\ \unit H_6(P)-\tfrac{103}{186}\cdot\tfrac{29}{16}=\unit H_6(P)-\tfrac{2987}{2976}.
++\omega_6(P_6)\ \ge\ \omega_5(\restr{P_6}T)\ \ge\ \tfrac{29}{16},\qquad\text{so}\\
++K_6(P_6)=\unit H_6(P_6)-\tfrac{103}{186}\,\omega_6(P_6)\ \le\ \unit H_6(P_6)-\tfrac{103}{186}\cdot\tfrac{29}{16}=\unit H_6(P_6)-\tfrac{2987}{2976}.
+ \end{gather*}
+-For the recorded partitions of a run the corresponding bound on $\omega_5$ is read from the record, where $\omega_5$ of every recorded orbit is evaluated exactly (the source calls that statement $(\Omega1)$); for the top-blind partitions there is no record, and Corollary~\ref{cor:O3} takes its place. For example, $4725-\frac{2987}{2976}=\frac{14058613}{2976}$, which is the number $M_6$ of the main text.
++If in addition $\unit H_6(P_6)\le4725$, this gives $K_6(P_6)\le4725-\frac{2987}{2976}=\frac{14058613}{2976}$.\reform{10} This number is the threshold $\theta_T^{(6)}$ in Proposition~\ref{prop:S8Eb}, and it is the constant $M_6$ of Corollary~\ref{cor:MAX6}. The remark does not prove a bound for $K_6$: where $\unit H_6(P_6)\le4725$ comes from, and the other cases, are the subject of Appendix~\ref{app:H}. Appendix~\ref{app:H} uses the corollary in two forms. In the proof of Proposition~\ref{prop:S9a} it is used as stated, for a restriction that is top-blind. In the proof of Proposition~\ref{prop:S8Eb} it is used in the contrapositive form: a pair-free restriction with $K_5>f'$ and $\omega_5<\frac{29}{16}$ is not top-blind.
++
++For the recorded partitions of a run the corresponding bound on $\omega_5$ is read from the record, where $\omega_5$ of every recorded orbit is evaluated exactly (the source calls that statement $(\Omega1)$). For the top-blind partitions there is no record, and Corollary~\ref{cor:O3} takes its place.
+ \end{remark}
+ 
+ \begin{provenance}
+-Remark~\ref{rem:D:use}: the reductions agent, \file{reductions/d6-shallow-addenda.md}, text version 10, Section 4.13 (the statements $(\Omega_f)$, $(\Omega1)$, $(\Omega2)$ and Corollary S8, where the step $\omega_6(P)\ge\omega_5(\restr P{T_0})\ge\omega_*$ is made); the source of Corollary~\ref{cor:O3}, Section 0, states $(\Omega2)$ for the floor 4724 and says that it holds with every floor $f\ge\frac{4673313}{992}$. The definition of top-blindness that Verifier 2 compared (the source of Theorem~\ref{thm:O}, Section 1, against Sections 4.0 and 4.9 of \file{reductions/d6-shallow-addenda.md}): report Section 4, last paragraph, with the conclusion that these are the same class. Verified by Verifier 2, \file{verification2/omega-check.md}, Sections 3, 7 and 8a. The two values of $f'$ are those of Appendix~\ref{app:H}; the comparison with $\frac{4673313}{992}$ is arithmetic of this appendix.
++Remark~\ref{rem:D:use}: the reductions agent, \file{reductions/d6-shallow-addenda.md}, text version 10, Section 4.13 (the statements $(\Omega_f)$, $(\Omega1)$, $(\Omega2)$ and Corollary S8, where the step $\omega_6(P)\ge\omega_5(\restr P{T_0})\ge\omega_*$ is made); the source of Corollary~\ref{cor:O3}, Section 0, states $(\Omega2)$ for the floor 4724 and says that it holds with every floor $f\ge\frac{4673313}{992}$. The definition of top-blindness that Verifier 2 compared (the source of Theorem~\ref{thm:O}, Section 1, against Section 4.9 of \file{reductions/d6-shallow-addenda.md}): report Section 4, last paragraph, with the conclusion that these are the same statement. Verified by Verifier 2, \file{verification2/omega-check.md}, Sections 3, 7 and 8a. The two values of $f'$, the number $\theta_T^{(6)}$ and the two uses of the corollary are those of Appendix~\ref{app:H}; the comparison with $\frac{4673313}{992}$ and the value $\frac{2987}{2976}$ are arithmetic of this appendix.
+ \end{provenance}
+ 
+ \subsection{Files}\label{sec:D:files}
+ 
+-Table~\ref{tab:D:files} lists the files named in this appendix. The paths are those of the shared folder of the project. The sha256 values were computed for this appendix with \texttt{sha256sum} on the copies of the folder (18 November 2026); the members of the two archives were hashed after unpacking. The value of \file{structure/omega-lower-bound.zip} is the one that Verifier 2 states in its report for the copy it used, and the values of \file{omres.cpp} and \file{pairs.txt} agree with the abbreviated values in Section 6 of the source.
++Table~\ref{tab:D:files} lists the files named in this appendix. The paths of the first part are those of the shared folder of the project; the paths of the second part are those of the working folder of the paper. The sha256 values were computed for this appendix with \texttt{sha256sum} (18 November 2026); the members of the two archives were hashed after unpacking. The value of \file{structure/omega-lower-bound.zip} is the one that Verifier 2 states in its report for the copy it used, and the values of \file{omres.cpp} and \file{pairs.txt} agree with the abbreviated values in Section 6 of the source.
+ 
+ {\small
+ \begin{longtable}{@{}p{5.6cm}r>{\fontsize{7}{9}\selectfont\ttfamily\raggedright\arraybackslash}p{8.6cm}@{}}
+@@ -510,5 +563,11 @@
+ \quad\file{tb_examples.log}&818&10197616ddd455b6cddd417f5a461b401961a7fe9c06829604afa7fe1aa584c0\\
+ \quad\file{ev.cpp}&3,736&0bd8ea5dd0b9698757bb965e42facd44ffd6b8c9056df0f0b2a66c2bcafd4649\\
+ \file{reductions/d6-shallow-addenda.md}&209,730&caefa4d41faf33642842980201187998e22c8cbca72e36081f49542492bea9d6\\
++\midrule
++\file{reviews/aD-review.md}&35,337&123759742e64ea32943a3c0bc68ee2d955decde0e292782a4a065754ddb4ddd2\\
++\file{reviews/aD/check2_enum.py}&7,626&ce7d7dca8e86ce5b77e6da4cff77b728df473519b9c02d9feef25503f52d8b23\\
++\file{reviews/aD/check4_nonpairfree.py}&4,834&031f784ac80bee223938753efed5c3a8169a69effb0ff4421598efbc61af9eb0\\
++\file{aD-cuttest.cpp}&4,679&cdbe884c389a12cf6477700ba9594337700983e05e803fe8846e467d28d74d0d\\
++\file{aD-check.py}&10,248&3b2c8c817988db3387f0cc951fcec9a50ae89050c6d18eceb1c3520dcc095f70\\
+ \end{longtable}
+ }

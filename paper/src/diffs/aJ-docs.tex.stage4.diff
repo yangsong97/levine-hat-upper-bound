@@ -1,0 +1,39 @@
+--- stage4/aJ-docs.tex
++++ stage5/aJ-docs.tex
+@@ -84,7 +84,7 @@
+ \path{verification2/d5-engine-v4-check.md}&12{,}319&\texttt{cc7d26cd15227618dc0cc78547277514\allowbreak 7f6e63b50073cd4bb37cbd55f052d92e}\\
+ \path{verification2/shallow-addenda-check.md}&13{,}190&\texttt{abaef51408222ab7563bfa137e0cfc76\allowbreak c5d79b6578db6abfe717deb96192c3ef}\\
+ \path{verification2/shallow-search-check.md}&22{,}534&\texttt{c7325b2c0eb08ba4a119aa802f0fdc52\allowbreak a87951a6fd51da2fad8dc1a7bc67e945}\\
+-\path{STATUS.md}&190{,}455&\texttt{624934f07fbbf20d076362c8b7e6f67a\allowbreak 113aa339262083d1cf835676c58fc577}\\
++\path{STATUS.md}&190{,}872&\texttt{4247dba80cc3b1628f9d437c06097ba4\allowbreak 5ac6513a91a37b1de58671b87365347d}\\
+ \path{designs/level7-next-floor-sizing.md}&18{,}198&\texttt{7e2f4d19e8db698fa147087ce3d15f44\allowbreak b83056e45582678fdf651b0849f3ae63}\\
+ \path{designs/paper-trees.md}&92{,}112&\texttt{92af31fbbb10b3b74644f16562a661c8\allowbreak 6798b26c164a84bd6d22a26002464f43}\\
+ \path{designs/tests/structure-theorem-tests.md}&20{,}814&\texttt{3fea6d8a94dc276318d9aa34fc84c9e7\allowbreak 5e1d1d893b03c7b980bc6c5cdd93efe8}\\
+@@ -110,7 +110,7 @@
+ \path{structure/tree-checkers-reading.md}&44{,}990&\texttt{bef396b6cda8097670b0114cf506c715\allowbreak f51bca8f938b27af132d1ce0a2337212}\\
+ \path{solvers/appendixC-reading.md}&30{,}948&\texttt{e2bb3e4e22b1873aa47543d7e01ea1df\allowbreak d50123f770def9b5224d4c10b7d4443a}\\
+ \path{verification2/paper-stage2-check.md}&31{,}131&\texttt{5f08fda3e7db1a92317bc47f72fa5ffb\allowbreak b977aa5af9ae9d878e30287f2c7a4a55}\\
+-\path{solvers/integer-ranges.md}&96{,}204&\texttt{611055d3703387237161ebe6c5532cb1\allowbreak 44c6194879cf77e874a210bd922b01b1}\\
++\path{solvers/integer-ranges.md}&155{,}928&\texttt{adcc22722d91695f9c5bfe869a1d01c0\allowbreak 8c9b675885413fd8d1f2ce44860ea0ce}\\
+ \path{designs/treecheck2p-W-range.md}&98{,}653&\texttt{ce5fd345a2b84915e40c50887a4b8c55\allowbreak f29d4d4c7c8947e972f962b80f9ec615}\\
+ \path{designs/appendixG-reading.md}&36{,}598&\texttt{39e5682b613ad19e27cb4f4e66f1070a\allowbreak f100a1adfcdcf0b85e1c5b6580d80904}\\
+ \path{literature/integer-ranges.md}&56{,}781&\texttt{e9f434f0fdc199037f276c544efe86ed\allowbreak 6ff3f4ce46c6917d056c66e48961f6c6}\\
+@@ -131,4 +131,18 @@
+ \path{literature/solvers-integer-ranges-level4-reading.md}&9{,}521&\texttt{780a0f41c4ed77ff43452cde9fb07e04\allowbreak 8add4586d980b4e8749e6cd45ab29216}\\
+ \path{structure/solvers-integer-ranges-reading.md}&37{,}290&\texttt{b38628eb939f4b319cdbe8fcf91f8bd3\allowbreak 71ca0cc8f088f641f3c407073aefc624}\\
+ \path{designs/treecheck2p-W-range-pass2.md}&13{,}292&\texttt{5f2548cc74dbcdb568e874067ff2099c\allowbreak ecc2b6e18f576e9accc9fdceb123966a}\\
++\path{designs/claim-C10-evidence.md}&12{,}793&\texttt{f6e9416425081a54ce4ebbd2feedd3ab\allowbreak ce76c724f00094001809355782358dc2}\\
++\path{solvers/integer-ranges-files-3.zip}&57{,}344&\texttt{07fe20067487a06bcfa87179f9141578\allowbreak d89e612d6c2d4e0d0348cdc56a3ac3e7}\\
++\path{verification2/paper-stage4a-check.md}&31{,}267&\texttt{b685e6b58918d97303e13898526498cf\allowbreak 295ed5667b4033ea4112c5a76ce1324f}\\
++\path{verification2/paper-stage4a-check.zip}&87{,}188&\texttt{8c3c0689f6c1bf11e18eb95998e76ab9\allowbreak a44e1e451544797e0ceb887ed6a01086}\\
++\path{structure/paper-appendixB-H4-reading.md}&39{,}004&\texttt{4882c1fe616389ad35b75b2b2c6088ce\allowbreak c0a0ca5c041ed661d8c893e535b3576e}\\
++\path{structure/paper-appendixB-H4-reading.zip}&96{,}366&\texttt{2af8705ee5fbb577706859bf651418c1\allowbreak b20bfb679e7153265d2848392fd26ccf}\\
++\path{verification2/paper-stage4-check.md}&29{,}202&\texttt{3748d20419b95d7c964f50f2790feff1\allowbreak 09b41a3b56374f43d9a0ee46e1d23810}\\
++\path{verification2/paper-stage4-check.zip}&58{,}771&\texttt{29db5c099dd09c58a68335231f621bd0\allowbreak 914f9355d890720dc53c4b220f5605e9}\\
++\path{solvers/integer-ranges-files-4.zip}&108{,}357&\texttt{bd67dcf8338bcb9ae776744f000c1331\allowbreak e49aa65a80799482c5535369488a382c}\\
++\path{solvers/paper-stage4-reading.md}&17{,}414&\texttt{4563de386ec6ffbd046628b9d28ec799\allowbreak 8207d5a15bcd48ff0e819aa945ac104f}\\
++\path{solvers/paper-stage4-reading-files.zip}&15{,}275&\texttt{1b12d71af15c179fae92c2589e6d1fc5\allowbreak 2b36e16842319c52c39b67aa84bba6fd}\\
++\path{designs/paper-stage4-reading.md}&44{,}641&\texttt{60d27d702792f80a185c597f4846187c\allowbreak 9dd8c1e0be4d7731df66a630b3cbec5e}\\
++\path{designs/tests/paper-stage4-reading.zip}&142{,}766&\texttt{dd85d99074310ab38ecfb159ec6a9afe\allowbreak b3eb164d234477a9441fa20e8c1340e6}\\
++\path{literature/integer-ranges-tests-2.zip}&7{,}915&\texttt{789a34aaf6dc0e3601a20cb5291a57f6\allowbreak 653791b4a15973b499ecd8a9e8061571}\\
+ \end{longtable}}

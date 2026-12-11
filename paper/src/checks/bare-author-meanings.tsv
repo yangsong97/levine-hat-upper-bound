@@ -1,0 +1,24 @@
+# checks/bare-author-meanings.tsv : the meaning of every place that checks/bare_author.py finds in the sources of stage 11.
+# One row for each place: the key of the place (a hash of the file name and of the words around it), a tab, the meaning.
+# Written by the reductions agent (the writer of the paper), who read each place; no second agent has checked the meanings.
+871fa64200	in a quotation of the status board (the row of 17/48): the authors of the earlier repository [Y], in the plural of the source; the author of [Y] is the author of this paper (Section 11)
+57f7accb30	in a quotation of the status board (the row of 17/48): the authors of the earlier repository [Y], in the plural of the source; the author of [Y] is the author of this paper (Section 11)
+68d9e08390	in a quotation of the status board (the row of 17/48): the authors of the earlier repository [Y], in the plural of the source; the author of [Y] is the author of this paper (Section 11)
+77b6a9e56b	the words themselves, in the sentence that says whom they mean in these quotations
+79567c608a	in a quotation of the audit of the literature agent: the authors of the earlier repository [Y], in the plural of the source; the author of [Y] is the author of this paper (Section 11)
+61d8094ff3	in a quotation of Verifier 2's report verification2/level7-w2-check.md: an AI agent, the reductions agent (the author of the generator)
+6f1a56a51a	in a quotation of Verifier 2's report verification2/theorem-F-check.md: an AI agent, the structure agent (the author of the programs and of the lists)
+6496262659	in a quotation of Verifier 2's report verification2/theorem-F-check.md: an AI agent, the structure agent (the author of the programs and of the lists)
+45f0b259da	the words themselves, in the sentence that states the convention
+b898aec5b7	the words themselves, in the sentence on the finding of Verifier 2
+b3baa2090f	in a quotation of the literature agent's reading literature/T178-states-reading.md: an AI agent, the reductions agent (the author of the checker)
+a345ed1ff9	the words themselves, in the sentences that state the convention
+78fd548267	the words themselves, in the sentences that state the convention
+ffb33723f6	the words themselves, in the sentence on the finding of Verifier 2
+8081567898	in a quotation of the status board (caveat (xi)): AI agents, the authors of the programs that each audit covers
+af4c3f4bf5	in a quotation of Verifier 2's report verification2/theorem-F-check.md: an AI agent, the structure agent
+c36e777fb6	in a quotation of the solvers agent's reading solvers/designs-integer-ranges-reading.md: an AI agent, the designs agent (the author of the audit)
+6503c8af02	in a quotation of the head of reductions/integer-ranges.md: an AI agent, the reductions agent (the author of the programs)
+6175328332	in a quotation of the literature agent's reading literature/T178-states-reading.md: an AI agent, the reductions agent
+0d84d7abc2	in a quotation of the literature agent's reading literature/T178-states-reading.md: an AI agent, the reductions agent
+6e0cd3756e	in a quotation of the designs agent's report designs/treecheck2p-W-range.md: an AI agent, the designs agent (the author of the program)

@@ -1,0 +1,7 @@
+# result_m6.txt : results of dnodes_pipe.py todo_m6.txt (timeout 21600 s per child, 4 at a time); started 2026-11-12 11:12 UTC
+# machine: machine-0ed18626 | Intel(R) Xeon(R) Processor @ 2.60GHz | 4 cores | g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# sha256: pbb.cpp d3d26938a95b355766ae976464d24779026c2f32cdd71ba94f221ea92a0179c9  tree_check_fast.cpp 026ac9c9cecbdf7823461188bdf57caefdb19513e9b100874f307394ca4892d4  dnodes_run.py a5b305a2824c2e920c7ff5e044bef60c93daa9818b179893b692e33bb361600b  dnodes_pipe.py 3a0398875d9a43f64b47fdf66c9264ad618e1efe76edb01b91d7c11d6a8b5858
+qd node=1 child=0 [(36,1)->2] k=4 free=27 root_bound=4783.3333 pbb=CLOSED evals=76565 gen_s=166 checker=fast-stream check=OK root_ok=True inner=2168 leaves=74397 depth=7 maxk=10 maxleaf=91301170/19323 (4724.999741) check_s=0 bytes=412601352 sha256=7821719c8bb5b9fefbb0cb0851f786bd55b8bdae24ac755e01a3b8ba3f1240f9
+qd node=1 child=2 [(36,1)->new] k=5 free=27 root_bound=4783.4141 pbb=CLOSED evals=573119 gen_s=1873 checker=fast-stream check=OK root_ok=True inner=12902 leaves=560217 depth=9 maxk=11 maxleaf=21971249/4650 (4724.999785) check_s=0 bytes=4859965605 sha256=fc8313cb2f08e2ea314e6b911760d8223db8def81c7af830f3d5bd0e7fda00cf
+dt node=0 child=0 [(5,0)->2] k=3 free=27 root_bound= pbb=ABORTED evals=-1 gen_s=2042 stream_bytes_so_far=11854007656
+dd node=120 child=1 [(2,0)->new] k=4 free=23 root_bound= pbb=ABORTED evals=-1 gen_s=2042 stream_bytes_so_far=12015445214

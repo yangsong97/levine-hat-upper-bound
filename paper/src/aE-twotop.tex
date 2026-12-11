@@ -1,0 +1,621 @@
+% aE-twotop.tex : Appendix E of the paper. No preamble; compile with standalone-E.tex.
+% Macros: only those of preamble.tex.
+\section{Level-6 partitions with two top-blind restrictions}\label{app:E}
+
+This appendix proves the following statement (Theorem~\ref{thm:W2}): if two different hyperplane restrictions of a partition $P$ of level 6 are top-blind, then $\unit H_6(P)\le4725$. The partition $P$ need not be pair-free. The proof has three parts.
+\begin{itemize}[nosep]
+\item \emph{Geometry} (Proposition~\ref{prop:T}): the two planes for which the two restrictions are 2-blind with a top are in exactly one of three positions, called A, B and twisted. In each position $P$ is a completion of a node from an explicit finite family (Lemmas~\ref{lem:E:nodesAB} and~\ref{lem:E:nodesT}).
+\item \emph{The plane bound} (Theorem~\ref{thm:R}): a bound for all completions of a node whose placed labels are class labels of one plane in three blocks. With Lemma~\ref{lem:R2} it gives exactly 4725 for position A and for one of four classes of nodes of position B (Corollary~\ref{cor:E:R1}).
+\item \emph{Finite computations}: the other three classes of position B (Proposition~\ref{prop:R3}) and the 128 nodes of the twisted position (Proposition~\ref{prop:R4}) are closed at 4725 by integer certificates and certificate trees.
+\end{itemize}
+Section~\ref{sec:E:lower} states the same computations at lower thresholds (Propositions~\ref{prop:R3p} and~\ref{prop:R4p}); they are used in Appendices~H and~I. Section~\ref{sec:E:trust} lists every computation of this appendix with what it proves, what is assumed about the programs, and the evidence for that assumption.
+
+The only input from outside this appendix that is itself a computation is Computation~\ref{comp:H4} ($H_4\le\frac{57}{160}$ for every partition of level 4). The certificates and trees are objects of Appendix~G; here we use Theorem~\ref{thm:five} and Proposition~\ref{prop:tree} for what they prove.
+
+\emph{Local notation.} A direction of level 6 is also written as an integer, as in Section~\ref{sec:defs}, and in this appendix a point is written as an integer in the same way: the point $x$ is the integer $\sum_ix_i2^{i-1}$. So $1,2,4,8,16,32$ are the unit vectors. The following letters are those of the internal documents, and in this appendix they do not have the meaning that they have in the main text. $B$ denotes the blocks $B_i$ of a node, a matrix and an affine subspace, not the constant $B$. $M$ denotes a linear bijection of $\F^6$ and $M_z$ a maximum, not the constant $M$. $n$ denotes a linear functional in Section~\ref{sec:E:T}, not the number of labels. $\kappa$ and $\lambda$ denote classes, not the coefficients $\kappa_d$; $\lambda$ is also a transport in Section~\ref{sec:E:prelim}. $\beta$ denotes the bound of a certificate, not $\beta_d$. The letter $G$ without an index is the set $T_{w_0}\cap T_{w_1}$ of directions; the group is always written $G_6$. $D_0$ and $D_1$ are direction spaces (from Section~\ref{sec:E:T} on), and $D_1,\dots,D_4$ are classes (Sections~\ref{sec:E:B} and~\ref{sec:E:W}). The letters $\varphi$ and $\psi$ denote affine bijections of the points in Section~\ref{sec:E:prelim} and wherever a configuration is transported, and linear functionals in Section~\ref{sec:E:T}. The function $\tau(a)$ of Section~\ref{sec:E:B} is not related to the thresholds of the main text.
+
+\subsection{Preliminaries}\label{sec:E:prelim}
+
+\paragraph{The function of a kept set.} For a set $U$ of labels of level $d$ put
+\[
+\hat f_U(x)=\sum_{(a,b)\in U}(-1)^{b+1}(-1)^{a\cdot x}.
+\]
+This is the function $g^U_{\F^d}$ of Section~\ref{sec:defs}; as a function, $\hat f_U=-\sum_{l\in U}l$. The summand of a label is called its \emph{contribution}. The number of labels of $U$ that cover $x$ is $\frac12|U|+\frac12\hat f_U(x)$, so for a partition $P$ with kept set $U$
+\begin{equation}\label{eq:E:H}
+\unit H_6(P)=3360+\tfrac{160}3\,\E_U\max_x\hat f_U(x),\qquad H_4(P')=\tfrac14+\tfrac1{60}\,\E_{U'}\max_x\hat f_{U'}(x)
+\end{equation}
+for partitions $P$ of level 6 (126 labels) and $P'$ of level 4 (30 labels). The two labels of a direction $a$ have opposite contributions. We call $a$ \emph{active} in $U$ if exactly one of its two labels lies in $U$; an active direction contributes $\pm(-1)^{a\cdot x}$ to $\hat f_U$, every other direction contributes $0$.
+
+\paragraph{Nodes.} By Definition~\ref{def:node} a direction is \emph{free} in a node if both of its labels are unplaced, and \emph{half placed} if exactly one of its labels is placed. We call a direction \emph{placed} in a node if both of its labels are placed. A node \emph{has no half-placed direction} if every direction is placed or free in it; in Appendix~G this is condition (N1) of Definition~\ref{def:G:cert}. No node of this appendix has a half-placed direction.\reform{1} The statements that need this property have it as a hypothesis in words (Theorem~\ref{thm:R}, Lemma~\ref{lem:E:pf} and the statements recalled from Appendix~G below), and it is shown for the nodes $\mu$, $\nu_B$ and $\nu_T$ where they are defined. Let $N$ be a node without half-placed directions, with the blocks $B_0,\dots,B_{k-1}$. For $z\in\{0,1\}^k$ put
+\[
+P_z(x)=\sum_{i:\ z_i=1}\ \sum_{(a,b)\in B_i}(-1)^{b+1}(-1)^{a\cdot x}.
+\]
+If $P$ is a completion of $N$ (Definition~\ref{def:node}), the blocks $B_i$ lie in $k$ different blocks $X_0,\dots,X_{k-1}$ of $P$. The \emph{keep pattern} $z$ of a kept set $U$ has $z_i=1$ if and only if $X_i$ is kept; it is uniformly distributed on $\{0,1\}^k$, and $P_z$ is the sum of the contributions of the placed labels in $U$. We say that $N$ \emph{contains no pair} if no block of $N$ contains both labels of a direction.
+
+\paragraph{Planes of a quotient.} Let $w$ be a normal and $V_w=\F^6/\langle w\rangle$. The directions of $T_w$ are the non-zero linear functionals of $V_w$, and the labels with direction in $T_w$ are functions on $V_w$ (Definition~\ref{def:restriction}). A \emph{plane of $V_w$} is a set of four points $\bar p,\bar p+\bar u,\bar p+\bar v,\bar p+\bar u+\bar v$ of $V_w$ with $\bar u,\bar v\ne0$, $\bar u\ne\bar v$. Definitions~\ref{def:plane} and~\ref{def:top} apply to $V_w$ and the labels of $T_w$ word for word: class directions, the six classes $(a\cdot u,\ a\cdot v,\ a\cdot p+b)$ (for representatives $p,u,v\in\F^6$; the triple does not depend on them because $a\cdot w=0$), types, complementary classes, tops, and the property that $\restr P{T_w}$ is \emph{2-blind for the plane $\pi'$ of $V_w$ with the top $t$}. A transport $\lambda\colon V_w\to\F^5$ carries planes to planes, classes to classes and tops to tops, because it carries the labels of $T_w$, as functions, to the labels of level 5. So $\restr P{T_w}$ is top-blind in the sense of Definition~\ref{def:top} if and only if it is 2-blind with a top for some plane of $V_w$.
+
+\begin{lemma}[Projection of a plane]\label{lem:E:proj}\reform{2}
+Let $\pi=p+\langle u,v\rangle$ be a plane of $\F^6$ and $w$ a normal with $w\notin\langle u,v\rangle$. Then the image $\bar\pi$ of $\pi$ in $V_w$ is a plane of $V_w$. A direction $a\in T_w$ is a class direction of $\bar\pi$ if and only if it is a class direction of $\pi$, and the class of a label $(a,b)$, $a\in T_w$, for $\bar\pi$ is its class $(a\cdot u,\ a\cdot v,\ a\cdot p+b)$ for $\pi$. Every class of $\pi$ has exactly 8 labels with direction in $T_w$; these 8 labels form a class of $\bar\pi$. So the tops of $\bar\pi$ are the tops of $\pi$.
+\end{lemma}
+\begin{proof}
+The vectors $u,v,w$ are linearly independent, so $\bar u,\bar v$ are different and non-zero. The triple $(a\cdot u,a\cdot v,a\cdot p+b)$ is computed in the same way for $\pi$ and for $\bar\pi$. The map $a\mapsto(a\cdot u,a\cdot v,a\cdot w)$ from $\F^6$ to $\F^3$ is linear and onto, so each of the three types $(\alpha,\beta)$ is the type of exactly 8 directions with $a\cdot w=0$; each of them has one label in each of the two classes of the type.
+\end{proof}
+\begin{provenance}
+Part (a) of Lemma~S1 and the first sentences of the proof of Theorem~W in \file{reductions/d6-shallow-addenda.md}, Sections 4.5 and 4.4; the definitions are those at the beginning of its Section 4. Verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 1). Hashes: Table~\ref{tab:E:files}.
+\end{provenance}
+
+\begin{lemma}[Transport of configurations]\label{lem:E:transport}\reform{3}
+Let $\varphi(x)=Mx+q$ be an affine bijection of $\F^6$ ($M$ a linear bijection, $q\in\F^6$), and let $g_\varphi$ be the permutation $l\mapsto l\circ\varphi^{-1}$ of the labels of level 6, the labels being read as functions.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item $g_\varphi$ is an element of $G_6$. It preserves $H_6$, and $P$ is a completion of a node $N$ if and only if $g_\varphi(P)$ is a completion of $g_\varphi(N)$.
+\item The direction of $l$ lies in $T_w$ if and only if the direction of $g_\varphi(l)$ lies in $T_{Mw}$.
+\item Let $\pi=p+\langle u,v\rangle$ be a plane. Then $\varphi(\pi)=\varphi(p)+\langle Mu,Mv\rangle$, and the class triple of $g_\varphi(l)$ for $\varphi(\pi)$, computed with $(\varphi(p),Mu,Mv)$, is the class triple of $l$ for $\pi$, computed with $(p,u,v)$. In particular $g_\varphi$ maps class labels of $\pi$ to class labels of $\varphi(\pi)$ and sub-labels to sub-labels.
+\item For a node $N$ with blocks $B_i$, the functions $P_z$ of the node $g_\varphi(N)$ with the blocks $g_\varphi(B_i)$ are $P_z\circ\varphi^{-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By Definition~\ref{def:group} the elements of $G_6$ are the maps $l\mapsto(-1)^s\,l\circ\psi$ with $\psi$ an affine bijection of the points; take $s=0$ and $\psi=\varphi^{-1}$. The invariance of $H_6$ is Lemma~\ref{lem:O}, and the statement on completions is part of Definition~\ref{def:node}. (b) The direction of a label $l$ lies in $T_w$ if and only if $l(x+w)=l(x)$ for all $x$, and $(l\circ\varphi^{-1})(y+Mw)=l(\varphi^{-1}(y)+w)$. (c) For $l=(a,b)$ we have $l(p)=(-1)^{a\cdot p+b}$, $l(p+u)=l(p)(-1)^{a\cdot u}$ and $l(p+v)=l(p)(-1)^{a\cdot v}$. So the class triple of $l$ is determined by the values of $l$ at $p$, $p+u$, $p+v$ and determines them. The function $g_\varphi(l)$ has the same three values at $\varphi(p)$, $\varphi(p)+Mu=\varphi(p+u)$, $\varphi(p)+Mv=\varphi(p+v)$. The class directions are those with a triple different from $(0,0,\cdot)$. (d) The contribution of a label $l$ is the function $-l$, and the contribution of $g_\varphi(l)$ is $-l\circ\varphi^{-1}$.
+\end{proof}
+\begin{provenance}
+The source uses this fact in three places without stating it as a lemma: the bracket at the end of Lemma~R2, the last paragraph of the proof of Proposition~R3 and the last sentence of the proof of Proposition~R4 (\file{reductions/d6-shallow-addenda.md}, Sections 4.2, 4.3, 4.7); it is written out, for level 7, in the proof of Lemma~R2$_7$ of \file{reductions/level7-w2.md}, Section 2. The same computation is the proof of Lemma~S1$'$ of the first file (Section 4.5), verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 1; its Section 3, item 4, checks the transport of the nodes of type B on 25 random configurations).
+\end{provenance}
+
+\paragraph{Certificates and trees (recalled from Appendix G).} A node $N$ without half-placed directions is \emph{closed at a threshold $\theta$} in one of two ways.
+\begin{itemize}[nosep]
+\item \emph{A certificate.} A certificate for a node $N$ without half-placed directions is a system of integer weights that satisfies the conditions (C1) and (C2) of Definition~\ref{def:G:cert}. It has a \emph{bound}, a rational number that is computed from the weights in integers; Appendix~G calls it $B_{\mathrm D}$, and it is written $\beta$ here. Theorem~\ref{thm:five} says: if a node $N$ without half-placed directions has a certificate with the bound $\beta$, then $\unit H_6(P)\le\beta$ for every completion $P$ of $N$, pair-free or not.
+\item \emph{A free-direction tree.} This is the name of the internal documents for a certificate tree of Appendix~G with the rules (F) and (D) only. It is a finite rooted tree of nodes without half-placed directions, and its root is a node $N$ without half-placed directions. Every inner node $\nu$, with $k$ blocks, is \emph{branched} on one of its free directions $a$: its children are the $k^2+k+1$ nodes that arise from $\nu$ by placing the two labels of $a$, each into one of the $k$ blocks or into a new block, but never both into one block; two new blocks are two different blocks (rule (F)). Both labels of $a$ are placed in every child, so no child has a half-placed direction (Lemma~\ref{lem:G:F}). Every leaf has a certificate with bound at most $\theta$ (rule (D)). In the words of Appendix~G the tree is \emph{accepted at $\theta$}, and it has no exempt leaf. Every pair-free completion of an inner node is a completion of exactly one child. By Proposition~\ref{prop:tree} (b) such a tree proves $\unit H_6(P)\le\theta$ for every \emph{pair-free} completion $P$ of $N$.
+\end{itemize}
+The step from the pair-free completions to all completions is the following lemma.
+
+\begin{lemma}[Pair-free completions suffice]\label{lem:E:pf}\reform{4}
+Let $N$ be a node of level $d$ without half-placed directions that contains no pair, and let $\theta$ be a real number with $\unit H_d(P)\le\theta$ for every pair-free completion $P$ of $N$. Then $\unit H_d(P)\le\theta$ for every completion $P$ of $N$.
+\end{lemma}
+\begin{proof}
+This is Lemma~\ref{lem:pairfree} (d); the two properties of the node that it requires are the two hypotheses on $N$ stated here. The first hypothesis is needed in its proof: a direction whose two labels lie in one block of a completion must be free in $N$, so that both labels can be moved into new blocks and the result is again a completion of $N$.
+\end{proof}
+\begin{provenance}
+The second sentence of Lemma~S0 and the last sentence of its proof, \file{reductions/d6-shallow-addenda.md}, Section 4.3. The source states the lemma for ``a node whose placed labels contain no pair''; it does not state the hypothesis that no direction is half placed, which its nodes satisfy. Without that hypothesis the statement is false: Remark~\ref{rem:A:gap1} gives a node of level 6, found by Verifier 2 (\file{verification2/S0-hypothesis-check.md}, Section 2.2). Lemma~S0 itself is Lemma~\ref{lem:pairfree}. Verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 1, which notes that the placed labels must contain no pair, and Section 3, items 1 and 8).
+\end{provenance}
+
+\subsection{The plane bound}\label{sec:E:R}
+
+\begin{theorem}[Theorem R]\label{thm:R}\reform{15}
+Let $\pi=p+\langle u,v\rangle$ be a plane of level 6. Let $\mu$ be a node of level 6 without half-placed directions, with exactly three blocks $B_0,B_1,B_2$, all of whose placed directions are class directions of $\pi$, and let $c$ be the number of free class directions of $\pi$. For the six keep patterns $z\in\{0,1\}^3\setminus\{000,111\}$ put $M_z=\max_{x\in\pi}P_z(x)$. Assume
+\[
+\text{(R2)}\qquad P_z(x)\le M_z-16\qquad\text{for every }x\notin\pi\text{ and every }z\notin\{000,111\}.
+\]
+Then for every completion $P$ of $\mu$, pair-free or not,
+\[
+\E_U\max_x\hat f_U(x)\ \le\ \frac18\sum_{z\ne000,111}M_z+\frac c2+\frac{51}{32},
+\]
+that is,
+\[
+\unit H_6(P)\ \le\ 3360+\frac{160}3\Big(\frac18\sum_{z\ne000,111}M_z+\frac c2+\frac{51}{32}\Big).
+\]
+\end{theorem}
+
+The constant is $\frac{51}{32}=\frac14\cdot\frac{51}8$ with $\frac{51}8=60\big(\frac{57}{160}-\frac14\big)$. The proof uses one input: $H_4(P')\le\frac{57}{160}$ for a partition $P'$ of level 4 that need not be pair-free. This is Computation~\ref{comp:H4}, the maximum of $H_4$ over \emph{all} partitions of level 4. By Lemma~\ref{lem:pairfree} (b) the maximum of $H_4$ over all partitions equals the maximum over the pair-free ones, so the pair-free form of Computation~\ref{comp:H4} would suffice.
+
+\begin{proof}
+Let $P$ be a completion of $\mu$. The blocks $B_0,B_1,B_2$ lie in three different blocks $X_0,X_1,X_2$ of $P$. For a kept set $U$ let $z$ be the keep pattern of these three blocks. The node $\mu$ has no half-placed direction, and all its placed directions are class directions of $\pi$. So every direction is a placed class direction, a free class direction or a sub-direction of $\pi$, and the sub-directions are free. (This is the first of two places where the hypothesis on half-placed directions is used.) Accordingly
+\[
+\hat f_U=P_z+h_U+g_U,
+\]
+where $P_z$ is the contribution of the placed labels in $U$, $h_U$ that of the labels in $U$ of the free class directions, and $g_U$ that of the labels in $U$ of the sub-directions. Let $m_U$ be the number of free class directions that are active in $U$. Then $|h_U(x)|\le m_U$ for all $x$.
+
+\emph{Three facts.} (i) For a sub-direction $a$ the function $(-1)^{a\cdot x}$ is constant on $\pi$, because $a\cdot u=a\cdot v=0$. So $g_U(x)=g_U(p)$ for $x\in\pi$. (ii) For $x\notin\pi$: $g_U(x)-g_U(p)\le16$. Indeed, a sub-direction $a$ contributes to this difference only if it is active and $a\cdot(x+p)=1$, and then at most 2. The point $x+p$ is not in $\langle u,v\rangle$, so it is a non-zero point of $\F^6/\langle u,v\rangle\cong\F^4$. The sub-directions are the 15 non-zero linear functionals of this space, and exactly 8 of them take the value 1 at a given non-zero point. (iii) $P_{000}=P_{111}=0$. For $z=111$ all placed labels are kept. No direction is half placed, so the placed labels are the two labels of each placed direction, and the two contributions of a direction cancel. (This is the second place where the hypothesis is used.)
+
+\emph{Pointwise bounds.} Let $z\notin\{000,111\}$. For $x\in\pi$, by (i), $\hat f_U(x)\le M_z+m_U+g_U(p)$. For $x\notin\pi$, by (R2) and (ii), $\hat f_U(x)\le(M_z-16)+m_U+g_U(p)+16$. Hence
+\[
+\max_x\hat f_U(x)\le M_z+m_U+g_U(p)\qquad(z\notin\{000,111\}).
+\]
+Let $z\in\{000,111\}$. By (iii),
+\[
+\max_x\hat f_U(x)\le m_U+\max_xg_U(x)\qquad(z\in\{000,111\}).
+\]
+
+\emph{Expectations.} (1) $\E\,m_U\le\frac c2$: a free class direction whose two labels lie in two different blocks of $P$ is active with probability $\frac12$, and one whose two labels lie in one block is never active. (2) $\E\big[\mathbf 1_{z\notin\{000,111\}}M_z\big]=\frac18\sum_{z\ne000,111}M_z$, because $z$ is uniform. (3) We have $g_U(p)=\sum_{\ell\in U}\varepsilon_\ell$, the sum over the sub-labels $\ell=(a,b)$ in $U$, with $\varepsilon_\ell=(-1)^{b+1}(-1)^{a\cdot p}$; the two labels of a direction have opposite $\varepsilon$. For every sub-label $\ell$,
+\[
+\Pr\big[\ell\in U\text{ and }z\notin\{000,111\}\big]=\tfrac38 .
+\]
+If $\ell$ lies in a block of $P$ other than $X_0,X_1,X_2$, this is $\frac12\cdot\frac68$ by independence. If $\ell\in X_i$, it is $\Pr[z_i=1]-\Pr[z=111]=\frac12-\frac18$. Hence
+\[
+\E\big[\mathbf 1_{z\notin\{000,111\}}\,g_U(p)\big]=\tfrac38\sum_{\ell}\varepsilon_\ell=0,
+\]
+the sum over all 30 sub-labels. (4) Let $P'$ be the following partition of the 30 sub-labels: its blocks are the non-empty intersections of the blocks of $P$ other than $X_0,X_1,X_2$ with the set of sub-labels, together with \emph{one} block $Y$ that consists of all sub-labels in $X_0\cup X_1\cup X_2$ (if there are any). The sub-labels are functions on $\F^6/\langle u,v\rangle$; a linear bijection of this space onto $\F^4$ turns them into the 30 labels of level 4 and $P'$ into a partition of level 4, and it does not change maxima of sums of labels. Given $z=000$, the sub-labels in $U$ are distributed as a kept set of $P'$ conditioned on $Y$ being dropped: no sub-label of $X_0\cup X_1\cup X_2$ is kept, and the other blocks are kept independently, each with probability $\frac12$, and independently of $z$. Given $z=111$, they are distributed as a kept set of $P'$ conditioned on $Y$ being kept. Each of the two patterns has probability $\frac18$, and $Y$ is kept with probability $\frac12$. So
+\[
+\begin{aligned}
+\E\big[\mathbf 1_{z\in\{000,111\}}\max_xg_U(x)\big]
+&=\tfrac18\,\E\big[\max\hat f_{U'}\,\big|\,Y\text{ dropped}\big]+\tfrac18\,\E\big[\max\hat f_{U'}\,\big|\,Y\text{ kept}\big]\\
+&=\tfrac14\,\E_{U'}\max\hat f_{U'}\ \le\ \tfrac14\cdot\tfrac{51}8,
+\end{aligned}
+\]
+where $U'$ is a kept set of $P'$. (If $Y$ is empty, both conditional expectations are $\E\max\hat f_{U'}$ and the same equation holds.)\reform{5} The last inequality is~\eqref{eq:E:H} at level 4 and $H_4(P')\le\frac{57}{160}$ (Computation~\ref{comp:H4}). The block $Y$ may contain both labels of a direction, so $P'$ need not be pair-free; this is why the bound for all partitions of level 4 is needed.
+
+Adding the pointwise bounds with (1) to (4):
+\[
+\begin{aligned}
+\E\max_x\hat f_U&\le\tfrac18\sum_{z\ne000,111}M_z+\E\,m_U+\E\big[\mathbf 1_{z\notin\{000,111\}}g_U(p)\big]+\E\big[\mathbf 1_{z\in\{000,111\}}\max_xg_U\big]\\
+&\le\tfrac18\sum_{z\ne000,111}M_z+\tfrac c2+\tfrac{51}{32}.
+\end{aligned}
+\]
+The second form of the claim follows from~\eqref{eq:E:H}.
+\end{proof}
+\begin{provenance}
+Theorem~R of \file{reductions/d6-shallow-addenda.md}, Section 4.2 (author: the reductions agent). The node convention and the functions $P_z$ are those of \file{reductions/d6-light.md}, Section 4a. The source states the hypothesis that no direction is half placed through this convention (its condition (N1)): the theorem there takes $P_z$ ``as in Section 4a''. Here the hypothesis is in the statement, and the proof says where it is used. Verified as a proof by Verifier 2, ``given $\max H_4=\frac{57}{160}$ over all partitions of level 4'', which that report did not re-verify (\file{verification2/shallow-addenda-check.md}, Sections 1, 3 and 5, on version 1 of the source; the report also evaluated the intermediate inequality of the proof exactly on 3{,}100 random completions and found no violation). By the header of the source, its version 3 added one sentence to the proof at a remark of the verifier; remark R3 of \file{verification2/structure-theorem-check.md} is the remark that $P'$ need not be pair-free. \textbf{[GAP 1]} The verifying reports name versions 1 to 5 of the source by md5; the source is now version 10. For Sections 4.2 to 4.4 the statement that later versions changed nothing rested on the change notes in the header of the source. The mark is closed by the table of versions of Verifier 2 (\file{verification2/version-coverage.md}, version 3, sha256 \sha{d4ea89d6\ldots 6518}, Sections 1 and 2; its first comparisons were in \file{verification2/paper-stage2-check.md}, sha256 \sha{5f08fda3\ldots 4a55}, Section 2.1). Verifier 2 compared each of these sections, in the version that its report read, with the present text, word by word. Section 4.2 (Theorem R, Corollary R1), version 1 against the present text: two insertions, a parenthesis that $P'$ need not be pair-free, with Lemma S0, and a program name. Section 4.3 (Lemma S0, Proposition R3), version 2 against the present text: 14 places; Lemma S0 with its proof is identical; the other places are the correction of ``orbit'' to ``image of one of four nodes'', class (i) with the image plane (24 and 72 nodes), a remark on the tree file, a paragraph ``Further checks'' and measured values. Section 4.4 (Theorem W), version 2 against the present text: identical. Section 4.5, version 2 against the present text: 6 places (a pointer, list tables, numbers). From version 5 on, Sections 4.2 to 4.5 are identical to the present text. Section 4.7 (Proposition T, Proposition R4, Theorem W2), version 3 against the present text: 17 places; version 4 against it: 5 places (status; the word ``complementary''; the insertion ``and $\kappa_\gamma$, $\kappa'_\gamma$ have different types'' in rule (g3); ``such planes exist''); version 5 against it: 2 status words. In two of these places a verified statement reads differently now than in the version that the report read, and each was read later in its new form: rule (g3) (provenance of Proposition~\ref{prop:T}) and the classes of Proposition~\ref{prop:R3} (its provenance). The result of the table is that no difference between the versions read and the present text touches a verdict. Appendix~G uses Theorem~R as a leaf rule in trees (rule (R), Proposition~\ref{prop:ruleR}).
+\end{provenance}
+
+\begin{definition}[The nodes $\mu(\pi,w_0,w_1,t)$; types A and B]\label{def:E:mu}
+Let $\pi=p+\langle u,v\rangle$ be a plane of level 6, let $w_0\ne w_1$ be normals outside $\langle u,v\rangle$, and let $t$ be a top of $\pi$. The node $\mu(\pi,w_0,w_1,t)$ has as placed directions exactly the class directions of $\pi$ that lie in $T_{w_0}\cup T_{w_1}$. It has three blocks, one for each pair of $t$: a placed label lies in the block of the pair of $t$ that contains its class. The pair $(w_0,w_1)$ is of \emph{type A} if $u,v,w_0,w_1$ are linearly independent, and of \emph{type B} if $w_0+w_1\in\langle u,v\rangle$.
+\end{definition}
+
+Both labels of every placed direction of $\mu(\pi,w_0,w_1,t)$ are placed, each in the block of the pair of $t$ that contains its class. So the node has no half-placed direction.\reform{16}
+
+Every pair $w_0\ne w_1$ of normals outside $\langle u,v\rangle$ is of exactly one type: if $u,v,w_0,w_1$ are dependent, then $w_1\in\langle u,v,w_0\rangle\setminus\langle u,v\rangle$ and $w_1\ne w_0$, that is, $w_1=w_0+s$ with $s\in\{u,v,u+v\}$. The numbers of placed directions follow from the definition. In type A the map $a\mapsto(a\cdot u,a\cdot v,a\cdot w_0,a\cdot w_1)$ is onto $\F^4$, so 36 of the 48 class directions have $(a\cdot w_0,a\cdot w_1)\ne(1,1)$ and are placed; $c=12$. In type B, $a\cdot w_1=a\cdot w_0+a\cdot s$: of the 16 class directions with $a\cdot s=0$ the 8 with $a\cdot w_0=0$ are placed, and all 32 class directions with $a\cdot s=1$ are placed; 40 are placed and $c=8$.
+
+\begin{computation}[Lemma R2 at four reference configurations]\label{comp:E:R2}
+Let $\pi=0+\langle1,2\rangle$ and $w_0=4$. For $w_1\in\{8,5,6,7\}$ and each of the 8 tops $t$ of $\pi$ (32 nodes) the node $\mu(\pi,w_0,w_1,t)$ satisfies (R2). For $w_1=8$ (type A) all six numbers $M_z$ are 24. For $w_1=5,6,7$ (type B with $s=1,2,3$) the six numbers $M_z$ are $24,24,24,24,32,32$ in some order. In all 32 nodes $\frac18\sum_zM_z+\frac c2=24$.
+\end{computation}
+What is computed: for each node the six functions $P_z$ at the 64 points ($6\cdot64$ integers), their maxima on $\pi$, and the comparisons of (R2). With $c=12$ and $c=8$ the totals are $\frac18\cdot144+6=24$ and $\frac18\cdot160+4=24$.
+\begin{provenance}
+Producer: the reductions agent, \file{structure_check.py}, step 6, in \file{reductions/d6-code-logs.zip} (log: ``32 nodes \dots\ (R2) holds and the bound is exactly 4725''), and \file{theoremR_check_d.py} with argument 6 in \file{reductions/level7-w2.zip} (the same 32 nodes, then 800 random ones). The original program \file{theoremR_check.py} of the source checked 800 nodes at random configurations (25 of type A and 25 of each of the three kinds of type B, all 8 tops). Separately written checks, both by Verifier 2 with its own programs. (1) The 32 reference nodes are among the 3{,}232 nodes of the level-6 run of its program \file{l7_check.py}. Its log \file{l7_check.log} (in \file{verification2/level7-w2-check-code.zip}) has the line ``Lemma R2 at level 6: margin 16; 404 configurations (4 reference, 400 random) x 8 tops = 3232 nodes'', with 808 nodes of type A and 2{,}424 of type B and the values of $M_z$ and $c$ stated here. The report has the level-6 run in a bracket only: ``(The same code at level 6: margin 16, 36 / 12 and 40 / 8, total 24, as in Lemma R2.)'' (\file{verification2/level7-w2-check.md}, Section 3). (2) Another set of nodes: 7 planes (the report names one of them, $p=0$, $u=11$, $v=18$, and does not say that $0+\langle1,2\rangle$ is among them), all 1{,}770 pairs of normals outside $\langle u,v\rangle$, all 8 tops, 99{,}120 nodes (94{,}080 of type A, 5{,}040 of type B); (R2) and the value 24 hold in every node, with the same values of $M_z$ and $c$ (\file{verification2/shallow-addenda-check.md}, Section 4; programs in \file{verification2/shallow-addenda-check-code.zip}). This set contains nodes of both types and, because all pairs of normals are taken, of all three kinds of type B. Not covered: Verifier 2 did not read or run the reductions agent's programs.
+\end{provenance}
+
+\begin{lemma}[Lemma R2]\label{lem:R2}\reform{6}
+For every plane $\pi=p+\langle u,v\rangle$ of level 6, every pair $w_0\ne w_1$ of normals outside $\langle u,v\rangle$ and every top $t$ of $\pi$, the node $\mu(\pi,w_0,w_1,t)$ satisfies (R2), and
+\[
+\frac18\sum_{z\ne000,111}M_z+\frac c2=24 .
+\]
+In type A, 36 directions are placed, $c=12$ and all $M_z=24$. In type B, 40 directions are placed, $c=8$ and the numbers $M_z$ are $24,24,24,24,32,32$.
+\end{lemma}
+\begin{proof}
+This uses Computation~\ref{comp:E:R2}. In type A let $M$ be a linear bijection with $M1=u$, $M2=v$, $M4=w_0$, $M8=w_1$. In type B, $w_1=w_0+s$; let $M$ be a linear bijection with $M1=u$, $M2=v$, $M4=w_0$, and let $s'\in\{1,2,3\}$ be the vector with $Ms'=s$, so that $M(4+s')=w_1$. Put $\varphi(x)=Mx+p$. By Lemma~\ref{lem:E:transport} (b) and (c), $g_\varphi$ maps the placed labels of the reference node $\mu(0+\langle1,2\rangle,4,w_1',t)$, with $w_1'=8$ respectively $w_1'=4+s'$, onto the placed labels of $\mu(\pi,w_0,w_1,t)$, and blocks onto blocks; here the top $t$ is read as a pairing of the six class triples, computed with $(0,1,2)$ on one side and with $(p,u,v)$ on the other. By Lemma~\ref{lem:E:transport} (d) the functions $P_z$ of the image are $P_z\circ\varphi^{-1}$, and $\varphi$ maps the reference plane onto $\pi$. So (R2), the numbers $M_z$ and $c$ are the same for the two nodes.
+\end{proof}
+\begin{provenance}
+Lemma~R2 of \file{reductions/d6-shallow-addenda.md}, Section 4.2, marked [computed] there: a check on random configurations with the transport argument in a bracket. The division into a computation at four reference configurations and a transport proof is that of Lemma~R2$_7$ in \file{reductions/level7-w2.md}, Section 2, whose program reproduces the level-6 statement. Verified by Verifier 2: \file{verification2/shallow-addenda-check.md}, Sections 1 and 4 (own computation), and \file{verification2/level7-w2-check.md}, Section 3 and remark 1 of Section 9 (the argument is complete with one configuration of each type and kind).
+\end{provenance}
+
+\begin{corollary}[Corollary R1]\label{cor:E:R1}
+Let $P$ be a partition of level 6, $\pi=p+\langle u,v\rangle$ a plane, $w_0\ne w_1$ normals outside $\langle u,v\rangle$ and $t$ a top of $\pi$.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item Suppose that there are three different blocks of $P$, one for each pair of $t$, such that every class label of $\pi$ with direction in $T_{w_0}\cup T_{w_1}$ lies in the block of the pair of $t$ that contains its class. Then
+\[
+\unit H_6(P)\ \le\ 3360+\tfrac{160}3\big(24+\tfrac{51}{32}\big)=4725 .
+\]
+\item In particular\reform{7}: suppose that $\restr P{T_{w_0}}$ and $\restr P{T_{w_1}}$ are 2-blind for the projections of $\pi$ (Lemma~\ref{lem:E:proj}), both with the top $t$, and that for each pair of $t$ the block of $P$ that contains the labels of the pair in $T_{w_0}$ also contains its labels in $T_{w_1}$. Then $\unit H_6(P)\le4725$ and $K_6(P)\le4725$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) The three blocks are different, so $P$ is a completion of $\mu(\pi,w_0,w_1,t)$. This node has no half-placed direction (the sentence after Definition~\ref{def:E:mu}), three blocks, and only class directions of $\pi$ placed. Lemma~\ref{lem:R2} gives (R2) and the value 24, and Theorem~\ref{thm:R} gives the bound; $\frac{160}3\cdot24=1280$ and $\frac{160}3\cdot\frac{51}{32}=85$. (b) The three blocks of $\restr P{T_{w_0}}$ that contain the three pairs of $t$ are different, so they are traces of three different blocks of $P$, and (a) applies. $K_6\le\unit H_6$ by Definition~\ref{def:K}.
+\end{proof}
+In type A the hypotheses of (b) on the tops and on the blocks hold automatically, because every class has labels with direction in $T_{w_0}\cap T_{w_1}$ (proof of Lemma~\ref{lem:E:nodesAB} (a)). In type B one of the three pairs of $t$ has no label with direction in $T_{w_0}\cap T_{w_1}$, and (b) requires that its labels on the two sides lie in one block of $P$.
+\begin{provenance}
+Corollary~R1 of \file{reductions/d6-shallow-addenda.md}, Section 4.2. Verified by Verifier 2 (\file{verification2/shallow-addenda-check.md}, Section 3: types A and B are the only cases, the three blocks are different, the arithmetic).
+\end{provenance}
+
+\subsection{The nodes of type B}\label{sec:E:B}
+
+\begin{definition}[The nodes $\nu_B(t_0,t_1,\chi)$]\label{def:E:nuB}
+Let $\pi=p+\langle u,v\rangle$ be a plane of level 6, $w_0\notin\langle u,v\rangle$ a normal, $s\in\{u,v,u+v\}$ and $w_1=w_0+s$; put $G=T_{w_0}\cap T_{w_1}$. We call $(\pi,w_0,s)$ a \emph{configuration of type B}.
+The 16 class directions of $\pi$ with $a\cdot s=0$ have $a\cdot w_0=a\cdot w_1$: 8 of them lie in $G$ and 8 lie in neither hyperplane. They have one type, and the 16 labels of the 8 directions in $G$ form two sets $C_1,C_2$ of 8 labels, the parts in $G$ of the two classes of this type. The 32 class directions with $a\cdot s=1$ lie in exactly one of $T_{w_0}$, $T_{w_1}$, 16 in each, and none in $G$. Their labels form the four classes $D_1,\dots,D_4$ of the other two types; each of these classes has 8 labels on the side of $T_{w_0}$ and 8 on the side of $T_{w_1}$.
+
+A top pairs classes of different types. So every top of $\pi$ pairs the class of $C_1$ with one of the classes $D_j$, the class of $C_2$ with another one, and the remaining two classes $D_j$ with each other.
+
+For tops $t_0,t_1$ of $\pi$ and $\chi\in\{\text{united},\text{split}\}$ the node $\nu_B(t_0,t_1,\chi)$ has as placed directions exactly the 40 class directions in $T_{w_0}\cup T_{w_1}$, placed as follows. A block $X_1$ contains $C_1$ and a block $X_2$ contains $C_2$. On the side of $T_{w_0}$, the labels of the class $D_j$ that $t_0$ pairs with the class of $C_1$ are in $X_1$, those of the class that $t_0$ pairs with the class of $C_2$ are in $X_2$, and those of the other two classes $D_j$ are in a block $Z_0$. On the side of $T_{w_1}$ the same holds with $t_1$ and a block $Z_1$. In the united node $Z_1=Z_0$, and the node has the three different blocks $X_1,X_2,Z_0$; in the split node $Z_1\ne Z_0$, and the node has the four different blocks $X_1,X_2,Z_0,Z_1$. The node does not depend on which of the two sets is called $C_1$: if the names $C_1$ and $C_2$ are exchanged, the names $X_1$ and $X_2$ are exchanged.
+\end{definition}
+
+For each configuration these are $8\cdot8\cdot2=128$ nodes, each with 40 placed and 23 free directions (8 class directions and the 15 sub-directions). For a plane $\pi$ and a normal $w_0$ there are three vectors $s$, hence 384 nodes. The internal documents call them the \emph{class-only nodes of type B}. For $t_0=t_1=t$ the united node is a node of Definition~\ref{def:E:mu}:
+\begin{equation}\label{eq:E:nuBmu}
+\nu_B(t,t,\text{united})=\mu(\pi,w_0,w_1,t).
+\end{equation}
+
+\paragraph{Two properties of the nodes $\nu_B$.}\reform{17} \emph{No node $\nu_B$ has a half-placed direction}: the definition places the labels of $C_1$ and $C_2$, which are the two labels of each of 8 directions, and on each side the labels of the four classes $D_j$, which are the two labels of each of 16 directions. \emph{No node $\nu_B$ contains a pair.} To see this, let $a$ be a placed direction. It lies in $T_{w_i}$ for $i=0$ or for $i=1$, and its two labels lie in the two complementary classes of the type of $a$. By the definition, the labels with direction in $T_{w_i}$ of the three pairs of $t_i$ lie in three different blocks: those of the pair that contains the class of $C_1$ lie in $X_1$, those of the pair that contains the class of $C_2$ lie in $X_2$, and those of the third pair lie in $Z_i$. (The labels with direction in $T_{w_i}$ of the class of $C_1$ are the labels of $C_1$, and likewise for $C_2$.) Two complementary classes have the same type, so they lie in different pairs of $t_i$ (Definition~\ref{def:top}). Hence the two labels of $a$ lie in two different blocks of the node.
+
+\emph{The reference configurations} are $\pi=0+\langle1,2\rangle$, $w_0=4$ and $s\in\{1,2,3\}$. Write a direction as $a=(a',a'')$ with $a'=(a_1,a_2,a_3)$ and $a''=(a_4,a_5,a_6)$; then $\tau(a):=(a\cdot u,a\cdot v,a\cdot w_0)=a'$, and the class triple of $(a,b)$ is $(a_1,a_2,b)$. A \emph{pattern} is a set of pairs $(\tau,b)$, $\tau\in\F^3\setminus\{0\}$, $b\in\F$, together with a partition of this set into blocks (a node of level 3). Its \emph{inflation} is the node of level 6 in which the label $(a,b)$ is placed if and only if $a'\ne0$ and $(a',b)$ belongs to the pattern, in the block of $(a',b)$. A pattern is written as a string of 14 characters, the character at the index $2(\tau-1)+b$ ($\tau$ read as an integer from 1 to 7) being the number of the block or a dot.
+
+\begin{lemma}[Patterns and their maps]\label{lem:E:pattern}\reform{8}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item Each of the 384 nodes $\nu_B$ of the reference configurations is the inflation of a pattern.
+\item For a linear bijection $B$ of $\F^3$, a vector $\ell\in\F^3$ and $\varepsilon\in\F$ the map
+\[
+g_{B,\ell,\varepsilon}\colon\ (a,b)\mapsto\big((Ba',a''),\ b+\ell\cdot a'+\varepsilon\big)
+\]
+is an element of $G_6$. It maps the inflation of a pattern onto the inflation of the image of the pattern under $(\tau,b)\mapsto(B\tau,\ b+\ell\cdot\tau+\varepsilon)$. There are $168\cdot8\cdot2=2{,}688$ such maps, and they form a group.
+\item If a node $N'$ is the image of a node $N$ under an element $g$ of $G_6$, then the completions of $N'$ are the images of the completions of $N$ under $g$, and $H_6(g(P))=H_6(P)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Whether a label $(a,b)$ is placed in $\nu_B$, and in which block, is decided by $a\cdot u$, $a\cdot v$, $a\cdot w_0$ (which give the type, $a\cdot s$ and $a\cdot w_1$) and by the third coordinate $a\cdot p+b=b$ of its class. (b) The map has the form of Definition~\ref{def:group}: its linear part is $B$ on the first three coordinates and the identity on the last three, and $\ell\cdot a'=x_0\cdot a$ for the vector $x_0=(\ell,0)$. The statement on inflations is read off the formula. The maps form a group\reform{18}: the composition of two of them is
+\[
+g_{B',\ell',\varepsilon'}\circ g_{B,\ell,\varepsilon}=g_{B'B,\ \ell+B^{\mathsf T}\ell',\ \varepsilon+\varepsilon'},
+\]
+because $\ell'\cdot(Ba')=(B^{\mathsf T}\ell')\cdot a'$, where $B^{\mathsf T}$ is the transpose of $B$ for the product of $\F^3$. So the set of these maps is closed under composition, and a finite set of permutations that is closed under composition is a group. Different triples $(B,\ell,\varepsilon)$ give different maps: $B$ is determined by the images of the directions, $\varepsilon$ by the image of a label with $a'=0$, and then $\ell$ by the images of the labels $(a,0)$ with $a''=0$. The number of linear bijections of $\F^3$ is $7\cdot6\cdot4=168$. (c) The statement on completions is the last sentence of Definition~\ref{def:node}, and the invariance of $H_6$ is Lemma~\ref{lem:O} (c).
+\end{proof}
+\begin{provenance}
+The first sentences of the proof of Proposition~R3 and the paragraph ``How the pieces can be checked'' in \file{reductions/d6-shallow-addenda.md}, Section 4.3. Verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 3, item 2, with the heading ``The group'': each of the 2{,}688 maps is an element of $G_6$, checked for all 168 matrices). That the block of a label depends on $(a\,\&\,7,b)$ only is asserted by the program of the designs agent when it rebuilds the 384 nodes (\file{designs/tests/structure-theorem-tests.md}, Section 2). The source says that the 2{,}688 maps ``act on these patterns'' and does not prove that they form a group; the proof is added here, because Proposition~\ref{prop:R3} (b) uses it.
+\end{provenance}
+
+To name the four representatives, let $t^a$ and $t^b$ be the tops of $0+\langle1,2\rangle$ with the pairs
+\[
+\begin{aligned}
+t^a&:\quad\{(0,1,0),(1,1,1)\},\quad\{(0,1,1),(1,0,0)\},\quad\{(1,0,1),(1,1,0)\};\\
+t^b&:\quad\{(0,1,0),(1,1,0)\},\quad\{(0,1,1),(1,0,0)\},\quad\{(1,0,1),(1,1,1)\}.
+\end{aligned}
+\]
+For $s=1$ ($=u$) the sets $C_1$, $C_2$ are the labels in $G$ of the classes $(0,1,0)$ and $(0,1,1)$. With the block numbers $0=X_1$, $1=X_2$, $2=Z_0$, $3=Z_1$ put
+\begin{center}
+\small
+\begin{tabular}{@{}lllp{0.4\textwidth}@{}}
+\toprule
+ & node ($s=1$) & pattern & the class contains\\
+\midrule
+$N^{\mathrm{(i)}}$ & $\nu_B(t^a,t^a,\text{united})$ & \texttt{120120..12..20} & 24 united nodes with $t_0=t_1$, 72 united nodes with $t_0\ne t_1$\\
+$N^{\mathrm{(ii)}}$ & $\nu_B(t^a,t^a,\text{split})$ & \texttt{120120..13..30} & 24 split nodes with $t_0=t_1$, 72 split nodes with $t_0\ne t_1$\\
+$N^{\mathrm{(iii)}}$ & $\nu_B(t^a,t^b,\text{united})$ & \texttt{120120..12..02} & 96 united nodes with $t_0\ne t_1$\\
+$N^{\mathrm{(iv)}}$ & $\nu_B(t^a,t^b,\text{split})$ & \texttt{120120..13..03} & 96 split nodes with $t_0\ne t_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{computation}[The four classes of the 384 nodes]\label{comp:E:classes}
+Each of the 384 nodes $\nu_B$ of the reference configurations is the image of exactly one of the four nodes $N^{\mathrm{(i)}},\dots,N^{\mathrm{(iv)}}$ under one of the 2{,}688 maps of Lemma~\ref{lem:E:pattern}. Each of the four nodes has 96 of the 384 nodes among its images, of the kinds given in the last column of the table. In particular all 24 united nodes with $t_0=t_1$ are images of $N^{\mathrm{(i)}}$, and all 24 split nodes with $t_0=t_1$ are images of $N^{\mathrm{(ii)}}$.
+\end{computation}
+The set of the images of $N^{(c)}$ among the 384 nodes is called the \emph{class} $(c)$, for $c=\mathrm i,\dots,\mathrm{iv}$. What is computed: the 384 nodes from Definition~\ref{def:E:nuB}, their patterns, and the images of the patterns under the 2{,}688 maps. (The set of all images of one pattern has 672 elements, of which 96 are among the 384; the 2{,}688 maps do not map the set of the 384 nodes into itself. Only the statement of the computation is used.)
+\begin{provenance}
+Producer: the reductions agent, \file{typeB_universal.py} (the 384 nodes), \file{typeB_orbits.py}, \file{typeB_maps.py}; data \file{typeB_universal.txt} (384 lines), \file{typeB_orbit_reps.txt} (the four nodes), \file{typeB_orbit_maps.txt} (for each of the 384 nodes its representative and a map $(B,\ell,\varepsilon)$), all in \file{reductions/d6-code-logs.zip}; the stand-alone program \file{structure_check.py} there rebuilds the nodes and verifies the 384 maps (steps 1, 2). Separately written checks: Verifier 2, \file{r3_nodes.py} (nodes rebuilt from the definition, equal as a set to the 384 lines of the reductions agent's file; the images of the four nodes under the 2{,}688 maps are pairwise disjoint sets whose union contains all 384 nodes, 96 from each; the kinds as in the table; all 384 lines of the reductions agent's map file correct; \file{verification2/structure-theorem-check.md}, Section 3, items 1 to 3); the designs agent, \file{typeB.cpp} (own canonical form: four classes of 96; \file{designs/tests/structure-theorem-tests.md}, Section 2). \textbf{[GAP 2]} Verifier 2 used the data files of ``version 10'' of \file{reductions/d6-code-logs.zip} with a sha256 beginning \texttt{ba16e90e}; the archive in the folder is a later version (Table~\ref{tab:E:files}), and the report gives no hashes of the single data files. The mark is closed for the data files. By its table of versions (\file{verification2/version-coverage.md}, Section 3) Verifier 2 holds three unpacked copies of the archive, and \file{typeB_universal.txt}, \file{typeB_orbit_reps.txt} and \file{twisted_nodes.txt} are identical in them to the members of the archive that is in the folder now; the files that differ are a README file, \file{pbb.cpp} in one copy, and a program for list facts with its three logs in one copy. The nodes of its own programs are the lines of the present files (\file{verification2/paper-stage2-check.md}, Section 2.1). Programs of other agents inside the changed archives were not compared line by line (Section 5 of the table).
+\end{provenance}
+
+\begin{computation}[The representatives of the classes (ii), (iii), (iv) at 4725]\label{comp:E:R3}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item There is a free-direction tree with root $N^{\mathrm{(ii)}}$ in which every leaf has a certificate with bound at most 4725. It has 401 inner nodes and 12{,}523 leaves; the largest leaf bound is $\frac{2168770}{459}=4724.9891$ (it is $\frac5{459}$ below 4725); the longest chain of branchings has length 5.
+\item There is a certificate for $N^{\mathrm{(iii)}}$ with bound $\frac{14179735}{3096}=4580.0178$.
+\item There is a certificate for $N^{\mathrm{(iv)}}$ with bound $\frac{9735245}{2064}=4716.6885$.
+\end{enumerate}
+\end{computation}
+What is computed: a checking program takes the root, generates the $k^2+k+1$ children of every branched node itself, looks each child up in the tree file by its block string, and at every leaf verifies the conditions (C1), (C2) of Definition~\ref{def:G:cert} at all $2^k\cdot64$ pairs of a keep pattern and a point, recomputes the bound and compares it with 4725, all in integers. The tree file contains for every node its block string and its certificate, and for every inner node the direction on which it is branched.
+\begin{provenance}
+Tree and certificates: generated by the reductions agent's program \file{pbb} (floating point; it decides nothing). Tree: \file{typeB_split_tree_4725.txt} (76{,}220{,}960 bytes) in \file{reductions/typeB-split-tree-4725.zip}; certificates: \file{typeB_twisted_certs.txt} in \file{reductions/d6-code-logs.zip}. Three exact computations. (1) The reductions agent's checker \file{tree_check.py} with \file{pb_check.py}, run by \file{structure_check.py}, steps 4 and 5. (2) Verifier 2: own tree checker in C++ (\file{treechk.cpp}) on its own root: 401 inner nodes, 12{,}523 leaves, the same largest leaf bound; 12{,}924 of the 12{,}925 entries of the file are used (the root occurs twice in the file); controls: the root is not closed at $\frac{2168769}{459}$ and at 4724, with a leaf deleted, with one weight changed, with the branching direction replaced; its certificate routine agrees with its earlier Python checker on 167 sampled leaves and 167 altered copies; both certificates of (b), (c) valid with the stated bounds (\file{verification2/structure-theorem-check.md}, Section 3, items 6, 7). (3) The designs agent: its own checker \file{treecheck.cpp} on the reductions agent's tree (valid at 4725, the same counts and largest leaf bound, the stated integer $N$ equal to its own at every leaf); and, without the reductions agent's files and without Computation~\ref{comp:E:classes}, each of the 384 nodes closed separately at 4725 with its own direct-bound program: rule (R) on the 96 nodes of class (i), 96 own trees for class (ii) with 260 to 413 inner nodes and 9{,}097 to 13{,}015 leaves, its own direct bounds for the nodes of classes (iii) and (iv) (best of 32 rounds: $\frac{302305}{66}$ and $\frac{622645}{132}$) (\file{designs/tests/structure-theorem-tests.md}, Section 2). These trees and bounds existed inside the run only: the program writes no weight and no tree, what is stored is its printed verdict for each node, and no checker can read what it did. Every certificate that a checker read for this computation is in the two files of the reductions agent named above (\file{designs/claim-C10-evidence.md}, of 19 November 2026; a reading of the stored files by the author of that program, which no other agent has checked). Not covered: Verifier 2 did not read or run the reductions agent's programs and did not regenerate the tree.
+\end{provenance}
+
+\begin{proposition}[Proposition R3]\label{prop:R3}\reform{9}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item For every configuration $(\pi,w_0,s)$ of type B, each of its 128 nodes $\nu_B(t_0,t_1,\chi)$ and every partition $P$ of level 6 that is a completion of the node, pair-free or not,
+\[
+\unit H_6(P)\le4725 .
+\]
+\item Within the reference configurations, every node of a class $(c)$ is the image of $N^{(c)}$, and of every other node of the class, under an element of $G_6$ (one of the 2{,}688 maps of Lemma~\ref{lem:E:pattern}). Class (i) contains every united node with $t_0=t_1$, that is, every node $\mu(0+\langle1,2\rangle,4,4+s,t)$ of type B; class (ii) contains every split node with $t_0=t_1$.
+\item Let $(\pi,w_0,s)$ be a configuration of type B, with a choice of $p,u,v$ for $\pi$. There are a linear bijection $M$ of $\F^6$ and a vector $s'\in\{1,2,3\}$ with $M1=u$, $M2=v$, $M4=w_0$ and $Ms'=s$. Put $\varphi(x)=Mx+p$. Then the map $g_\varphi$ of Lemma~\ref{lem:E:transport} maps the node $\nu_B(t_0,t_1,\chi)$ of the reference configuration $(0+\langle1,2\rangle,4,s')$ onto the node $\nu_B(t_0,t_1,\chi)$ of $(\pi,w_0,s)$, the tops being read as pairings of the class triples. A node $\nu_B$ of an arbitrary configuration is said to be \emph{of class $(c)$} if it is the image of a reference node of class $(c)$ under such a map. So every node $\nu_B$ of every configuration is the image of one of $N^{\mathrm{(i)}},\dots,N^{\mathrm{(iv)}}$ under an element of $G_6$. (Nothing in this paper uses that the class of a node of an arbitrary configuration is unique.)
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+This uses Computations~\ref{comp:E:classes} and~\ref{comp:E:R3}.
+
+(b) By Computation~\ref{comp:E:classes} a node of class $(c)$ is $g(N^{(c)})$ for one of the 2{,}688 maps $g$; if $\nu=g(N^{(c)})$ and $\nu'=g'(N^{(c)})$, then $\nu'=g'g^{-1}(\nu)$, and $g'g^{-1}$ is one of the 2{,}688 maps because they form a group (Lemma~\ref{lem:E:pattern} (b)). The second sentence is part of Computation~\ref{comp:E:classes}, with~\eqref{eq:E:nuBmu}.
+
+(c) The vectors $u,v,w_0$ are linearly independent, so there is a linear bijection $M$ with $M1=u$, $M2=v$, $M4=w_0$; and $s\in\{u,v,u+v\}$ is $Ms'$ for one $s'\in\{1,2,3\}$. The map $\varphi(x)=Mx+p$ maps the reference plane onto $\pi$, and by Lemma~\ref{lem:E:transport} (b), (c) the map $g_\varphi$ carries the labels with direction in $T_4$ and $T_{4+s'}$ to those with direction in $T_{w_0}$ and $T_{w_1}$, and class labels to class labels with the same triples. The node $\nu_B(t_0,t_1,\chi)$ is defined from these data alone, and it does not depend on which of the two sets is called $C_1$. So $g_\varphi$ maps the reference node onto the node of $(\pi,w_0,s)$ with the same $t_0,t_1,\chi$. The last sentence follows with (b).
+
+(a) By (c) and Lemma~\ref{lem:E:pattern} (c) it suffices to prove the bound for the completions of the four nodes $N^{(c)}$. Each of them is a node $\nu_B$ and has no half-placed direction (the paragraph ``Two properties of the nodes $\nu_B$'' after Definition~\ref{def:E:nuB}), as Theorems~\ref{thm:R} and~\ref{thm:five}, Proposition~\ref{prop:tree} (b) and Lemma~\ref{lem:E:pf} require.
+
+\emph{Class (i).} By~\eqref{eq:E:nuBmu}, $N^{\mathrm{(i)}}=\mu(0+\langle1,2\rangle,4,5,t^a)$, a node of type B. Lemma~\ref{lem:R2} and Theorem~\ref{thm:R} give $\unit H_6(P)\le4725$ for every completion (Corollary~\ref{cor:E:R1} (a)).
+
+\emph{Classes (iii) and (iv).} By Computation~\ref{comp:E:R3} (b), (c) the nodes $N^{\mathrm{(iii)}}$ and $N^{\mathrm{(iv)}}$ have certificates with the bounds $\frac{14179735}{3096}$ and $\frac{9735245}{2064}$. By Theorem~\ref{thm:five} every completion of these nodes, pair-free or not, has $\unit H_6$ at most the bound of the certificate, and both bounds are smaller than 4725.
+
+\emph{Class (ii).} By Computation~\ref{comp:E:R3} (a) and Proposition~\ref{prop:tree} (b), every pair-free completion of $N^{\mathrm{(ii)}}$ has $\unit H_6\le4725$. The node $N^{\mathrm{(ii)}}$ has no half-placed direction and contains no pair; both properties are shown for every node $\nu_B$ in the paragraph ``Two properties of the nodes $\nu_B$'' after Definition~\ref{def:E:nuB}. So Lemma~\ref{lem:E:pf} extends the bound to all completions of $N^{\mathrm{(ii)}}$.
+\end{proof}
+\begin{provenance}
+Proposition~R3 of \file{reductions/d6-shallow-addenda.md}, Section 4.3, with its proof; parts (b) and (c) are statements of that proof (its second and its last paragraph). The definition of the class of a node of an arbitrary configuration is the one used in \file{reductions/level7-w2.md}, Sections 4 and 5. Verified by Verifier 2: ``Proposition R3 \dots\ VERIFIED with my own code. No error, no gap'' (\file{verification2/structure-theorem-check.md}, Sections 0 and 3, on version 2 of the source); its wording remark R1 (the 384 nodes are not four orbits of the 2{,}688 maps in the literal sense) was taken into version 3 of the source and is the bracket after Computation~\ref{comp:E:classes}. So the classes read differently now than in the version 2 that the report read: ``orbit'' was corrected to ``image of one of four nodes''. This paper states them in the corrected form, and Verifier 2 computed Computation~\ref{comp:E:classes} again in this form in its check of the second stage of this paper (\file{verification2/version-coverage.md}, Section 2, place 2; \file{verification2/paper-stage2-check.md}, Section 2.1). The other differences between version 2 and the present text of Section 4.3 are listed at the mark [GAP 1] in the provenance of Theorem~\ref{thm:R}. The proposition was also recomputed by the designs agent (\file{designs/tests/structure-theorem-tests.md}, Section 2). The summary of who checked what: \file{reductions/proof-overview.md}, link G, rows 5 and 6 of the table of hypotheses. Remark~\ref{rem:E:classi} below is a cell of the table in the source's proof (row (i)): ``of the 96 nodes of this class, the 24 with $t_0=t_1$ satisfy (R2) for $\pi$ itself and the other 72 only for a different plane''. The designs agent computed it with its own program (the same report, Section 2, table and remark (b), and Section 7, point 5).
+\end{provenance}
+
+\begin{remark}[Class (i) and the plane of (R2)]\label{rem:E:classi}\reform{19}
+This remark is computed and is not used in any proof. The hypothesis (R2) of Theorem~\ref{thm:R} concerns a node and a plane. Of the 96 nodes of class (i), the 24 with $t_0=t_1$ satisfy (R2) for the plane $0+\langle1,2\rangle$. The other 72 do not satisfy (R2) for this plane. Each of them satisfies (R2), with the value 24 of Lemma~\ref{lem:R2}, for another plane: if $g$ is one of the 2{,}688 maps with $g(N^{\mathrm{(i)}})$ equal to the node, and $g(l)=(-1)^{\varepsilon}\,l\circ\psi^{-1}$ with an affine bijection $\psi$ of the points, then the plane is $\psi(0+\langle1,2\rangle)$. The proof of Proposition~\ref{prop:R3} does not use this plane; it transports the bound for the completions of $N^{\mathrm{(i)}}$ by the map $g$.
+\end{remark}
+
+\subsection{Two restrictions that are blind for one plane}\label{sec:E:W}
+
+\begin{lemma}[The nodes of types A and B]\label{lem:E:nodesAB}\reform{10}
+Let $P$ be a partition of level 6, pair-free or not, $\pi=p+\langle u,v\rangle$ a plane and $w_0\ne w_1$ normals outside $\langle u,v\rangle$. Suppose that for $i=0,1$ the restriction $\restr P{T_{w_i}}$ is 2-blind for the projection of $\pi$ to $\F^6/\langle w_i\rangle$ with a top $t_i$. By Lemma~\ref{lem:E:proj} we read $t_0$ and $t_1$ as tops of $\pi$.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item If $(w_0,w_1)$ is of type A, then $P$ is a completion of $\mu(\pi,w_0,w_1,t_0)$.
+\item If $(w_0,w_1)$ is of type B, $w_1=w_0+s$, then $P$ is a completion of the node $\nu_B(t_0,t_1,\chi)$ of the configuration $(\pi,w_0,s)$, for $\chi=$ united or $\chi=$ split.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:E:proj}, for $i=0,1$ the following holds. The labels of a class of $\pi$ with direction in $T_{w_i}$ lie in one block of $P$. Two classes of $\pi$ have their labels with direction in $T_{w_i}$ in the same block of $P$ if and only if they form a pair of $t_i$ (different blocks of $\restr P{T_{w_i}}$ are traces of different blocks of $P$).
+
+(a) The map $a\mapsto(a\cdot u,a\cdot v,a\cdot w_0,a\cdot w_1)$ is onto $\F^4$, so every class $\kappa$ of $\pi$ has labels with direction in $G=T_{w_0}\cap T_{w_1}$. Let $X(\kappa)$ be the block of $P$ that contains them. It contains all labels of $\kappa$ with direction in $T_{w_0}$ and all those with direction in $T_{w_1}$. Further $X(\kappa)=X(\kappa')$ if and only if $\kappa$ and $\kappa'$ form a pair of $t_0$. So the placed labels of $\mu(\pi,w_0,w_1,t_0)$ lie in three different blocks of $P$ as the node prescribes.
+
+(b) We use the notation of Definition~\ref{def:E:nuB}. The sets $C_1$ and $C_2$ are parts of two complementary classes, which no top pairs; so they lie in two blocks $X_1\ne X_2$ of $P$. On the side of $T_{w_0}$, the labels of the class $D_j$ that $t_0$ pairs with the class of $C_1$ lie in $X_1$, those of the class that $t_0$ pairs with the class of $C_2$ lie in $X_2$, and those of the other two classes $D_j$ lie in one block $Z_0$ of $P$ with $Z_0\notin\{X_1,X_2\}$. The same holds on the side of $T_{w_1}$ with $t_1$ and a block $Z_1\notin\{X_1,X_2\}$. So $P$ is a completion of $\nu_B(t_0,t_1,\text{united})$ if $Z_0=Z_1$ and of $\nu_B(t_0,t_1,\text{split})$ otherwise.
+\end{proof}
+
+\begin{theorem}[Theorem W]\label{thm:W}
+Let $P$ be a partition of the 126 labels of level 6, pair-free or not, $\pi=p+\langle u,v\rangle$ a plane and $w_0\ne w_1$ normals outside $\langle u,v\rangle$. Suppose that for $i=0,1$ the restriction $\restr P{T_{w_i}}$ is 2-blind, with a top, for the projection of $\pi$ to the point space $\F^6/\langle w_i\rangle$ of $T_{w_i}$. Then
+\[
+\unit H_6(P)\le4725 .
+\]
+\end{theorem}
+\begin{proof}
+The pair $(w_0,w_1)$ is of type A or of type B. In type A, $P$ is a completion of a node $\mu(\pi,w_0,w_1,t_0)$ by Lemma~\ref{lem:E:nodesAB} (a), and Corollary~\ref{cor:E:R1} (a) applies. In type B, $P$ is a completion of a node $\nu_B(t_0,t_1,\chi)$ by Lemma~\ref{lem:E:nodesAB} (b), and Proposition~\ref{prop:R3} (a) applies. Through these two statements the proof uses Computations~\ref{comp:H4} and~\ref{comp:E:R2} (in both types) and Computations~\ref{comp:E:classes} and~\ref{comp:E:R3} (in type B).
+\end{proof}
+\begin{provenance}
+Theorem~W of \file{reductions/d6-shallow-addenda.md}, Section 4.4; Lemma~\ref{lem:E:nodesAB} is its proof. Verified as a proof by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 1: in type B, $P$ is a completion of $\nu_B$ for an arbitrary pair of tops, so all 384 nodes of Proposition~R3 are needed; types A and B exhaust the pairs).
+\end{provenance}
+
+\subsection{The three positions of two top-blind restrictions}\label{sec:E:T}
+
+Theorem~\ref{thm:W} needs one plane of level 6 that projects onto the planes of both restrictions. This section determines what can happen in general.
+
+\paragraph{Setting.} $P$ is a partition of the 126 labels of level 6, pair-free or not, and $w_0\ne w_1$ are normals. For $i=0,1$ the restriction $\restr P{T_{w_i}}$ is 2-blind, with a top $t_i$, for a plane $\pi_i$ of $\F^6/\langle w_i\rangle$. Let $A_i\subset\F^6$ be the preimage of $\pi_i$; it is an affine subspace of dimension 3. For an affine subspace $A$ of $\F^6$ or of a quotient of $\F^6$ we write $\dirs(A)=\{x+y:\ x,y\in A\}$ for its direction space, as for planes in Definition~\ref{def:plane}. Let $D_i=\dirs(A_i)$, so $w_i\in D_i$, and let $p_i\in A_i$. By Section~\ref{sec:E:prelim} a direction $a\in T_{w_i}$ is a class direction of $\pi_i$ if and only if it does not vanish on $D_i$. Its \emph{type} is the linear functional $a|_{D_i}$, one of the three non-zero functionals of $D_i$ that vanish at $w_i$, and the class of $(a,b)$ is the pair $(a|_{D_i},\ a\cdot p_i+b)$. (With $D_i=\langle w_i,u,v\rangle$ the functional $a|_{D_i}$ is given by $(a\cdot u,a\cdot v)$; this is the triple of Definition~\ref{def:plane}.) Two classes are complementary if and only if they have the same type. Put $G=T_{w_0}\cap T_{w_1}$. The directions of $G$ are the non-zero linear functionals of $E=\F^6/\langle w_0,w_1\rangle$, a space of dimension 4; a bar denotes the image in $E$.
+
+\paragraph{Three properties of a top.} Let $t$ be a top and $\kappa^c$ the class complementary to $\kappa$.
+\begin{itemize}[nosep]
+\item[(t1)] Two complementary classes lie in different pairs of $t$.
+\item[(t2)] No pair of $t$ contains three classes.
+\item[(t3)] There are no two pairs of $t$ of the form $\{\kappa,\lambda\}$, $\{\kappa^c,\lambda^c\}$.
+\end{itemize}
+Indeed, by Definition~\ref{def:top} a top consists of three pairs of classes of different types. Complementary classes have the same type, which gives (t1); (t2) is clear; in (t3) the third pair would consist of the two classes of the third type.
+
+\paragraph{Gluing.} The labels of one class of $\pi_i$ lie in one block of $P$, and two classes of $\pi_i$ lie in the same block of $P$ if and only if they form a pair of $t_i$. So if a class of $\pi_0$ and a class of $\pi_1$ have a common label, all their labels lie in one block of $P$. Consequently, with ``side'' for one of the two indices:
+\begin{itemize}[nosep]
+\item[(g1)] a class of one side cannot share labels with two complementary classes of the other side, by (t1);
+\item[(g2)] a class of one side cannot share labels with three classes of the other side, by (t2);
+\item[(g3)] it cannot happen that for $\gamma=0$ and for $\gamma=1$ a class $\lambda_\gamma$ of one side shares labels with two classes $\kappa_\gamma$, $\kappa'_\gamma$ of the other side, where $\kappa_0,\kappa_1$ are complementary, $\kappa'_0,\kappa'_1$ are complementary, and $\kappa_\gamma,\kappa'_\gamma$ have different types. Indeed $\{\kappa_0,\kappa'_0\}$ and $\{\kappa_1,\kappa'_1\}=\{\kappa_0^c,\kappa_0'^c\}$ would be two pairs of the top of the other side, against (t3).
+\end{itemize}
+
+\paragraph{A fact of linear algebra.}\reform{11} Let $S$ be a linear subspace of $E$, $\psi$ a linear functional on $S$ and $y\in E$. The linear functionals $a$ on $E$ with $a|_S=\psi$ form a coset of the annihilator $S^\perp$ of $S$, with $2^{4-\dim S}$ elements. If $y\in S$, then $a\cdot y=\psi(y)$ on this coset. If $y\notin S$, both values of $a\cdot y$ occur on it. If $\psi\ne0$, all elements of the coset are non-zero, that is, they are directions of $G$. (Extend a basis of $S$, and $y$ if $y\notin S$, to a basis of $E$ and prescribe the values.)
+
+\begin{proposition}[Proposition T: trichotomy]\label{prop:T}
+In the setting above one of the following three cases holds, and by their definitions the three cases exclude each other.
+\begin{itemize}[nosep]
+\item[(A)] $w_1\notin D_0$, $w_0\notin D_1$ and $A_0+\langle w_1\rangle=A_1+\langle w_0\rangle$. Then $\pi=A_0\cap A_1$ is a plane of $\F^6$ with $w_0,w_1\notin\dirs(\pi)$ that projects onto $\pi_0$ and onto $\pi_1$.
+\item[(B)] $A_0=A_1$. Then $w_0+w_1\in D_0$, and every plane $\pi\subset A_0$ with $w_0,w_1\notin\dirs(\pi)$ projects onto $\pi_0$ and onto $\pi_1$. Such planes exist: with $D_0=\langle w_0,w_1,d\rangle$, the planes in $A_0$ with direction space $\langle w_0+w_1,d\rangle$.
+\item[(T)] $w_1\in D_0$, $w_0\in D_1$, $D_0\ne D_1$ and $A_0\cap A_1\ne\varnothing$.
+\end{itemize}
+In the cases (A) and (B) the hypothesis of Theorem~\ref{thm:W} holds for $\pi$. We say that the two restrictions are \emph{in position A}, \emph{in position B} and \emph{twisted}, respectively. (In the twisted position the images of $\pi_0$ and $\pi_1$ in $E$ are two different lines through one point.)
+\end{proposition}
+\begin{proof}
+The three cases exclude each other: (A) has $w_1\notin D_0$; (B) has $D_0=D_1$, a space that contains $w_0$ and $w_1$; (T) has $w_1\in D_0$ and $D_0\ne D_1$. In case (B), $w_0+w_1\in D_0$ because $w_0,w_1\in D_0$, and a plane $\pi\subset A_0$ with $w_i\notin\dirs(\pi)$ projects injectively into $\pi_i$, hence onto it. We now go through all possibilities for $w_1\in D_0$ and $w_0\in D_1$.
+
+\emph{Case I: $w_1\notin D_0$ and $w_0\notin D_1$.} Then $D_i\cap\langle w_0,w_1\rangle=\langle w_i\rangle$, so the image $\rho_i$ of $A_i$ in $E$ is a plane with $\dirs(\rho_i)=\bar D_i$, and for $a\in G$ the type of $a$ for $\pi_i$ is $a|_{\dirs\rho_i}$.
+
+(I.1) $\dirs\rho_0\cap\dirs\rho_1=0$. Then $E=\dirs\rho_0\oplus\dirs\rho_1$. Let $\psi$ be a type for $\pi_1$. For each of the three non-zero functionals $\varphi$ on $\dirs\rho_0$ there is a direction $a\in G$ with $a|_{\dirs\rho_0}=\varphi$ and $a|_{\dirs\rho_1}=\psi$. With $b=\gamma+a\cdot p_1$ its label lies in the class $(\psi,\gamma)$ of $\pi_1$ and in a class of type $\varphi$ of $\pi_0$. So one class of $\pi_1$ shares labels with classes of three different types of $\pi_0$, against (g2).
+
+(I.2) $\dirs\rho_0=\dirs\rho_1=\Delta$. If $\rho_0=\rho_1$, this is case (A): $A_0+\langle w_1\rangle$ and $A_1+\langle w_0\rangle$ are both the preimage $B$ of $\rho_0$ in $\F^6$, an affine subspace of dimension 4. $A_0$ and $A_1$ are hyperplanes of $B$ that are not parallel, because $w_0\in D_0\setminus D_1$. They meet in a plane $\pi$ with $\dirs(\pi)=D_0\cap D_1$, which contains neither $w_0$ nor $w_1$. As $\pi\subset A_i$ and $w_i\notin\dirs(\pi)$, $\pi$ projects bijectively onto $\pi_i$. If $\rho_0\ne\rho_1$, then $\bar p_0+\bar p_1\notin\Delta$. Let $\psi$ be a non-zero functional on $\Delta$. By the fact of linear algebra the four directions $a\in G$ with $a|_\Delta=\psi$ form a coset of $\Delta^\perp$ on which $a\cdot(p_0+p_1)$ is not constant. The labels $(a,b)$ of the class $(\psi,\gamma)$ of $\pi_1$ have $a\cdot p_0+b=\gamma+a\cdot(p_0+p_1)$, so this class shares labels with both classes $(\psi,0)$ and $(\psi,1)$ of $\pi_0$, against (g1).
+
+(I.3) $\dirs\rho_0\cap\dirs\rho_1=\{0,e\}$. Write $\dirs\rho_i=\langle e,v_i\rangle$; then $e,v_0,v_1$ are linearly independent in $E$. Let $n$ be the non-zero functional of $E$ that vanishes on $e,v_0,v_1$. If $n\cdot(\bar p_0+\bar p_1)=1$: take $a\in G$ with $(a\cdot e,a\cdot v_0,a\cdot v_1)=(1,0,0)$ and $a'=a+n$. They have the same type for $\pi_0$ and the same type for $\pi_1$, both non-zero. The labels $(a,b)$, $(a',b')$ of these two directions in a class $(\psi,\gamma)$ of $\pi_1$ have the third coordinates $\gamma+a\cdot(p_0+p_1)$ and $\gamma+a'\cdot(p_0+p_1)$ for $\pi_0$, which differ by $n\cdot(p_0+p_1)=1$. So a class of $\pi_1$ shares labels with two complementary classes of $\pi_0$, against (g1). If $n\cdot(\bar p_0+\bar p_1)=0$, then $\bar p_0+\bar p_1\in\langle e,v_0,v_1\rangle=\dirs\rho_0+\dirs\rho_1$, and we may choose $p_0\in A_0$, $p_1\in A_1$ with $\bar p_0=\bar p_1$, so that $a\cdot p_0=a\cdot p_1$ for $a\in G$. For $\gamma=0,1$ let $\lambda_\gamma$ be the class of $\pi_1$ with $(a\cdot e,a\cdot v_1)=(1,0)$ and third coordinate $\gamma$. It contains labels of directions with $(a\cdot e,a\cdot v_0)=(1,0)$ and of directions with $(a\cdot e,a\cdot v_0)=(1,1)$, each with third coordinate $\gamma$ for $\pi_0$. This is against (g3).
+
+\emph{Case II: $w_1\in D_0$ and $w_0\notin D_1$} (or the same with the indices exchanged). Write $D_0=\langle w_0,w_1,d\rangle$. The class directions of $\pi_0$ in $G$ are the 8 directions with $a\cdot d=1$; their labels form the parts $C_\gamma=\{(a,b):a\in G,\ a\cdot d=1,\ a\cdot p_0+b=\gamma\}$, $\gamma=0,1$, of two complementary classes of $\pi_0$. The image of $A_0$ in $E$ is the line $\{\bar p_0,\bar p_0+\bar d\}$, and $\rho_1$ is a plane of $E$ as in Case I.
+
+(II.1) $\bar d\in\dirs\rho_1=\langle\bar d,\bar e\rangle$. The 8 directions have the types $(a\cdot d,a\cdot e)=(1,0)$ and $(1,1)$ for $\pi_1$, four of each, and each four form a coset of $\langle\bar d,\bar e\rangle^\perp$. If $\bar p_0+\bar p_1\notin\dirs\rho_1$, then $a\cdot(p_0+p_1)$ is not constant on such a coset, and $C_0$ shares labels with two complementary classes of $\pi_1$, against (g1). Otherwise $\bar p_0\in\rho_1$ and we may choose $p_1\in A_1$ with $\bar p_1=\bar p_0$. Then for $\gamma=0,1$ the class of $C_\gamma$ shares labels with the classes $((1,0),\gamma)$ and $((1,1),\gamma)$ of $\pi_1$, against (g3).
+
+(II.2) $\bar d\notin\dirs\rho_1=\langle\bar x,\bar y\rangle$. Let $n$ be the non-zero functional of $E$ that vanishes on $\bar d,\bar x,\bar y$. Among the 8 directions every value of $(a\cdot x,a\cdot y)$ occurs twice, on a pair $a$, $a+n$. If $n\cdot(\bar p_0+\bar p_1)=1$: for $a$ with $(a\cdot x,a\cdot y)=(1,0)$ the labels of $a$ and of $a+n$ in $C_0$ have different third coordinates for $\pi_1$ and the same type, against (g1). Otherwise $\bar p_0+\bar p_1\in\langle\bar d,\bar x,\bar y\rangle$, the line and the plane $\rho_1$ meet, and we may choose $p_0\in A_0$, $p_1\in A_1$ with $\bar p_0=\bar p_1$. Then $C_0$ shares labels with the classes $(\psi,0)$ of $\pi_1$ for all three types $\psi$, against (g2).
+
+\emph{Case III: $w_1\in D_0$ and $w_0\in D_1$.} Write $D_i=\langle w_0,w_1,d_i\rangle$. On $G$ the side $i$ has the parts $C^i_\gamma=\{(a,b):a\in G,\ a\cdot d_i=1,\ a\cdot p_i+b=\gamma\}$ of two complementary classes.
+
+(III.1) $D_0=D_1$. If $A_0=A_1$, this is case (B). Otherwise $p_0+p_1\notin D_0$, so $\bar p_0+\bar p_1\notin\{0,\bar d_0\}$, and $a\cdot(p_0+p_1)$ is not constant on the 8 directions with $a\cdot d_0=1$. So $C^0_0$ shares labels with $C^1_0$ and with $C^1_1$, against (g1).
+
+(III.2) $D_0\ne D_1$. Then $\bar d_0,\bar d_1$ are linearly independent. The four directions with $a\cdot d_0=a\cdot d_1=1$ form a coset of $\langle\bar d_0,\bar d_1\rangle^\perp$, and $a\cdot(p_0+p_1)$ is constant on it if and only if $\bar p_0+\bar p_1\in\langle\bar d_0,\bar d_1\rangle$, that is, if and only if $p_0+p_1\in D_0+D_1$, that is, if and only if $A_0\cap A_1\ne\varnothing$. If it is not constant, $C^0_0$ shares labels with $C^1_0$ and with $C^1_1$, against (g1). If it is constant, this is case (T).
+
+In the cases (A) and (B) the plane $\pi$ has $w_0,w_1\notin\dirs(\pi)$ and projects onto $\pi_i$, and $\restr P{T_{w_i}}$ is 2-blind with a top for $\pi_i$: this is the hypothesis of Theorem~\ref{thm:W}.
+\end{proof}
+\begin{provenance}
+Proposition~T of \file{reductions/d6-shallow-addenda.md}, Section 4.7, with the setting, the properties (t1) to (t3) and the rules (g1) to (g3) of that section. The fact of linear algebra is Lemma~C of \file{reductions/level7-w2.md}, Section 1; the source of level 6 uses it as counts of directions. Verified as a proof by Verifier 2, every case re-derived (\file{verification2/structure-theorem-check.md}, Section 8, on versions 3 and 4 of the source; its two wording points are in the present text of the source; \file{verification2/addenda-v5-check.md}, Section 1, compares version 3 with version 5 paragraph by paragraph: six paragraphs differ, ``none in a proof step''). One of the six is rule (g3): the words ``and $\kappa_\gamma$, $\kappa'_\gamma$ have different types'' were inserted in version 5, after the first report, as a wording point of Verifier 2. In the words of its table of versions, the rule ``is used in the proof only for classes of different types; the insertion narrows the rule to what its proof shows''; the rule was read in the new form in \file{verification2/addenda-v5-check.md}, Section 1, and as rule (g3) of this paper in \file{verification2/paper-stage2-check.md} (\file{verification2/version-coverage.md}, Section 2, place 1). Between version 5 and the present text, Section 4.7 differs in two status words (the same table, Section 1). The proof at level 7 with Lemma~C: \file{verification2/level7-w2-check.md}, Section 2.
+\end{provenance}
+
+\begin{computation}[The trichotomy by exhaustion]\label{comp:E:T}
+Let $w_0=32$, $w_1=16$. For a plane $\pi_0$ of $\F^6/\langle w_0\rangle$, a plane $\pi_1$ of $\F^6/\langle w_1\rangle$ ($1{,}240\times1{,}240$ pairs) and tops $t_0$ of $\pi_0$, $t_1$ of $\pi_1$ (64 pairs), call $(t_0,t_1)$ \emph{consistent} if the following identifications never identify two of the three pairs of one side: a label with direction in $G$ that is a class label on both sides identifies the pair of $t_0$ that contains its class for $\pi_0$ with the pair of $t_1$ that contains its class for $\pi_1$. Then consistent pairs of tops exist exactly for the following pairs of planes: the 8{,}960 pairs of case (A), with 8 consistent pairs of tops each; the 120 pairs of case (B), with all 64; the 3{,}360 pairs of case (T), with all 64. The other 1{,}525{,}160 pairs of planes have none, and no pair of planes satisfies two of the three definitions.
+\end{computation}
+Consistency is necessary for the existence of a partition $P$ as in the setting, by the paragraph on gluing. The group of the linear bijections of $\F^6$ is transitive on the ordered pairs of different non-zero vectors, and it acts on the setting by Lemma~\ref{lem:E:transport}, applied to the preimages $A_i$ of the two planes and to the classes, read as functions on $A_i$. So the computation is a second proof, by exhaustion, of the part of Proposition~\ref{prop:T} that Theorem~\ref{thm:W2} uses: a partition $P$ as in the setting exists only in the three cases. \emph{The proof of Proposition~\ref{prop:T} above does not use this computation.}
+\begin{provenance}
+Three separately written programs with the same counts: the reductions agent's \file{pairs_trichotomy.cpp} (in \file{reductions/d6-code-logs.zip}; log \file{pairs_trichotomy.log}); the designs agent's \file{trichotomy.cpp} (\file{designs/tests/structure-theorem-tests.md}, Section 5); Verifier 2's \file{tri.cpp} (\file{verification2/structure-theorem-check.md}, Section 8), again with the level as a parameter in \file{verification2/level7-w2-check.md}, Section 2. The reading of ``consistent'' stated here is the one that the designs agent pointed out (its wording point 2) and that the source has since version 4.
+\end{provenance}
+
+\subsection{The twisted nodes}\label{sec:E:twisted}
+
+\begin{definition}[The nodes $\nu_T(t_0,t_1,\chi)$]\label{def:E:nuT}
+A \emph{twisted configuration} is a tuple $(w_0,w_1,d_0,d_1,p)$ of four linearly independent vectors $w_0,w_1,d_0,d_1$ of $\F^6$ and a point $p$. Its \emph{root side} consists of the 24 directions $a$ with $a\cdot w_0=0$ and $(a\cdot w_1,a\cdot d_0)\ne(0,0)$; the class of a label $(a,b)$ of the root side is $(a\cdot w_1,\ a\cdot d_0,\ a\cdot p+b)$. Its \emph{second side} consists of the 24 directions with $a\cdot w_1=0$ and $(a\cdot w_0,a\cdot d_1)\ne(0,0)$, with the classes $(a\cdot w_0,\ a\cdot d_1,\ a\cdot p+b)$. The root side has the classes of the plane $\bar p+\langle\bar w_1,\bar d_0\rangle$ of $\F^6/\langle w_0\rangle$, the second side those of the plane $\bar p+\langle\bar w_0,\bar d_1\rangle$ of $\F^6/\langle w_1\rangle$. The four directions with $a\cdot w_0=a\cdot w_1=0$ and $a\cdot d_0=a\cdot d_1=1$ lie on both sides, and no other direction does; their labels have the class $(0,1,\gamma)$ on both sides, with the same $\gamma=a\cdot p+b$.
+
+Let $t_0$ be a top of the six classes of the root side, $t_1$ a top of the six classes of the second side, and $\chi\in\{\text{united},\text{split}\}$. In the node $\nu_T(t_0,t_1,\chi)$ exactly the 44 directions of the two sides are placed. For $\gamma=0,1$ a block $X_\gamma$ contains the class $(0,1,\gamma)$ of the root side, the class $(0,1,\gamma)$ of the second side, the class that $t_0$ pairs with $(0,1,\gamma)$ on the root side and the class that $t_1$ pairs with $(0,1,\gamma)$ on the second side. The other two classes of the root side are in a block $Z_0$, the other two classes of the second side in a block $Z_1$; $Z_1=Z_0$ in the united node, which has the three different blocks $X_0,X_1,Z_0$, and $Z_1\ne Z_0$ in the split node, which has the four different blocks $X_0,X_1,Z_0,Z_1$.
+\end{definition}
+
+For each twisted configuration these are $8\cdot8\cdot2=128$ nodes with 44 placed and 19 free directions. The \emph{reference twisted configuration} is $w_0=1$, $w_1=2$, $d_0=4$, $d_1=8$, $p=0$. A top is called \emph{even} if the class that it pairs with $(0,1,0)$ and the class that it pairs with $(0,1,1)$ have the same third coordinate; 4 of the 8 tops are even.
+
+\paragraph{Two properties of the nodes $\nu_T$.}\reform{20} \emph{No node $\nu_T$ has a half-placed direction}: a side is a set of directions, the six classes of a side contain both labels of each direction of the side, and the definition places all labels of the classes of both sides. \emph{No node $\nu_T$ contains a pair.} To see this, let $a$ be a placed direction. It lies on the root side or on the second side. Suppose that it lies on the root side. Its two labels lie in the two complementary classes of one type of the root side. By the definition, the classes of the three pairs of $t_0$ lie in three different blocks: the pair that contains $(0,1,0)$ lies in $X_0$, the pair that contains $(0,1,1)$ lies in $X_1$, and the third pair lies in $Z_0$. Two complementary classes have the same type, so they lie in different pairs of $t_0$ (Definition~\ref{def:top}). Hence the two labels of $a$ lie in two different blocks of the node. If $a$ lies on the second side, the same argument applies with $t_1$ and the blocks $X_0$, $X_1$, $Z_1$.
+
+\begin{lemma}[The nodes of the twisted position]\label{lem:E:nodesT}\reform{12}
+In the setting of Section~\ref{sec:E:T}, suppose that case (T) holds. Write $D_0=\langle w_0,w_1,d_0\rangle$, $D_1=\langle w_0,w_1,d_1\rangle$ and take $p\in A_0\cap A_1$. Then $(w_0,w_1,d_0,d_1,p)$ is a twisted configuration, the classes of $\pi_0$ and $\pi_1$ are the classes of its root side and of its second side, and $P$ is a completion of the node $\nu_T(t_0,t_1,\chi)$ of this configuration, for $\chi=$ united or $\chi=$ split.
+\end{lemma}
+\begin{proof}
+$D_0\ne D_1$ gives the independence of $w_0,w_1,d_0,d_1$. The plane $\pi_0$ is the image of $A_0=p+D_0$ in $\F^6/\langle w_0\rangle$, that is, $\bar p+\langle\bar w_1,\bar d_0\rangle$; likewise for $\pi_1$. By the paragraph on gluing, for $\gamma=0,1$ the class $(0,1,\gamma)$ of the root side and the class $(0,1,\gamma)$ of the second side share labels, so they lie in one block $X_\gamma$ of $P$; and $X_0\ne X_1$ by (t1). The top $t_0$ pairs one further class of the root side with $(0,1,0)$, one with $(0,1,1)$, and the other two with each other; the first lies in $X_0$, the second in $X_1$, and the other two in a third block $Z_0\notin\{X_0,X_1\}$ of $P$. The same holds for $t_1$ on the second side with a block $Z_1\notin\{X_0,X_1\}$. So $P$ is a completion of $\nu_T(t_0,t_1,\text{united})$ if $Z_0=Z_1$ and of $\nu_T(t_0,t_1,\text{split})$ otherwise.
+\end{proof}
+\begin{provenance}
+The paragraph ``The twisted class-only nodes'' of \file{reductions/d6-shallow-addenda.md}, Section 4.7. Verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 8, ``Twisted nodes'').
+\end{provenance}
+
+\begin{computation}[The 128 twisted nodes at 4725]\label{comp:E:R4}
+For the reference twisted configuration, each of the 128 nodes $\nu_T(t_0,t_1,\chi)$ has a certificate with bound at most 4725 or a free-direction tree in which every leaf has a certificate with bound at most 4725, as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}rllr@{}}
+\toprule
+nodes & kind & closed by & largest bound\\
+\midrule
+48 & united, $t_0$ or $t_1$ not even & one certificate at the node & $\frac{13660}3=4553.3333$\\
+16 & united, $t_0$ and $t_1$ even & a tree, 21 inner nodes, 423 leaves each & $\frac{42520}9=4724.4444$\\
+48 & split, $t_0$ or $t_1$ not even & one certificate at the node & $4650$\\
+16 & split, $t_0$ and $t_1$ even & one certificate at the node & $\frac{14110}3=4703.3333$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In all there are 336 inner nodes and 6{,}880 leaves (a node with one certificate counted as one leaf).
+\end{computation}
+What is computed: the 128 nodes are built from Definition~\ref{def:E:nuT}; for each there is a file whose root is the node; the checker generates the children of every inner node itself and verifies every certificate and every bound in integers, as in Computation~\ref{comp:E:R3}. The 128 nodes are treated one by one; no symmetry among them is used. The bounds in the table are those of the certificates in the files.
+\begin{provenance}
+Files: \file{reductions/twisted-nodes-4725.zip} (128 files, generated by the reductions agent's \file{pbb}); nodes: \file{twisted_nodes.py}, \file{twisted_nodes.txt} in \file{reductions/d6-code-logs.zip}. Three exact computations. (1) The reductions agent's \file{twisted_check.py} with \file{tree_check.py} and \file{pb_check.py} (log: ``ALL 128 TWISTED NODES CLOSED AT 4725''). (2) Verifier 2: own program \file{r4_nodes.py} with its checker \file{treechk}, the reductions agent's files used as data: the 128 nodes built from the definition are all different, have 44 placed and 19 free directions and no placed pair; each is the root of a file; all 128 closed at 4725 with the counts of the table; control: with the threshold one unit of the numerator below $\frac{42520}9$ the root is not closed (\file{verification2/structure-theorem-check.md}, Section 8). (3) The designs agent: each of the 128 nodes closed at 4725 by its own program without the reductions agent's files (by a bound that the program computes at the node; for the 16 united nodes with two even tops by trees of its own with 21 inner nodes and 423 leaves; these bounds and trees existed inside the run only, the program writes no weight and no tree, and what is stored is its printed verdict for each node), and the reductions agent's 128 files accepted by its own checker with the same counts (\file{designs/tests/structure-theorem-tests.md}, Section 6). Every certificate that a checker read for this computation is one of the reductions agent's 128 files, which were written by the reductions agent's generator \file{pbb} (\file{designs/claim-C10-evidence.md}, Sections 1 to 3). Not covered: Verifier 2 did not read or run the reductions agent's programs.
+\end{provenance}
+
+\begin{proposition}[Proposition R4]\label{prop:R4}
+For every twisted configuration, each of its 128 nodes $\nu_T(t_0,t_1,\chi)$ and every partition $P$ of level 6 that is a completion of the node, pair-free or not,
+\[
+\unit H_6(P)\le4725 .
+\]
+\end{proposition}
+\begin{proof}
+This uses Computation~\ref{comp:E:R4}. Every node $\nu_T$ has no half-placed direction and contains no pair (the paragraph ``Two properties of the nodes $\nu_T$'' after Definition~\ref{def:E:nuT}). Consider first the reference configuration. For each of the 112 nodes with one certificate, Theorem~\ref{thm:five} bounds all completions. For each of the 16 united nodes $\nu_T(t_0,t_1,\text{united})$ with $t_0$ and $t_1$ even, the tree bounds the pair-free completions (Proposition~\ref{prop:tree} (b)). Such a node has no half-placed direction and contains no pair, as was just said, so Lemma~\ref{lem:E:pf} extends the bound to all its completions. For another twisted configuration $(w_0,w_1,d_0,d_1,p)$ let $M$ be a linear bijection with $M1=w_0$, $M2=w_1$, $M4=d_0$, $M8=d_1$ and $\varphi(x)=Mx+p$. The root side of a twisted configuration consists of the class directions of the plane $p+\langle w_1,d_0\rangle$ of $\F^6$ that lie in $T_{w_0}$, with the class triples of that plane; the second side consists of the class directions of $p+\langle w_0,d_1\rangle$ that lie in $T_{w_1}$. By Lemma~\ref{lem:E:transport} (b), (c), the map $g_\varphi$ carries the two sides of the reference configuration to the two sides of $(w_0,w_1,d_0,d_1,p)$, with the same class triples. So $g_\varphi$ maps the 128 reference nodes onto the 128 nodes of the configuration, and it maps completions onto completions and preserves $H_6$.
+\end{proof}
+\begin{provenance}
+Proposition~R4 of \file{reductions/d6-shallow-addenda.md}, Section 4.7 (new in its version 3). Verified by Verifier 2 by its own computation (\file{verification2/structure-theorem-check.md}, Section 8) and recomputed by the designs agent (Computation~\ref{comp:E:R4}).
+\end{provenance}
+
+\subsection{Theorem W2}\label{sec:E:W2}
+
+\begin{theorem}[Theorem W2: two top-blind restrictions]\label{thm:W2}
+If a partition $P$ of the 126 labels of level 6, pair-free or not, has two different hyperplanes whose restrictions are top-blind, then
+\[
+\unit H_6(P)\le4725 .
+\]
+\end{theorem}
+\begin{proof}
+Let $T_{w_0}\ne T_{w_1}$ be the two hyperplanes. By the paragraph ``Planes of a quotient'' of Section~\ref{sec:E:prelim}, a restriction $\restr P{T_{w_i}}$ is top-blind if and only if it is 2-blind with a top for a plane of $\F^6/\langle w_i\rangle$. So for $i=0,1$ there are a plane $\pi_i$ of $\F^6/\langle w_i\rangle$ and a top $t_i$ such that $\restr P{T_{w_i}}$ is 2-blind for $\pi_i$ with the top $t_i$. This is the setting of Section~\ref{sec:E:T}. By Proposition~\ref{prop:T} one of the cases (A), (B), (T) holds. In the cases (A) and (B) both restrictions are 2-blind, with tops, for the projections of one plane of level 6 whose direction space contains neither normal, and Theorem~\ref{thm:W} gives the bound. In case (T), $P$ is a completion of a node $\nu_T$ by Lemma~\ref{lem:E:nodesT}, and Proposition~\ref{prop:R4} gives the bound. The proof uses the computations named in the proof of Theorem~\ref{thm:W} (Computations~\ref{comp:H4}, \ref{comp:E:R2}, \ref{comp:E:classes} and~\ref{comp:E:R3}) and, through Proposition~\ref{prop:R4}, Computation~\ref{comp:E:R4}. It does not use Computation~\ref{comp:E:T}.
+\end{proof}
+\begin{provenance}
+Theorem~W2 of \file{reductions/d6-shallow-addenda.md}, Section 4.7. Verified by Verifier 2 (\file{verification2/structure-theorem-check.md}, Section 8; \file{verification2/addenda-v5-check.md}, Sections 0, 1 and 2.6, item 5, which lists what the theorem rests on: Theorem~R with $\max H_4=\frac{57}{160}$ and Lemma~R2; Proposition~R3 and Lemma~S0; Propositions~T and~R4).
+\end{provenance}
+
+The proofs give more than the bound. The following statement collects what later appendices use.
+
+\begin{corollary}[The nodes behind Theorem W2]\label{cor:E:nodes}\reform{13}
+Let $P$ be a partition of level 6, pair-free or not, and $w_0\ne w_1$ normals such that $\restr P{T_{w_i}}$ is 2-blind with the top $t_i$ for a plane $\pi_i$ of $\F^6/\langle w_i\rangle$, $i=0,1$. Then one of the following holds, according to the case of Proposition~\ref{prop:T}.
+\begin{itemize}[nosep]
+\item[(A)] \emph{Position A.} There is a plane $\pi$ of level 6 that projects onto $\pi_0$ and $\pi_1$, the pair $(w_0,w_1)$ is of type A for $\pi$, and $P$ is a completion of $\mu(\pi,w_0,w_1,t_0)$.
+\item[(B)] \emph{Position B.} There is a plane $\pi$ of level 6 that projects onto $\pi_0$ and $\pi_1$, the pair $(w_0,w_1)$ is of type B for $\pi$, and $P$ is a completion of the node $\nu_B(t_0,t_1,\chi)$ of the configuration $(\pi,w_0,w_0+w_1)$, with $\chi$ united or split. This node is the image of one of $N^{\mathrm{(i)}},\dots,N^{\mathrm{(iv)}}$ under an element of $G_6$ (Proposition~\ref{prop:R3} (b), (c)).
+\item[(T)] \emph{Twisted position.} $P$ is a completion of a node $\nu_T(t_0,t_1,\chi)$ of a twisted configuration $(w_0,w_1,d_0,d_1,p)$, which is the image of the node $\nu_T(t_0,t_1,\chi)$ of the reference twisted configuration under an element of $G_6$.
+\end{itemize}
+\end{corollary}
+\begin{proof}
+Proposition~\ref{prop:T} gives the three cases. In case (A), $\dirs(\pi)=D_0\cap D_1$ and $D_0=\dirs(\pi)+\langle w_0\rangle$ does not contain $w_1$; so $\dirs(\pi)$, $w_0$, $w_1$ span a space of dimension 4, which is type A. In case (B), $\dirs(\pi)\subset D_0=\langle w_0,w_1,d\rangle$, so $u,v,w_0,w_1$ are dependent, which is type B. The nodes are those of Lemma~\ref{lem:E:nodesAB} and Lemma~\ref{lem:E:nodesT}; the images are those of Proposition~\ref{prop:R3} and of the proof of Proposition~\ref{prop:R4}.
+\end{proof}
+\begin{provenance}
+The proofs of Theorem~W and of Theorem~W2 and the paragraph on the twisted nodes in \file{reductions/d6-shallow-addenda.md}, Sections 4.4 and 4.7. In this form (position A: $\mu$; position B: $\nu_B$; twisted: $\nu_T$) the statement is used in \file{reductions/level7-w2.md}, Sections 4 and 6, and in link L of \file{reductions/proof-overview.md} (Proposition~TT and Lemmas~N, N$_B$; in this paper Proposition~\ref{prop:TT}, Lemmas~\ref{lem:N} and~\ref{lem:NB}).
+\end{provenance}
+
+\subsection{The same nodes at lower thresholds}\label{sec:E:lower}
+
+The nodes of the classes (ii), (iii) and (iv) of position B and the twisted nodes are closed in this section at thresholds below 4725. (This is not possible for the nodes of class (i), and not for every node of position A: completions with $\unit H_6=4725$ exactly are recorded for every node of class (i) of the reference configurations and for a node of type A. The places are given in the provenance paragraph at the end of this section. This fact is not used.) The two statements of this section are used in Appendix~H (Proposition~\ref{prop:TT}) and in Appendix~I (Theorem~\ref{thm:W27}).
+
+\begin{computation}[The representatives of the classes (ii), (iii), (iv) at $\frac{47171}{10}$]\label{comp:E:R3p}
+\begin{enumerate}[nosep,label=(\alph*)]
+\item There is a free-direction tree with root $N^{\mathrm{(ii)}}$ in which every leaf has a certificate with bound at most $\frac{47171}{10}=4717.1$. It has 847 inner nodes and 26{,}291 leaves; the largest leaf bound is $\frac{2929319}{621}=4717.0998$ (it is $\frac1{6210}$ below the threshold).
+\item The certificates of Computation~\ref{comp:E:R3} (b), (c) for $N^{\mathrm{(iii)}}$ and $N^{\mathrm{(iv)}}$ have the bounds $\frac{14179735}{3096}=4580.0178$ and $\frac{9735245}{2064}=4716.6885$, both below $\frac{47171}{10}$.
+\end{enumerate}
+\end{computation}
+
+\begin{computation}[The 128 twisted nodes at 4712]\label{comp:E:R4p}
+For the reference twisted configuration, each of the 128 nodes $\nu_T(t_0,t_1,\chi)$ has a certificate with bound at most 4712 or a free-direction tree in which every leaf has a certificate with bound at most 4712: 112 nodes (all 64 split nodes and the 48 united nodes with a top that is not even) have one certificate, with the bounds $\frac{13660}3$, $4650$ and $\frac{14110}3$ of Computation~\ref{comp:E:R4}; of the 16 united nodes with two even tops, 8 have a tree with 132 inner nodes and 3{,}303 leaves and 8 have a tree with 145 inner nodes and 3{,}559 leaves. In all there are 2{,}216 inner nodes and 55{,}008 leaves; the largest leaf bound is $\frac{14135}3=4711.6667$.
+\end{computation}
+Together the two computations concern $3+128=131$ nodes, with $847+2{,}216=3{,}063$ inner nodes and $26{,}291+2+55{,}008=81{,}301$ leaves. What is computed is the same check as in Computations~\ref{comp:E:R3} and~\ref{comp:E:R4}, at the thresholds $\frac{47171}{10}$ and 4712.
+\begin{provenance}
+Source: \file{reductions/level7-w2.md}, Section 5. Generator: the reductions agent's \file{pbb}, version 17 (floating point; it decides nothing). Checker of the reductions agent: \file{tree_check_fast} (exact integers; generates the children itself); the driver \file{level6/w2_level6.py} in \file{reductions/level7-w2.zip} regenerates the 131 streams and checks them; \file{level6/manifest.txt} has one line per node with the threshold, the tree size, the largest leaf bound, the byte count and the sha256 of the stream. The streams are not stored (about 280 MB; the stream of (a) has 160{,}295{,}220 bytes; the generator writes them deterministically). Second exact check: Verifier 2 ran the reductions agent's generator as a producer and piped each stream into its own checker \file{treechk5}, with its own node as the root and the exact threshold: all 131 nodes closed, with the counts stated here; all 131 streams have the byte count and the sha256 of the manifest; controls: at exactly the largest leaf bound the root is closed, one unit of the numerator lower it is not (class (ii) at $\frac{2929318}{621}$, class (iv) at $\frac{9735244}{2064}$, a twisted tree at $\frac{14134}3$) (\file{verification2/level7-w2-check.md}, Section 6). Not covered, in the words of that report: ``\file{tree_check_fast.cpp} [was] not run and not read as evidence''; the certificates come from one generator; the designs agent did not take part in these two computations. \textbf{[GAP 3]} The report is on version 1 of the source and names the archive by a sha256 beginning \texttt{45a52145}; the folder has version 2 of both (Table~\ref{tab:E:files}). By its header, version 2 ``changes no statement and no number''. Verifier 2 read the differences between the two versions in a later report (\file{verification2/theorem-P-C1-check.md}, version 2, Section 3): ``No statement and no number is changed. The verdict of \file{verification2/level7-w2-check.md} holds for version 2.'' The values of the manifest that the report quotes are those of the manifest in the folder. In its check of the second stage of this paper (\file{verification2/paper-stage2-check.md}, Section 2.1) Verifier 2 read all 131 trees again with its checker \file{treechk6}: 131 of 131 closed, no invalid entry, 3{,}063 inner nodes and 81{,}301 leaves, and every stream with the byte count and the sha256 of the manifest of the archive that is in the folder now. The mark is closed by its table of versions (\file{verification2/version-coverage.md}, Sections 1 and 3). Of the source, version 1 against version 2: Section 5, from which the two propositions of this section are taken, differs in 2 places, two pointers (to the addenda and to $\max H_4$); Sections 0, 1, 3 and 4 are identical; Section 2 differs in 9 places, in which the proof of Lemma R2$_7$ is written out (see Appendix~\ref{app:I}), and Section 6 in 6 places (status). Of the archive: 14 of the 20 files of the copy of Verifier 2 are identical to the present members, among them the node files and \file{manifest.txt}; the files that differ are a README file, the checksums, and one program with two logs of the reductions agent's check of Theorem R; and the run of 18 November named above used the present archive.
+\end{provenance}
+
+\begin{proposition}[Proposition R3$'$]\label{prop:R3p}\reform{14}
+For every configuration of type B, every node $\nu_B(t_0,t_1,\chi)$ of class (ii), (iii) or (iv) (Proposition~\ref{prop:R3} (c)) and every partition $R$ of level 6 that is a completion of the node, pair-free or not,
+\[
+\unit H_6(R)\le\frac{47171}{10}=4717.1 .
+\]
+\end{proposition}
+\begin{proof}
+This uses Computations~\ref{comp:E:classes} and~\ref{comp:E:R3p}. The nodes $N^{\mathrm{(ii)}}$, $N^{\mathrm{(iii)}}$ and $N^{\mathrm{(iv)}}$ are nodes $\nu_B$. So they have no half-placed direction and contain no pair (the paragraph ``Two properties of the nodes $\nu_B$'' after Definition~\ref{def:E:nuB}). For $N^{\mathrm{(iii)}}$ and $N^{\mathrm{(iv)}}$, Theorem~\ref{thm:five} bounds $\unit H_6$ of every completion by the bound of the certificate, and both bounds are smaller than $\frac{47171}{10}$. For $N^{\mathrm{(ii)}}$, Proposition~\ref{prop:tree} (b) gives $\unit H_6\le\frac{47171}{10}$ for the pair-free completions. Since $N^{\mathrm{(ii)}}$ has no half-placed direction and contains no pair, Lemma~\ref{lem:E:pf} extends the bound to all completions. A node of class (ii), (iii) or (iv) of any configuration is the image of the representative of its class under an element of $G_6$ (Proposition~\ref{prop:R3} (b), (c)), which maps completions onto completions and preserves $H_6$ (Lemma~\ref{lem:E:pattern} (c)).
+\end{proof}
+
+\begin{proposition}[Proposition R4$'$]\label{prop:R4p}\reform{14}
+For every twisted configuration, each of its 128 nodes $\nu_T(t_0,t_1,\chi)$ and every partition $R$ of level 6 that is a completion of the node, pair-free or not,
+\[
+\unit H_6(R)\le4712 .
+\]
+\end{proposition}
+\begin{proof}
+This uses Computation~\ref{comp:E:R4p}. The proof is that of Proposition~\ref{prop:R4} with Computation~\ref{comp:E:R4p} in the place of Computation~\ref{comp:E:R4}. In the reference configuration, Theorem~\ref{thm:five} bounds all completions of each of the 112 nodes with one certificate. For each of the 16 united nodes $\nu_T(t_0,t_1,\text{united})$ with $t_0$ and $t_1$ even, Proposition~\ref{prop:tree} (b) bounds the pair-free completions. Such a node has no half-placed direction and contains no pair (the paragraph ``Two properties of the nodes $\nu_T$'' after Definition~\ref{def:E:nuT}), so Lemma~\ref{lem:E:pf} extends the bound to all its completions. The transport to another twisted configuration is as in the proof of Proposition~\ref{prop:R4}.
+\end{proof}
+\begin{provenance}
+Propositions~R3$'$ and~R4$'$ of \file{reductions/level7-w2.md}, Section 5 (version 2), stated there for the nodes of the reference configurations, with the sentence that the other nodes are images. Verified by Verifier 2 by its own computation, ``my checker, my roots; the author's generator only produces the certificates'' (\file{verification2/level7-w2-check.md}, Sections 0 and 6, which also state the step from the representatives to all nodes). Summary: \file{reductions/proof-overview.md}, link L, row 10 of the table for run J, carried over to run K. The completions with $\unit H_6=4725$ that the first paragraph of this section mentions: Verifier 2, by a search with exact evaluation, found as the largest value 4725 for a node of type A (``attained, not exceeded'') and 4725 for a node of class (i) (\file{verification2/structure-theorem-check.md}, Section 10; see also \file{verification2/shallow-addenda-check.md}, Section 4: ``Optimum 0 of the 33 optima is a completion of four of its own nodes with equality at 4725 [\dots]: the bound is sharp''); the designs agent found completions with the value exactly 4725 for all 96 nodes of class (i) of the reference configurations and none above (\file{designs/tests/structure-theorem-tests.md}, Section 4). These are results of searches and are not used.
+\end{provenance}
+
+\subsection{The computations of this appendix: what has to be trusted}\label{sec:E:trust}
+
+\paragraph{(a) What the computations prove if they are complete and correct.} Each computation is a finite statement about explicitly defined nodes. The statements that follow from them are proven above:
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.5\textwidth}p{0.27\textwidth}@{}}
+\toprule
+computation & finite statement & used for\\
+\midrule
+\ref{comp:E:R2} & (R2) and the value 24 at 32 nodes & Lemma~\ref{lem:R2}, Corollary~\ref{cor:E:R1}\\
+\ref{comp:E:classes} & the 384 nodes $\nu_B$ are images of four nodes & Propositions~\ref{prop:R3}, \ref{prop:R3p}\\
+\ref{comp:E:R3} & one tree (401 inner nodes, 12{,}523 leaves) and two certificates at 4725 & Proposition~\ref{prop:R3}\\
+\ref{comp:E:T} & the trichotomy by exhaustion & nothing (a second proof)\\
+\ref{comp:E:R4} & 112 certificates and 16 trees (336 inner nodes, 6{,}880 leaves) at 4725 & Proposition~\ref{prop:R4}\\
+\ref{comp:E:R3p}, \ref{comp:E:R4p} & 131 nodes: 3{,}063 inner nodes, 81{,}301 leaves at $\frac{47171}{10}$ and 4712 & Propositions~\ref{prop:R3p}, \ref{prop:R4p}\\
+\ref{comp:H4} (Appendix B) & $H_4\le\frac{57}{160}$ for all partitions of level 4 & Theorem~\ref{thm:R}\\
+\bottomrule
+\end{tabular}
+\end{center}
+That a certificate bounds all completions of its node is Theorem~\ref{thm:five}; that a tree of the kind used here bounds all pair-free completions of its root is Proposition~\ref{prop:tree} (b); both are proven in Appendix~G, for nodes without half-placed directions. The step from the pair-free completions to all completions is Lemma~\ref{lem:E:pf}, that is, Lemma~\ref{lem:pairfree} (d). It is made at $N^{\mathrm{(ii)}}$ and at the 16 united twisted nodes with two even tops, once for the bounds at 4725 (Propositions~\ref{prop:R3} and~\ref{prop:R4}) and once for the bounds of Section~\ref{sec:E:lower} (Propositions~\ref{prop:R3p} and~\ref{prop:R4p}). Its two hypotheses (no half-placed direction, no pair) are shown for all nodes $\nu_B$ and $\nu_T$ in the paragraphs ``Two properties of the nodes $\nu_B$'' and ``Two properties of the nodes $\nu_T$''. The largest leaf bounds are $\frac{2168770}{459}$ (Computation~\ref{comp:E:R3}), $\frac{42520}9$ (\ref{comp:E:R4}), $\frac{2929319}{621}$ (\ref{comp:E:R3p}) and $\frac{14135}3$ (\ref{comp:E:R4p}). All verdicts are comparisons of integers; no floating-point number enters one.
+
+\paragraph{(b) The assumption.} For each computation we assume that at least one of the checking programs named in its provenance paragraph is an implementation of the check described there. For the computations with certificates and trees (Computations~\ref{comp:E:R3}, \ref{comp:E:R4}, \ref{comp:E:R3p} and~\ref{comp:E:R4p}) this means that the program builds the nodes from the definitions of this appendix, generates the children of a branched node itself, evaluates the conditions (C1), (C2) and the bound $B_{\mathrm D}$ of Definition~\ref{def:G:cert} in exact integer arithmetic, and reports ``closed'' only if every leaf passes. For Computations~\ref{comp:E:R2}, \ref{comp:E:classes} and~\ref{comp:E:T} it means that the program enumerates the nodes, the maps and the pairs of planes and tops as they are defined in the statement, and evaluates the functions $P_z$, the images of the patterns and the identifications exactly. The programs that generate certificates and trees are not part of the assumption: a certificate is used only after a checker has verified it.
+
+\paragraph{(c) The evidence for (b), and its limits.} The evidence is stated in the provenance paragraphs in the words of the reports. In summary: Computations~\ref{comp:E:R2}, \ref{comp:E:classes}, \ref{comp:E:R3}, \ref{comp:E:T} and~\ref{comp:E:R4} were each made by two or three separately written programs of different agents (the reductions agent, Verifier 2, the designs agent) with the same results; for Computations~\ref{comp:E:R3} and~\ref{comp:E:R4} the designs agent's program \file{typeB} in addition closed every node on its own, by rule (R), by a bound at the node or by a tree that it computed inside the run. This is a second route by a separately written program. It leaves printed verdicts and no certificate: the program writes no weight and no tree, so that no checker can read what it did, and every certificate that a checker read for these two computations was written by one generator, the reductions agent's \file{pbb} (\file{designs/claim-C10-evidence.md}, of 19 November 2026, by the author of \file{typeB}; no other agent has checked that note). Of the 384 nodes of Computation~\ref{comp:E:R3}, 381 are the root of no certificate file; the proof reaches them from the four representatives by Computation~\ref{comp:E:classes}, and for them the verdict of \file{typeB} is the only evidence node by node, which no proof uses. Each of the 128 nodes of Computation~\ref{comp:E:R4} is the root of a certificate file. Computations~\ref{comp:E:R3p} and~\ref{comp:E:R4p} rest on one generator and two checkers (the reductions agent's and Verifier 2's), each on roots built by the checking agent. Verifier 2 ran controls on its checker \file{treechk}, which it used for Computations~\ref{comp:E:R3} and~\ref{comp:E:R4}. On the tree of Computation~\ref{comp:E:R3}: the root is not closed at two lower thresholds, with a leaf deleted, with one weight changed, and with the branching direction replaced; and the certificate routine agrees with its earlier Python checker on 167 sampled leaves and on 167 altered copies. On Computation~\ref{comp:E:R4}: one control with a lower threshold. For its stream checker \file{treechk5}, used for Computations~\ref{comp:E:R3p} and~\ref{comp:E:R4p}, the report on these two computations gives threshold controls only (closed at the largest leaf bound, not closed one unit of the numerator lower, in three cases). For the other controls of \file{treechk5} that report refers to an earlier report of Verifier 2 (\file{verification2/theorem-D-check.md}), which is not among the reports of this appendix; the controls of this family of checkers are described in Appendix~G, Section~\ref{sec:G:checkers}.
+What this does not cover: (1) Verifier 2 did not read or run the checking programs of the reductions agent (it ran the generator \file{pbb} as a producer of certificates only), and the reports used here do not record that the source code of a checker was read by another agent; the evidence is the agreement of separately written programs and the controls. (2) All programs and all reports were written by AI agents of one workstream. (3) Computation~\ref{comp:H4} is an input and is not re-verified by any report named in this appendix. (4) The tree streams of Computations~\ref{comp:E:R3p} and~\ref{comp:E:R4p} are not stored; they are identified by the byte counts and sha256 values of a manifest and are regenerated in about two minutes. (5) The points marked [GAP 1] to [GAP 3] concern the versions of the documents and archives that the reports name; none of them concerns a step of a proof. By the table of versions of Verifier 2, [GAP 1] and [GAP 3] are closed, and [GAP 2] is closed for the data files that its computations read; the marks say what the table found.
+
+While this appendix was written, the programs \file{structure_check.py}, \file{twisted_check.py}, \file{pairs_trichotomy.cpp} and \file{level6/w2_level6.py} of the reductions agent were run again on the files of the folder (same results; the regenerated manifest is byte-identical). A rerun of the same programs is not an independent check. In addition, a program written for this appendix from its definitions, in integers and fractions, rebuilt the 32 nodes of Computation~\ref{comp:E:R2}, the 384 nodes $\nu_B$ and the 128 nodes $\nu_T$ of the reference configurations. It found: (R2) and the value 24 at the 32 nodes; no half-placed direction and no pair in each of the $384+128$ nodes; the four classes of Computation~\ref{comp:E:classes}; the composition rule in the proof of Lemma~\ref{lem:E:pattern} (b) for all pairs of the 2{,}688 maps; the statements of Remark~\ref{rem:E:classi}; and that its nodes are, as sets, the nodes of the files \file{typeB_universal.txt}, \file{typeB_orbit_reps.txt} and \file{twisted_nodes.txt}. It checked no certificate and no tree.
+
+\paragraph{Files.} The sha256 values were computed for this paper with \texttt{sha256sum} on the files of the shared folder.
+{\footnotesize
+\begin{longtable}{@{}p{0.36\textwidth}rp{0.44\textwidth}@{}}
+\caption{Files of the shared folder used in Appendix~\ref{app:E}. Upper part: documents and archives. Lower part: files inside the archives.}\label{tab:E:files}\\
+\toprule
+file & bytes & sha256\\
+\midrule
+\endfirsthead
+\toprule
+file & bytes & sha256\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\path{reductions/d6-shallow-addenda.md} & 209{,}730 & {\scriptsize\texttt{caefa4d41faf33642842980201187998}\newline\texttt{e22c8cbca72e36081f49542492bea9d6}}\\
+\path{reductions/level7-w2.md} & 26{,}704 & {\scriptsize\texttt{1100a8727d3327bbf9c0663367310f67}\newline\texttt{4909d9d8dbd9665d8ca498c88964f95c}}\\
+\path{reductions/d6-light.md} & 83{,}830 & {\scriptsize\texttt{7226b223f0e67d67200375e5326b0999}\newline\texttt{f0966668dc6869db3b3eace4d2212406}}\\
+\path{reductions/proof-overview.md} & 157{,}769 & {\scriptsize\texttt{a743ba209fb368b500df74bb3cc641b7}\newline\texttt{b8bafe258632535799a9924dc5beb565}}\\
+\path{verification2/shallow-addenda-check.md} & 13{,}190 & {\scriptsize\texttt{abaef51408222ab7563bfa137e0cfc76}\newline\texttt{c5d79b6578db6abfe717deb96192c3ef}}\\
+\path{verification2/structure-theorem-check.md} & 28{,}460 & {\scriptsize\texttt{147eb33e33bfb780e4444e56a9f9cc4e}\newline\texttt{c1edaf2d418836833889a827a9ca1c57}}\\
+\path{verification2/addenda-v5-check.md} & 22{,}106 & {\scriptsize\texttt{b6369e048113bbafc813988c204dc7aa}\newline\texttt{be6bf5e3e18ba7c6d04f0885995e6985}}\\
+\path{verification2/level7-w2-check.md} & 19{,}726 & {\scriptsize\texttt{6e138d30840bc32fcae68789841b1c0a}\newline\texttt{66552d9c815dffe96e77de0355bebdc7}}\\
+\path{designs/claim-C10-evidence.md} & 12{,}793 & {\scriptsize\texttt{f6e9416425081a54ce4ebbd2feedd3ab}\newline\texttt{ce76c724f00094001809355782358dc2}}\\
+\path{designs/tests/structure-theorem-tests.md} & 20{,}814 & {\scriptsize\texttt{3fea6d8a94dc276318d9aa34fc84c9e7}\newline\texttt{5e1d1d893b03c7b980bc6c5cdd93efe8}}\\
+\path{reductions/d6-code-logs.zip} & 433{,}737 & {\scriptsize\texttt{f13e2cfe767d309350f5d2dc29f7e329}\newline\texttt{7f5164b06fa199a0f0060881bc72ca29}}\\
+\path{reductions/typeB-split-tree-4725.zip} & 9{,}194{,}240 & {\scriptsize\texttt{c42e8df3c1e776dd4e0d69850f8ecc20}\newline\texttt{b50b96ade0b450cb5b5cbd39d343a659}}\\
+\path{reductions/twisted-nodes-4725.zip} & 654{,}313 & {\scriptsize\texttt{d50b13bb683cbeb3bd3ed5788974ea13}\newline\texttt{08a74795ff120a7fe43b35ce784a5e64}}\\
+\path{reductions/level7-w2.zip} & 41{,}047 & {\scriptsize\texttt{5501fb307533886256d7f79bff9a9d1b}\newline\texttt{16cba7670cb762bbe45e520639c9eea3}}\\
+\path{verification2/shallow-addenda-check-code.zip} & 22{,}436 & {\scriptsize\texttt{4b4bb6c41026c9b894e58188b53c9fb0}\newline\texttt{9496543ccd8e74aec6e15dc49af7bd11}}\\
+\path{verification2/structure-theorem-check-code.zip} & 44{,}043 & {\scriptsize\texttt{d1fe0a88cf2eea11df7e2f9182f342e8}\newline\texttt{f0fbafbf192d48b88293dc59e24b1e1a}}\\
+\path{verification2/level7-w2-check-code.zip} & 33{,}646 & {\scriptsize\texttt{1335bbadd775f75bdf306f4d7f72b807}\newline\texttt{190d0cf385f55552e462fba83a6bd135}}\\
+\path{designs/tests/structure-theorem-data.zip} & 675{,}004 & {\scriptsize\texttt{4e4a6b8f6b6624e0137cff161c721b0b}\newline\texttt{b3eb7225fa644ee5f261a5a3127ecd07}}\\
+\midrule
+\path{typeB_orbit_reps.txt} in \path{d6-code-logs.zip} & 1{,}200 & {\scriptsize\texttt{b702de36484c7a6b241ae9c65db15e3d}\newline\texttt{08f42a8491d3a95390524df2821e805f}}\\
+\path{typeB_universal.txt} in \path{d6-code-logs.zip} & 115{,}200 & {\scriptsize\texttt{90994e9652eb6bbc2a3f4091932c19f0}\newline\texttt{f21bff438c7898562303f3f4c6da57df}}\\
+\path{typeB_orbit_maps.txt} in \path{d6-code-logs.zip} & 6{,}034 & {\scriptsize\texttt{5369adec5df09e7262ea1266cdc94af5}\newline\texttt{b07c4f9b16577b1fd41b55caff3fece9}}\\
+\path{typeB_twisted_certs.txt} in \path{d6-code-logs.zip} & 3{,}254 & {\scriptsize\texttt{a13b30368cf5904f57220dd7215d4c89}\newline\texttt{81d5272fdf545626a13c616f7c500804}}\\
+\path{twisted_nodes.txt} in \path{d6-code-logs.zip} & 37{,}376 & {\scriptsize\texttt{798a0e24691c48f902f831a7be52de70}\newline\texttt{81c9f145f39067683ac75872494e023f}}\\
+\path{structure_check.py} in \path{d6-code-logs.zip} & 7{,}320 & {\scriptsize\texttt{4c00d356eabb5ad3b53bc6fbcae2eac7}\newline\texttt{c3e034756dba136c253f422f1caed39f}}\\
+\path{tree_check.py} in \path{d6-code-logs.zip} & 3{,}534 & {\scriptsize\texttt{4ddb72856f62607adb4fd81b44711d67}\newline\texttt{3f0bc4e274babbca69aebd9a9571a8ca}}\\
+\path{pb_check.py} in \path{d6-code-logs.zip} & 6{,}754 & {\scriptsize\texttt{792290d027e95a4741ab632f7475e91f}\newline\texttt{30ddedf6cd7922e3cc8da0ea091ff265}}\\
+\path{twisted_check.py} in \path{d6-code-logs.zip} & 3{,}774 & {\scriptsize\texttt{5a0877ce251c64ed10f5cc3607253e82}\newline\texttt{fcf92527eb7d69e7be70cbb10c58f121}}\\
+\path{pairs_trichotomy.cpp} in \path{d6-code-logs.zip} & 6{,}486 & {\scriptsize\texttt{3c3d01a63721d6f32ec43e982d86664f}\newline\texttt{2dd615340be3dad6691ebba1166aca01}}\\
+\path{typeB_split_tree_4725.txt} in \path{typeB-split-tree-4725.zip} & 76{,}220{,}960 & {\scriptsize\texttt{3f57c640d73168f554015239adaa3911}\newline\texttt{54e34bb18f0e412cc94135c644e707cd}}\\
+\path{level6/manifest.txt} in \path{level7-w2.zip} & 24{,}947 & {\scriptsize\texttt{c1204b4df6e9400e757705bcc408e41f}\newline\texttt{19729133fddaceaaf9d7e59f95ee56ef}}\\
+\path{level6/w2_level6.py} in \path{level7-w2.zip} & 3{,}540 & {\scriptsize\texttt{d769f1ae87f88f1faf815e9835aa53bd}\newline\texttt{4bc25b4bab3ba48c00497a25235b816c}}\\
+\path{level6/pbb.cpp} in \path{level7-w2.zip} & 18{,}960 & {\scriptsize\texttt{1317f74b959b759d67949f7ff996ef11}\newline\texttt{dca398771cd9d5e2849c17e78f2be810}}\\
+\path{level6/tree_check_fast.cpp} in \path{level7-w2.zip} & 26{,}019 & {\scriptsize\texttt{3f9c86d6c0c806adb081fc9dde31395a}\newline\texttt{9112b7a798a476de89b82b2c162dc436}}\\
+\path{theoremR_check_d.py} in \path{level7-w2.zip} & 5{,}608 & {\scriptsize\texttt{598a404dc5408b7cbf477b094d4ba36c}\newline\texttt{41c383206b787090c3c0aa9c7b75d20e}}\\
+\end{longtable}}
+The stream of Computation~\ref{comp:E:R3p} (a) is not a file of the folder: 160{,}295{,}220 bytes, sha256 \texttt{305d3b4eee22f79af858a025c9d401d2}\allowbreak\texttt{2d5d86e0b14da82e725aceff2e05fc3c} (line 1 of \path{level6/manifest.txt}).

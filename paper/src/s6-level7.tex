@@ -1,0 +1,50 @@
+\section{Level 7 and the proof of the theorem}\label{sec:level7}
+
+\begin{theorem}[Theorem W2$_7$]\label{thm:W27main}
+Let $P$ be a partition of level 7 with two different hyperplanes whose restrictions are 2-blind with a top. Then
+\[
+\unit\,H_7(P)\ \le\ B=\frac{599302}{127}=4718.9134.
+\]
+\end{theorem}
+This is Theorem~\ref{thm:W27} of Appendix~\ref{app:I}, where it is proven. The proof uses the two inputs $\max H_5\le\frac{17}{48}$ and $\max H_4=\frac{57}{160}$ (Claims~\ref{C:H5} and~\ref{C:H4}), the two computed Propositions~\ref{prop:R3p} and~\ref{prop:R4p} (Claim~\ref{C:R34}), and three small computations that belong to Claim~\ref{C:lists}: the hypothesis (R2) of the plane bound at 32 reference nodes of level 7 and at 32 of level 6 (Computations~\ref{comp:I:R27} and~\ref{comp:E:R2}), and the four classes of the nodes of type B (Computation~\ref{comp:E:classes}).
+
+\begin{corollary}[Corollary S9]\label{cor:S9}
+Let $M_6$ and $f_6$ be numbers such that
+\begin{itemize}[nosep]
+\item[$\MAXsix$] $K_6(R)\le M_6$ for every pair-free partition $R$ of level 6;
+\item[$\GAPsix$] every pair-free partition $R$ of level 6 with $K_6(R)>f_6$ is 2-blind with a top.
+\end{itemize}
+Let $B=\frac{599302}{127}$ and $\tau_7=\max\big(B,\ \frac{M_6+126f_6}{127}\big)$. Then $K_7(P)\le\tau_7$ for every pair-free partition $P$ of level 7, and $V_2\le\tau_7/\unit$.
+\end{corollary}
+\begin{proof}
+Let $P$ be pair-free of level 7 with $K_7(P)>\tau_7$. By Lemma~\ref{lem:L7}~(a), $\sum_TK_6(\restr PT)\ge127K_7(P)>127\tau_7\ge M_6+126f_6$, the sum over the 127 hyperplanes. The restrictions are pair-free; read through transports they are pair-free partitions of level 6 with the same $K_6$ (Lemma~\ref{lem:I}~(b)). Let $T_0$ have the largest value and $T_1\ne T_0$ the largest value among the other 126. Then $M_6+126f_6<K_6(\restr P{T_0})+126K_6(\restr P{T_1})\le M_6+126K_6(\restr P{T_1})$ by $\MAXsix$, so $K_6(\restr P{T_0})\ge K_6(\restr P{T_1})>f_6$. By $\GAPsix$ and Lemma~\ref{lem:I}~(b), both restrictions are 2-blind with a top for planes of their point spaces. Theorem~\ref{thm:W27} gives $\unit H_7(P)\le B$, so $K_7(P)\le\unit H_7(P)\le B\le\tau_7$, because $\kappa_7>0$ and $\omega_7\ge0$. This is a contradiction. The bound on $V_2$ is Lemma~\ref{lem:L7}~(b), that is \eqref{eq:V2K7}.
+\end{proof}
+
+\begin{provenance}
+Corollary S9: \file{reductions/corollary-S9.md}, version 2 (sha256 \sha{9be1baf6\ldots7dd9}), Section 4. Verified as a proof by Verifier 2: \file{verification2/corollary-S9-check.md} (sha256 \sha{379f6cdd\ldots5c7e}).
+\end{provenance}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Assume the computational claims \ref{C:H4} to \ref{C:arith} of Section~\ref{sec:claims}. Then
+\[
+V_2\ \le\ \frac{1785064249}{5079674880}\ <\ 0.3514131 .
+\]
+\end{theorem}
+\begin{proof}
+All statements about partitions below are consequences of the claims and of the theorems proven in the appendices.
+
+\emph{Level 5.} By Claim~\ref{C:MAX}, $\MAXfive$ holds: $K_5\le M=\frac{2351283}{496}$ on the pair-free partitions of level 5. By Claim~\ref{C:runK}, $\CERT f$ holds at $f=\frac{18739679}{3968}$ with the recorded set $\mathcal R_K$ of run K, and by Claim~\ref{C:recK} the record statements (J1) to (J5) hold with $f'=\frac{585615}{124}$. By Claim~\ref{C:runJ}, $\CERT f$ holds at $f=\frac{2342783}{496}$ with the recorded set $\mathcal R_J$ of run J, and (K$_b$), (Q$_b$) hold.
+
+\emph{Level 6, the bound.} By Claim~\ref{C:trees4725} the tree statements (T19), (T178), (T80) and (T14$_\theta$) at $\theta=\frac{3515297}{744}$ hold. Corollary~\ref{cor:MAX6} gives $\MAXsix$ with $M_6=\frac{14058613}{2976}$. (It uses Theorems~\ref{thm:W2}, \ref{thm:PP}, \ref{thm:UV}, \ref{thm:D}, \ref{thm:E} and Corollary~\ref{cor:O3}, which rest on Claims~\ref{C:H4}, \ref{C:O3}, \ref{C:lists} and~\ref{C:R34}.)
+
+\emph{Level 6, the gap.} By Claim~\ref{C:ladder} the tree statements (TT), (UV), (PP), (DD), (EE), (FF) hold at the five thresholds of Corollary~\ref{cor:GAP6}. That corollary gives $\GAPsix$ at $f_6=\frac{49194601}{10416}$. (It uses in addition Theorem~\ref{thm:F} and Proposition~\ref{prop:TT}, which rest on Claims~\ref{C:lists} and~\ref{C:R34}.)
+
+\emph{Level 7.} Corollary~\ref{cor:S9} uses Theorem~\ref{thm:W27}, which rests on Claims~\ref{C:H4}, \ref{C:H5}, \ref{C:lists} and~\ref{C:R34}. With these $M_6$ and $f_6$ the corollary gives $K_7(P)\le\tau_7$ for every pair-free partition $P$ of level 7 and $V_2\le\tau_7/\unit$, where
+\begin{align*}
+\tau_7&=\max\Big(\frac{599302}{127},\ \frac{M_6+126f_6}{127}\Big)=\frac{M_6+126f_6}{127}=\frac{1785064249}{377952}=4722.9919,\\
+\frac{\tau_7}{\unit}&=\frac{1785064249}{5079674880}
+\end{align*}
+(Claim~\ref{C:arith}; in decimals $B=4718.9134<\tau_7$, and $0.3514130<\frac{1785064249}{5079674880}<0.3514131$).
+\end{proof}
+
+Together with the known lower bound, $\frac7{20}\le V_2\le\frac{1785064249}{5079674880}$; the two bounds differ by less than $0.0014131$.

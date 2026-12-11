@@ -1,0 +1,60 @@
+# paper/checks/j16-not-in-release.txt : the internal documents of the table of Section J.16 of the paper
+# (stage 10: 164 rows) that are not in the build of the release of 10 December 2026 that holds stage 8 of the paper.
+# List of the files of that build: release/tree.txt of the folder as it stood at 21:08 UTC of that day, 1381 lines, sha256 74fe471fecc127c28764258de13f113203c7cf72da1eb46056cf4ddf0ff090b9.
+# A document PATH counts as released if that list has the line artifacts/PATH.  Not released: 51 of 164.
+# Rows with the remark "stays out" are not to be added to the release; the other rows are to be added (for a row with the
+# remark "the folder holds a later version", in the version of the folder).
+# Made by checks/j16_not_in_release.py of the sources of the paper, 10 December 2026, 22:26 UTC, by the clock of the machine of the
+# reductions agent (the writer of the paper).  Sub-agent task: none.
+# Columns: sha256 and bytes as in table J.16; path; after #, a remark.
+aecce110fa6ef8fe9c39371d1cd95c1635b41ecb38c100da9463ad266d92ce1e  19467  reductions/hint-framework.md
+0d2a7f1653c4da0094a6cf5369c233882fa11814153e2ee47315ed7c79c4da97  6727  reductions/inequalities.md
+0fbe0ac28bc2be975cdf38eecb037530d39dcb3139ac35db34b67c3397630d26  32744  reductions/d6-feasibility.md
+7226b223f0e67d67200375e5326b0999f0966668dc6869db3b3eace4d2212406  83830  reductions/d6-light.md
+a4114910c2f649eb760f1798fd09308b018976016a4b0e2b39c6e09ce68195f7  37388  reductions/split-bound.md
+cbd28a95aa1a8b8d11ffbde54e22492f8f76ef15974367d46288a1a8d7566e40  14965  reductions/corollary-S9-F.md
+3ebb9bf7181b482c47fc58eadb8b45b6202f7c19ac2df0b95007e223c6643ead  31826  reductions/level7-inputs.md
+a8c521ae2455919a481cfbe87b0b31823cb16729febdf8ecf8ecda366ec8a7fe  25809  reductions/rule-P-record.md
+0944c73e194df9b96cead5775510ccbc9fe366497abaa4fe4d14592779c370c6  10073  reductions/rule-R-record.md
+45c76707ac1368e5c418b6aeb24d809dac1de314e720678bc6c641aabb339a8e  14156  reductions/outlook.md
+dea420f2e2a546317e1d7cfb8e4e94c12646a400403564da0c5fede9d1864c96  8330  reductions/run-checks.md
+374b5d68eeffdaf3410326ac47b1d7c7e1e1b926f4e096ee6260f4f0cc70fe05  53028  reductions/README.md
+51c171d243276aea7ffd01e1f2bcaf2a497b076057eeae02745a5a467d2ab244  18533  structure/lift-lemma.md
+9ef9d4cade310997c88bc4c2af2521c96eabc930f15a119ed0095b28eafa5751  15089  structure/plateau-exact.md
+5baedf775a849d537dfdfb57663a863e587f35b24cd645cd7e5c815ab788a11e  30461  structure/universal-nodes-N2-N3.md
+42e0cc976f974c50cf9ec243e92e5d6dacae3349d6937cfa24de48b7d1609ffb  11179  structure/notes-limits-and-solvers.md
+46126f1620532822157f8d1e8f652881c388ae27b9a87501bd1753dbace6e137  17274  structure/verification-reductions.md
+402b242ea58839f2bedb784a8486c036982a5b24d59f9788a196b0440d6f37fc  10197  structure/new-kind-4724.md
+d8896eb1d0941de68c759cbbfe0ab376d3446b06dd0c49f673eadd5ee094a281  36379  structure/construction.md
+aac54a14acbbeaa56ddd8495a53b0d4c9697ede93e454a862e07bf58f23d9da0  7494  solvers/d5-node-spec.md
+381590a5cc2b8dd1249711d493e963a138c143b680e9144ba4b83c069f356b71  8356  solvers/SCHEME-bit-path.md
+ecae01cb43b83b75b4a2f622d8310055af86a19ec28423dd97dd14b660912402  9523  designs/level7-plateau-trees.md
+bd73a92746357b26dd2c1bbf58572366d649c03ed58a18c3eac3bc232706aef7  11098  designs/level7-D-children.md
+c49c09778014aa469bf10e94ae453bf3a547fb44c69c0e46e3cabff17695796f  27941  designs/README.md
+6d118020ee00c478d53c85181226a6c383cdf3cf6a4e4ed83739fdf31d9ef619  50903  literature/summary.md  # the folder holds a later version (72307 bytes, sha256 5021ef9a2eab169896dab2044ec1b9768e90f997b9862449a2665ada6747a123); the table keeps the version that the paper names
+309f1fc07d43a43c5f0e08f0c710a54da642d88c18e4af0f64e69e5e67b43852  20365  literature/verification-structure.md
+4ce4947e0bef01bc0a424089f01f20780794bc1aedd21a33fe0fe6ca9ca77815  12443  literature/finite-game-values.md  # the folder holds a later version (26547 bytes, sha256 a06dff7e5ba46a0100153087c82a84f9e248698dea8b9b237a0cd6be4bb1fa72); the table keeps the version that the paper names
+2cfd90409f3e5b121020e477785d181b25fd96429aada38c765c9ccf5f464071  33110  verification2/d6-light-check.md
+b1452faa7a2e94445215710329d4f5428b958d79c5aa65ce7dcfebac629740c7  13325  verification2/theorem-P-C1-check.md
+d034c227b2b9a775479abde093bce8597e4625b16a1ed6fc24adeab9c10a8db0  15654  verification2/level7-plateau-check.md
+b228ec0a1ee59a2fdf0201c98458721c470d99d9d0f9ea8d88f0c93b0869381a  13698  verification2/level7-trees-check.md
+885fd6b79204e38c5747ddec8d7c241d9bcd0e9184551c4a10030be74ff4149c  19548  verification2/split-bound-check.md
+cc7d26cd15227618dc0cc785472775147f6e63b50073cd4bb37cbd55f052d92e  12319  verification2/d5-engine-v4-check.md
+c7325b2c0eb08ba4a119aa802f0fdc52a87951a6fd51da2fad8dc1a7bc67e945  22534  verification2/shallow-search-check.md
+675f941fca5d7456510847e1dfadd8c830a9ac3e8a2c3845db385ec26d4c684f  195755  STATUS.md  # the build has an extract of it, status/STATUS.md
+b76678362cd2e4f21d8d503364b73abbcef7735ce6a09f3143f63937f8e105c0  65223  literature/credit-and-review.md  # the folder holds a later version (81786 bytes, sha256 99eeef2aa785db070d81ce57ac4b76d01ee7f58a39b162efd60d4415fda43ff9); the table keeps the version that the paper names; stays out: left out by the release agent on purpose (it holds a table of named researchers; Section 10 of the paper, exception (b))
+0373aa1f2cb253d0cba52706af6798ae05339319cac48ab25b063c92dfcba1ae  194436  STATUS-log-continued.md  # stays out (Section 10 of the paper, exception (c))
+b6369e048113bbafc813988c204dc7aabe6bf5e3e18ba7c6d04f0885995e6985  22106  verification2/addenda-v5-check.md
+ff1ad02a387a5bb8d05780fba543dc59ea73812dcadfb7dabca68e493be5e456  17177  verification2/addenda-v6-check.md
+79d63b9b4f811361c2192bb4e8f70e924469d7d091d5d0d7eb90585cf6ff131d  16752  verification2/theorem-R-check.md
+1bc0b1ce8234c2087b667955eee4f3bfb46a14f3bfad1c0d2dab3ef3cf646eb4  68935  structure/paper-appendices-reading.md
+c7d52b23367967923edcc2722177404f2c0ddd358d4a860c946f961c721b2420  20421  literature/paper-citations-check.md
+ffdc40f81888a7792db0c2655c369b94b58737c12c61e8d6ae53327c1a50e336  23411  verification2/paper-stage1-check.md
+e2bb3e4e22b1873aa47543d7e01ea1dfd50123f770def9b5224d4c10b7d4443a  30948  solvers/appendixC-reading.md
+4ed29391a93188db38bd2b530a060d3be6249417e160445567c59c16d2315f0b  33210  paper/checks/T178-source-states-addendum.md
+29db5c099dd09c58a68335231f621bd0914f9355d890720dc53c4b220f5605e9  58771  verification2/paper-stage4-check.zip
+e90c4c400ca0848ba9f54c1c55e8a857b0dca7c3ba95e7909e12491122ce6637  169072  verification2/paper-stage5-check.zip
+bcc8ef8c74322564016c7c057ee8f045af7d0d842fd5a43b15708b33185ace93  41087  verification2/paper-stage8-check.md  # stays out by a decision of the orchestrator of 10 December 2026 (Section 10 of the paper, exception (e)); new row of the table since stage 8
+c5c4458a9f505faa3f2065f7176841802af6c3b4c8c81ace2385588cad2fbc2b  295753  verification2/paper-stage8-check.zip  # stays out by a decision of the orchestrator of 10 December 2026 (Section 10 of the paper, exception (e)); new row of the table since stage 8
+848a8c5e66b96c7b9658107babb833592f84e283cb1e46851e10db6e123bc986  33817  verification2/paper-stage9-check.md  # new row of the table since stage 8
+30fa12886da1fb30c4a3c91c2d675d60856311fd06870fd521e63d7060d8ff42  144283  verification2/paper-stage9-check.zip  # new row of the table since stage 8

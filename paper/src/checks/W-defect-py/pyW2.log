@@ -1,0 +1,12 @@
+2026-11-18T23:35:03Z by the machine clock of the reductions agent
+numpy 2.5.4 python 3.12.3
+--- python3 pb_check.py pyW_stream3.txt
+NODE 1: blocks 2, free directions 0, W 4611686018427387904, (C1) holds, (C2) FAILS (192 of 256 inequalities tight), sumPstar 40, N 368934881474191032320, 13440 H <= 11680/3 = 3893.333333 (NOT a valid bound) | verdict C2 [expected ok: DISAGREES]
+SOME ENTRIES NOT AS EXPECTED
+exit status 1
+--- python3 pb_check.py pyW_stream4.txt
+  File "pb_check.py", line 46, in analyse
+    c2 = bool((lhs <= W * g).all()); tight = int((lhs == W * g).sum())
+                      ~~^~~
+OverflowError: Python int too large to convert to C long
+exit status 1

@@ -1,0 +1,11 @@
+--- stage3/s6-level7.tex
++++ stage4/s6-level7.tex
+@@ -39,7 +39,7 @@
+ 
+ \emph{Level 6, the gap.} By Claim~\ref{C:ladder} the tree statements (TT), (UV), (PP), (DD), (EE), (FF) hold at the five thresholds of Corollary~\ref{cor:GAP6}. That corollary gives $\GAPsix$ at $f_6=\frac{49194601}{10416}$. (It uses in addition Theorem~\ref{thm:F} and Proposition~\ref{prop:TT}, which rest on Claims~\ref{C:lists} and~\ref{C:R34}.)
+ 
+-\emph{Level 7.} Corollary~\ref{cor:S9} with these $M_6$ and $f_6$ gives $K_7(P)\le\tau_7$ for every pair-free partition $P$ of level 7 and $V_2\le\tau_7/\unit$, where
++\emph{Level 7.} Corollary~\ref{cor:S9} uses Theorem~\ref{thm:W27}, which rests on Claims~\ref{C:H4}, \ref{C:H5}, \ref{C:lists} and~\ref{C:R34}. With these $M_6$ and $f_6$ the corollary gives $K_7(P)\le\tau_7$ for every pair-free partition $P$ of level 7 and $V_2\le\tau_7/\unit$, where
+ \begin{align*}
+ \tau_7&=\max\Big(\frac{599302}{127},\ \frac{M_6+126f_6}{127}\Big)=\frac{M_6+126f_6}{127}=\frac{1785064249}{377952}=4722.9919,\\
+ \frac{\tau_7}{\unit}&=\frac{1785064249}{5079674880}

@@ -1,0 +1,30 @@
+--- /tmp/st1/s2-definitions.tex	2026-11-18 20:47:36.000000000 +0000
++++ ../paper-stage3/s2-definitions.tex	2026-11-18 22:34:31.206347373 +0000
+@@ -74,7 +74,12 @@
+ \end{definition}
+ 
+ \begin{definition}[Tops; top-blind; 2-blind with a top]\label{def:top}
+-A \emph{top} of a plane $\pi$ is a partition of its six classes into three pairs such that the two classes of each pair have different types. A plane has exactly 8 tops. A partition $P$ of level $d\ge4$ is \emph{2-blind for $\pi$ with the top $t$} if there are three different blocks of $P$ such that, for each pair of $t$, all labels of the two classes of the pair lie in one of the three blocks, and different pairs lie in different blocks. (The blocks may contain other labels as well.) A partition of level 5 is called \emph{top-blind} if it is 2-blind for some plane with some top. A partition of level 6 with the same property is called \emph{2-blind with a top}; the set of these partitions of level 6 is denoted by $\Tsix$. The two names are those of the internal documents and mean the same property at the two levels. Both properties are invariant under $G_5$, respectively $G_6$, and under transports, so they make sense for a restriction (Lemma~\ref{lem:I}).
++A \emph{top} of a plane $\pi$ is a partition of its six classes into three pairs such that the two classes of each pair have different types. A plane has exactly 8 tops. A partition $P$ of level $d\ge4$ is \emph{2-blind for $\pi$ with the top $t$} if
++\begin{itemize}[nosep]
++\item[(i)] for each of the six classes of $\pi$, all labels of the class lie in one block of $P$, and
++\item[(ii)] two classes lie in the same block of $P$ if and only if they form a pair of $t$.
++\end{itemize}
++So the class labels of $\pi$ lie in exactly three blocks of $P$, the labels of each pair of $t$ in one of them and the labels of different pairs in different blocks. Nothing is required of the sub-labels; they may lie in the three blocks as well. (The paper uses the definition at the levels 5 and 6.) A partition of level 5 is called \emph{top-blind} if it is 2-blind for some plane with some top. A partition of level 6 with the same property is called \emph{2-blind with a top}; the set of these partitions of level 6 is denoted by $\Tsix$. The two names are those of the internal documents and mean the same property at the two levels. Both properties are invariant under $G_5$, respectively $G_6$, and under transports, so they make sense for a restriction (Lemma~\ref{lem:I}).
+ \end{definition}
+ 
+ For a partition that is 2-blind for $\pi$ with the top $t$, the block that contains the two classes of a pair of $t$ is called the \emph{home block} of each class label of these two classes.
+@@ -82,11 +87,11 @@
+ \subsection{Nodes and completions}
+ 
+ \begin{definition}[Nodes, completions, block strings]\label{def:node}
+-A \emph{node} $N$ of level $d$ is a set of labels (the \emph{placed} labels of $N$) together with a partition of this set into blocks. The other labels are \emph{unplaced}. A \emph{completion} of $N$ is a partition $P$ of all $n$ labels of level $d$ such that two placed labels of $N$ lie in one block of $P$ if and only if they lie in one block of $N$. (Unplaced labels may lie in any block of $P$, old or new.) A node is written as a \emph{block string} of $n$ characters: the character at the index $2(a-1)+b$ is the number of the block of the label $(a,b)$, or a dot if the label is unplaced. A partition is the special case of a node without dots. For $g\in G_d$ the node $g(N)$ has the placed labels $g(l)$, in the blocks $g(X)$; $P$ is a completion of $N$ if and only if $g(P)$ is a completion of $g(N)$.
++A \emph{node} $N$ of level $d$ is a set of labels (the \emph{placed} labels of $N$) together with a partition of this set into blocks. The other labels are \emph{unplaced}. A \emph{completion} of $N$ is a partition $P$ of all $n$ labels of level $d$ such that two placed labels of $N$ lie in one block of $P$ if and only if they lie in one block of $N$. (Unplaced labels may lie in any block of $P$, old or new.) A direction is \emph{free} in $N$ if both of its labels are unplaced, and \emph{half placed} if exactly one of them is placed. A node is written as a \emph{block string} of $n$ characters: the character at the index $2(a-1)+b$ is the number of the block of the label $(a,b)$, or a dot if the label is unplaced. A partition is the special case of a node without dots. For $g\in G_d$ the node $g(N)$ has the placed labels $g(l)$, in the blocks $g(X)$; $P$ is a completion of $N$ if and only if $g(P)$ is a completion of $g(N)$.
+ \end{definition}
+ 
+ \begin{definition}[Nodes with free labels]\label{def:free}
+-Some nodes of level 6 (the class nodes of Theorems~\ref{thm:D}, \ref{thm:E} and~\ref{thm:F} that have a member of kind D) come with one or two distinguished unplaced labels, their \emph{free labels}, and with a block of the node for each free label, its \emph{home block}. For such a node we consider only the completions in which no free label lies in its home block.
++Some nodes of level 6 (the nodes of the cases of Theorems~\ref{thm:D}, \ref{thm:E} and~\ref{thm:F} that have a member of kind D, and among them the class nodes of these theorems) come with one or two distinguished unplaced labels, their \emph{free labels}, and with a block of the node for each free label, its \emph{home block}. In the class nodes the partner of a free label is placed, so the direction of a free label is half placed; in every other direction both labels are placed or both are unplaced (computed on the lists of class nodes: Appendices~\ref{app:F1} and~\ref{app:F2}). For such a node we consider only the completions in which no free label lies in its home block. The words ``free label'' are used in this sense only; a label that is not placed is called unplaced.
+ \end{definition}
+ 
+ \begin{definition}[The statements $\GN N\theta$ and $\GLN N\theta$]\label{def:GN}

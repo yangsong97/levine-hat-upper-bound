@@ -1,0 +1,51 @@
+% preamble.tex : shared preamble of the paper. Compiled with Tectonic 0.15.0 (XeTeX).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+
+% ---- statements: one counter per section, shared by all environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+% a finite statement established by a program (not by a proof on paper)
+\newtheorem{computation}[theorem]{Computation}
+% the numbered computational claims C1, C2, ... of Section 7 (main text only)
+\newtheorem{claim}{Claim}
+\renewcommand{\theclaim}{C\arabic{claim}}
+% provenance paragraph: where the statement and its proof come from, who verified it
+\newenvironment{provenance}{\par\smallskip\noindent\begingroup\small\textit{Provenance.}\ }{\par\endgroup\smallskip}
+% a reformulation against the verified source, to be listed for the verifier
+\newcommand{\reform}[1]{\textsuperscript{\textsf{\scriptsize[R\,\thesection.#1]}}}
+
+% ---- notation (the same letters as in the internal documents)
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\avg}{\operatorname{avg}}
+\newcommand{\dirs}{\operatorname{dir}}
+\newcommand{\Qbar}{\bar{Q}}
+\newcommand{\Tsix}{\mathcal{T}_6}
+\newcommand{\unit}{13440}
+\newcommand{\CERT}[1]{(\mathrm{CERT}'_{#1})}
+\newcommand{\MAXfive}{(\mathrm{MAX})}
+\newcommand{\MAXsix}{(\mathrm{MAX}_6)}
+\newcommand{\GAPsix}{(\mathrm{GAP}_6)}
+\newcommand{\GN}[2]{(\mathrm{G}_{#1},\,#2)}
+\newcommand{\GLN}[2]{(\mathrm{G}^{L}_{#1},\,#2)}
+\newcommand{\sha}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\path{#1}}
+\newcommand{\tfr}[2]{\tfrac{#1}{#2}}
+\newcommand{\restr}[2]{#1|_{#2}}

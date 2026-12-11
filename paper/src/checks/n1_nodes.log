@@ -1,0 +1,20 @@
+file                                                                            nodes with half half dirs with pair  sha256 of the file
+reductions/level7-w2.zip:level7-w2/level6/typeB_orbit_reps.txt                      4         0         0         0  b702de36484c7a6b241ae9c65db15e3d08f42a8491d3a95390524df2821e805f
+reductions/level7-w2.zip:level7-w2/level6/twisted_nodes.txt                       128         0         0         0  798a0e24691c48f902f831a7be52de7081c9f145f39067683ac75872494e023f
+reductions/d6-code-logs.zip:typeB_universal.txt                                   384         0         0         0  90994e9652eb6bbc2a3f4091932c19f0f21bff438c7898562303f3f4c6da57df
+reductions/d6-code-logs.zip:typeB_orbit_reps.txt                                    4         0         0         0  b702de36484c7a6b241ae9c65db15e3d08f42a8491d3a95390524df2821e805f
+reductions/typeB-split-tree-4725.zip:typeB_split_tree_4725.txt                  12925         0         0         0  3f57c640d73168f554015239adaa391154e34bb18f0e412cc94135c644e707cd
+reductions/twisted-nodes-4725.zip:*node_*.txt (128 members; hash of the member hashes)   7232         0         0         0  d73fb1eabb0ab0dcdc9ed68f0875de7674ab75fd39487efc85f32031a702a901
+reductions/level7-plateau-own.zip:level7-plateau-own/nodes/NA.node                  1         0         0         0  98cac2d5a5be1ed3f41862a7253578ccefc7d7528a5baa3069adc70064807023
+reductions/level7-plateau-own.zip:level7-plateau-own/nodes/NB.node                  1         0         0         0  2a9ed449536d38001b7399699d7c8f9f7f164bccb7c11538bed7a4554e194427
+structure/universal-nodes-UV.zip:universal-nodes-UV/uv_classes.nodes.txt            5         0         0         0  cf1831dd05fb0831405ef788f4ff0eed952d299e35d6e56be6fb0a6f98293dad
+structure/pair-classes.zip:pair-classes/pair_classes.nodes.txt                     14         0         0         0  d04d6aaaf98f36d687dc35cc6f84196d087961aee6752c900b98a74a153e55b2
+structure/universal-nodes-D.zip:universal-nodes-D/d_top_classes.nodes.txt          33        33        33         0  979b09cb04a2d2b4194d6f8d895f60ad2394b59e23b8cc31798a80cb855056b2
+structure/universal-nodes-D.zip:universal-nodes-D/bstar_d_classes.nodes.txt        21        21        21         0  2c6ae458ad872a35b207a86495733bcca8c02a00d463011d14f894f49244f876
+structure/universal-nodes-D.zip:universal-nodes-D/d_d_classes.nodes.txt           124       124       237         0  78e911acc7e29c61e97a2169cdadf9c3f3242cf098b98e4abd22b20b58646b21
+structure/theorem-E-nodes.zip:e_class_nodes_80.nodes.txt                           80         6         6         0  857968a7f30f7e9fcafcd6a77542d062fae90e4430de0b3a3e5300287a12d820
+structure/theorem-F-nodes.zip:f_class_nodes_96.nodes.txt                           96        12        12         0  62039191aab6b7a60baeaba25b532035459fc15b72500212236aac9954bc7b45
+structure/theorem-F-nodes.zip:f_class_nodes_100.nodes.txt                         100        12        12         0  ef4a0822045389fb3a555aaffa3cac5b4be3d61eefac59e521491be9be727538
+verification2/ladder-check-packet.zip:ladder-check-packet/roots1306.txt          1306         0         0         0  be41b1c161be2b35f0f06ce2579d5bb04768cb0d389185acbc7a0c708d250bce
+designs/tests/ladder-runner-packet.zip:ladder-runner-packet/roots/root_strings.txt   1306         0         0         0  e508a5440f138952a6074104ff1eeeb6eac45dbd23455725a97163fa28a10e64
+TOTAL nodes 23764, with a half-placed direction 208, half-placed directions 321, with both labels of a direction in one block 0

@@ -1,0 +1,31 @@
+\section{Relaxation and descent}\label{sec:descent}
+
+This section states the part of the argument that involves no computation. The proofs are in Appendix~\ref{app:A}.
+
+\paragraph{Relaxation.} For every $d\ge1$,
+\[
+V_2\ \le\ \max_PH_d(P),
+\]
+the maximum over all partitions of the labels of level $d$ (Theorem~\ref{thm:hint}, the hint lemma). The idea is that a referee reveals to both players a common sequence of uniformly random points of $\F^d$ and that the stack of one player is read off a uniformly random label along this sequence; this does not change the law of the game and can only help the players. The strategy of the other player then becomes a partition of the labels, and $H_d$ is the resulting probability of winning. The relaxation with a general matrix in the place of the labels (the ``matrix hint'') is due to Buhler et al.\ (\cite{BFG}, Sections 3.2 and 3.4); see Section~\ref{sec:credit}.
+
+\paragraph{Pair-free partitions.} If a block of $P$ contains both labels of a direction, moving these two labels into two new blocks of one label each does not decrease $H_d$ (Lemma~\ref{lem:pairfree}). So the maximum of $H_d$ is attained on pair-free partitions. (That a block need not contain a label together with its partner is remarked, without proof, in \cite{BFG}, Section 6.) Restrictions and the group $G_d$ preserve pair-freeness. The reduction is applied once, at the top level; everything below concerns pair-free partitions and their restrictions.
+
+\paragraph{The hyperplane average.} For $d\ge2$ and every partition $P$ of level $d$,
+\[
+H_d(P)\ \le\ \avg_T\,H_{d-1}(\restr PT)\ -\ \beta_d\,\omega_d(P),
+\]
+the average over the $2^d-1$ hyperplanes (Lemma~\ref{lem:L5}). The oscillation is inherited by restrictions: $\omega_d(P)\ge\omega_{d-1}(\restr PT)$ for every hyperplane $T$ and $d\ge3$ (Theorem~\ref{thm:inherit}). Together they give, for every $c\ge0$,
+\[
+H_d(P)-c\,\omega_d(P)\ \le\ \avg_T\Big[H_{d-1}(\restr PT)-(c+\beta_d)\,\omega_{d-1}(\restr PT)\Big]
+\]
+(Theorem~\ref{thm:descent}), and by induction a bound for $\max H_D$ in terms of a corrected value at a lower level (Corollary~\ref{cor:descent}). Without the term $\beta_d\,\omega_d$ the first inequality is Lemma 2 of \cite{Y}; the term and its inheritance are new here, to our knowledge on 10 December 2026 (Section~\ref{sec:credit}, with the dates of the searches). The group $G_d$ of Definition~\ref{def:group} is that of Lemma 3 of \cite{Y}.
+
+\paragraph{The form used here.} With the corrected values $K_5$, $K_6$, $K_7$ of Definition~\ref{def:K}:
+\begin{align}
+K_6(P)&\le\frac1{63}\sum_TK_5(\restr PT)&&\text{for $P$ pair-free of level 6 (Lemma~\ref{lem:count6});}\label{eq:K6avg}\\
+K_7(P)&\le\frac1{127}\sum_TK_6(\restr PT)&&\text{for every $P$ of level 7 (Lemma~\ref{lem:L7});}\label{eq:K7avg}\\
+\unit\,V_2&\le\unit\max_PH_{10}(P)\le\max_QK_7(Q)&&\text{$Q$ pair-free of level 7 (Lemma~\ref{lem:L7}).}\label{eq:V2K7}
+\end{align}
+The last line needs the exact inequality $\kappa_7\le\unit(\beta_8+\beta_9+\beta_{10})$, that is $\frac{3161}{23622}\le\frac{7307296}{53743987}$; this is why level 10 appears. The whole paper is the proof of an upper bound for the right side of \eqref{eq:V2K7}.
+
+\paragraph{How a bound descends.} Let $M$ be an upper bound for $K_5$ on the pair-free partitions of level 5 and let $P$ be a pair-free partition of level 6 with $K_6(P)>\tau$. By \eqref{eq:K6avg} the 63 restrictions have $K_5$ above $\tau$ on average. So one restriction has $K_5>\tau$, and a second one has $K_5>\frac{63\tau-M}{62}$. If $\tau\ge\frac{M+62f'}{63}$, both lie above $f'$. The same counting one level up, with \eqref{eq:K7avg}, gives two restrictions of a level-7 partition above a level $f_6$. So it is enough to know all pair-free partitions above a floor at level 5, and to understand the partitions of level 6, and then of level 7, that have two such restrictions. This is the plan of Sections~\ref{sec:level5} to~\ref{sec:level7}.
